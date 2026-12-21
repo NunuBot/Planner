@@ -179,6 +179,12 @@
       color: var(--text-primary);
       overflow-x: clip;
       overscroll-behavior-y: none;
+      -webkit-user-select: none;
+      user-select: none;
+    }
+    .note-doc-editor, .note-doc-editor *, .note-text-view, input, textarea {
+      -webkit-user-select: text;
+      user-select: text;
     }
     #notepad-blocks, #standalone-blocks, .note-input, .note-text-view {
       touch-action: pan-y;
@@ -477,7 +483,7 @@
         <div class="min-w-0">
           <div class="flex items-center gap-1.5 min-w-0">
             <input id="app-title-input" type="text" value="Planner" maxlength="32" aria-label="App name" title="Tap to rename" class="bg-transparent font-bold text-base leading-tight tracking-tight text-main outline-none min-w-0 max-w-[155px] sm:max-w-[240px] truncate rounded px-1 -ml-1 focus:ring-1 focus:ring-[var(--accent)]" style="width: 8ch;">
-            <span id="app-version-badge" class="text-[10px] font-semibold px-1.5 py-0.5 rounded-md subtle-bg text-mut border border-theme shrink-0 select-none">v1.20</span>
+            <span id="app-version-badge" class="text-[10px] font-semibold px-1.5 py-0.5 rounded-md subtle-bg text-mut border border-theme shrink-0 select-none">v1.21</span>
           </div>
           <p id="save-status" class="text-xs text-mut leading-tight truncate">Saved 2:51 PM</p>
         </div>
@@ -2696,7 +2702,7 @@
               });
             } else {
               viewEl.textContent = block.text || '';
-              if (!block.text && block.type === 'checkbox') {
+              if (!block.text) {
                 viewEl.innerHTML = '&nbsp;';
               }
             }
@@ -3172,6 +3178,17 @@
         });
 
         editorEl.addEventListener('keydown', (e) => {
+          if ((e.ctrlKey || e.metaKey) && (e.key === 'a' || e.key === 'A')) {
+            e.preventDefault();
+            const sel = window.getSelection();
+            if (sel) {
+              const r = document.createRange();
+              r.selectNodeContents(editorEl);
+              sel.removeAllRanges();
+              sel.addRange(r);
+            }
+            return;
+          }
           if (e.key === 'Escape') {
             e.preventDefault();
             finishAllEditing();
@@ -3553,22 +3570,26 @@
       }
 
       function parseTemplateToBlocks(templateStr) {
-        const lines = (templateStr || '').split('\n');
+        const lines = (templateStr || '').replace(/\r\n/g, '\n').replace(/\r/g, '\n').split('\n');
+        // Trim only completely empty leading/trailing lines, preserving all internal blank paragraph breaks
+        while (lines.length && !lines[0].trim()) lines.shift();
+        while (lines.length && !lines[lines.length - 1].trim()) lines.pop();
         const out = [];
         lines.forEach(line => {
           const trimmed = line.trim();
-          if (!trimmed) return;
-          if (trimmed === '---') {
+          if (!trimmed) {
+            out.push({ id: uid(), type: 'text', text: '', checked: false });
+          } else if (/^---+$/.test(trimmed)) {
             out.push({ id: uid(), type: 'divider', text: '' });
-          } else if (trimmed.startsWith('# ')) {
-            out.push({ id: uid(), type: 'heading', text: trimmed.slice(2).trim() });
-          } else if (/^\[[ xX]?\]\s*/.test(trimmed)) {
-            const isChecked = /^\[[xX]\]/.test(trimmed);
-            out.push({ id: uid(), type: 'checkbox', text: trimmed.replace(/^\[[ xX]?\]\s*/, ''), checked: isChecked });
+          } else if (/^#{1,6}\s+/.test(trimmed)) {
+            out.push({ id: uid(), type: 'heading', text: trimmed.replace(/^#{1,6}\s+/, '').trim() });
+          } else if (/^(?:[-*•]\s*)?\[[ xX]?\]\s*/.test(trimmed)) {
+            const isChecked = /^(?:[-*•]\s*)?\[[xX]\]/.test(trimmed);
+            out.push({ id: uid(), type: 'checkbox', text: trimmed.replace(/^(?:[-*•]\s*)?\[[ xX]?\]\s*/, ''), checked: isChecked });
           } else if (/^[*•]\s/.test(trimmed)) {
             out.push({ id: uid(), type: 'bullet', text: trimmed.replace(/^[*•]\s/, '') });
           } else {
-            out.push({ id: uid(), type: 'text', text: trimmed });
+            out.push({ id: uid(), type: 'text', text: trimmed, checked: false });
           }
         });
         return out;
@@ -5798,6 +5819,26 @@ ${payload}
         document.getElementById('standalone-color-tray').classList.toggle('hidden');
       });
       window.addEventListener('resize', updateFloatingNewNoteButton);
+      let isClampingSelection = false;
+      document.addEventListener('selectionchange', () => {
+        if (isClampingSelection) return;
+        const activeEd = document.activeElement;
+        if (!activeEd || !activeEd.classList || !activeEd.classList.contains('note-doc-editor')) return;
+        const sel = window.getSelection();
+        if (!sel || sel.rangeCount === 0 || sel.isCollapsed) return;
+        const range = sel.getRangeAt(0);
+        if (!activeEd.contains(range.startContainer) || !activeEd.contains(range.endContainer)) {
+          isClampingSelection = true;
+          try {
+            const clamped = document.createRange();
+            clamped.selectNodeContents(activeEd);
+            sel.removeAllRanges();
+            sel.addRange(clamped);
+          } finally {
+            setTimeout(() => { isClampingSelection = false; }, 0);
+          }
+        }
+      });
 
       // Header Color Filter Buttons & Popover Listeners
       function toggleColorFilterPopover(e) {
