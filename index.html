@@ -477,7 +477,7 @@
         <div class="min-w-0">
           <div class="flex items-center gap-1.5 min-w-0">
             <input id="app-title-input" type="text" value="Planner" maxlength="32" aria-label="App name" title="Tap to rename" class="bg-transparent font-bold text-base leading-tight tracking-tight text-main outline-none min-w-0 max-w-[155px] sm:max-w-[240px] truncate rounded px-1 -ml-1 focus:ring-1 focus:ring-[var(--accent)]" style="width: 8ch;">
-            <span id="app-version-badge" class="text-[10px] font-semibold px-1.5 py-0.5 rounded-md subtle-bg text-mut border border-theme shrink-0 select-none">v1.18</span>
+            <span id="app-version-badge" class="text-[10px] font-semibold px-1.5 py-0.5 rounded-md subtle-bg text-mut border border-theme shrink-0 select-none">v1.19</span>
           </div>
           <p id="save-status" class="text-xs text-mut leading-tight truncate">Saved 2:51 PM</p>
         </div>
@@ -645,18 +645,19 @@
         </div>
 
         <div class="p-2.5 border-b border-theme space-y-2">
-          <div class="flex items-center justify-between gap-1.5">
-            <select id="standalone-sort-select" aria-label="Sort notes" class="flex-1 min-w-0 px-2.5 py-1 rounded-lg border border-theme subtle-bg text-main text-[11px] font-semibold outline-none cursor-pointer">
-              <option value="default">Sort: Default</option>
-              <option value="recent">Sort: Last Edited</option>
-              <option value="title">Sort: A–Z</option>
-            </select>
+          <select id="standalone-sort-select" aria-label="Sort notes" class="w-full px-2.5 py-1.5 rounded-lg border border-theme subtle-bg text-main text-[11px] font-semibold outline-none cursor-pointer">
+            <option value="recent">Sort: Last Modified</option>
+            <option value="created">Sort: Date Created</option>
+            <option value="title">Sort: Alphabetical</option>
+          </select>
+          <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
             <button id="btn-sa-toggle-grouped" type="button" class="shrink-0 btn-soft px-2.5 py-1 rounded-lg text-[11px] font-semibold inline-flex items-center gap-1" aria-pressed="false" title="Toggle grouped or ungrouped view">
               <span id="sa-grouped-icon-wrap" class="inline-flex items-center"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="layers" class="lucide lucide-layers w-3 h-3"><path d="m12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83Z"></path><path d="m22 17.65-9.17 4.16a2 2 0 0 1-1.66 0L2 17.65"></path><path d="m22 12.65-9.17 4.16a2 2 0 0 1-1.66 0L2 12.65"></path></svg></span>
               <span id="sa-grouped-label">Grouped</span>
             </button>
+            <span class="text-mut text-xs select-none shrink-0 px-0.5" aria-hidden="true">|</span>
+            <div id="standalone-group-filters" class="flex items-center gap-1 shrink-0"></div>
           </div>
-          <div id="standalone-group-filters" class="flex items-center gap-1 overflow-x-auto no-scrollbar pb-0.5"><button type="button" class="shrink-0 px-2.5 py-1 rounded-lg text-[11px] font-semibold transition inline-flex items-center gap-1.5 btn-ghost"><span>All</span></button><button type="button" class="shrink-0 px-2.5 py-1 rounded-lg text-[11px] font-semibold transition inline-flex items-center gap-1.5 btn-ghost"><span>Home</span></button><button type="button" class="shrink-0 px-2.5 py-1 rounded-lg text-[11px] font-semibold transition inline-flex items-center gap-1.5 btn-accent"><span>Personal</span><span role="button" aria-label="Delete folder Personal" title="Delete folder &quot;Personal&quot;" class="w-4 h-4 rounded-full inline-flex items-center justify-center bg-black/20 hover:bg-black/35 text-[11px] leading-none">×</span></button><button type="button" class="shrink-0 px-2.5 py-1 rounded-lg text-[11px] font-semibold transition inline-flex items-center gap-1.5 btn-ghost"><span>Ungrouped</span></button></div>
           <!-- Active Color Filter Pill (shown when filtered by color) -->
           <div id="active-color-filter-chip" class="hidden items-center justify-between px-2.5 py-1 rounded-lg subtle-bg border border-theme text-[11px]">
             <span id="active-color-filter-label" class="inline-flex items-center gap-1.5 font-semibold text-main"></span>
@@ -1375,7 +1376,7 @@
             autoBackupDaily: true,
             autoDownloadDailyJson: false,
             lastAutoDownloadDate: '',
-            standaloneSortBy: 'default',
+            standaloneSortBy: 'recent',
             standaloneUngrouped: false,
             appName: 'Planner',
             showTips: true
@@ -3514,45 +3515,16 @@
         const hasContent = blocks.some(b => b.type === 'divider' || (b.text && b.text.trim()));
         if (!hasContent) {
           wrap.classList.add('hidden');
-          sel.innerHTML = '<option value="bottom">Bottom of note</option>';
+          sel.innerHTML = '<option value="bottom">Bottom of Note</option>';
           return;
         }
         wrap.classList.remove('hidden');
-        sel.innerHTML = '';
-
         const hasCursor = isEditingDailyNote && lastDailyCaretBlockIndex !== null && lastDailyCaretBlockIndex >= 0 && lastDailyCaretBlockIndex < blocks.length;
-        if (hasCursor) {
-          const curBlk = blocks[lastDailyCaretBlockIndex];
-          const preview = curBlk.type === 'divider' ? 'Divider' : ((curBlk.text || '').trim().slice(0, 22) || `Line ${lastDailyCaretBlockIndex + 1}`);
-          const opt = document.createElement('option');
-          opt.value = `after:${lastDailyCaretBlockIndex}`;
-          opt.textContent = `At cursor (after "${preview}")`;
-          opt.selected = true;
-          sel.appendChild(opt);
-        }
-
-        const optBottom = document.createElement('option');
-        optBottom.value = 'bottom';
-        optBottom.textContent = 'Bottom of note';
-        if (!hasCursor) optBottom.selected = true;
-        sel.appendChild(optBottom);
-
-        const optTop = document.createElement('option');
-        optTop.value = 'top';
-        optTop.textContent = 'Top of note';
-        sel.appendChild(optTop);
-
-        blocks.forEach((b, idx) => {
-          if (hasCursor && idx === lastDailyCaretBlockIndex) return;
-          const label = b.type === 'divider' ? 'Divider' : (b.text || '').trim();
-          if (!label) return;
-          const opt = document.createElement('option');
-          opt.value = `after:${idx}`;
-          const prefix = b.type === 'heading' ? '# ' : b.type === 'checkbox' ? '☐ ' : b.type === 'bullet' ? '• ' : '';
-          const shortLbl = label.length > 26 ? label.slice(0, 26) + '…' : label;
-          opt.textContent = `After: ${prefix}${shortLbl}`;
-          sel.appendChild(opt);
-        });
+        sel.innerHTML = `
+          <option value="cursor"${hasCursor ? ' selected' : ''}>At Cursor</option>
+          <option value="top">Top of Note</option>
+          <option value="bottom"${!hasCursor ? ' selected' : ''}>Bottom of Note</option>
+        `;
       }
 
       function applyDailyTemplate() {
@@ -3572,11 +3544,9 @@
           state.notes[key] = newBlocks;
         } else if (posVal === 'top') {
           state.notes[key] = newBlocks.concat(blocks);
-        } else if (posVal && posVal.startsWith('after:')) {
-          const idx = parseInt(posVal.slice(6), 10);
-          const insertAt = Number.isFinite(idx) ? Math.min(blocks.length, Math.max(0, idx + 1)) : blocks.length;
+        } else if (posVal === 'cursor' && lastDailyCaretBlockIndex !== null && lastDailyCaretBlockIndex >= 0 && lastDailyCaretBlockIndex < blocks.length) {
           const next = blocks.slice();
-          next.splice(insertAt, 0, ...newBlocks);
+          next.splice(lastDailyCaretBlockIndex + 1, 0, ...newBlocks);
           state.notes[key] = next;
         } else {
           state.notes[key] = blocks.concat(newBlocks);
@@ -3749,12 +3719,14 @@
       function createStandaloneNote() {
         const defaultGroup = standaloneGroupFilter !== 'all' ? standaloneGroupFilter : 'General';
         const defaultColor = (standaloneColorFilter !== 'all' && standaloneColorFilter !== 'none') ? standaloneColorFilter : 'sky';
+        const nowIso = new Date().toISOString();
         const note = {
           id: uid(),
           title: 'New Note',
           group: defaultGroup,
           color: defaultColor,
-          updatedAt: new Date().toISOString(),
+          createdAt: nowIso,
+          updatedAt: nowIso,
           blocks: [{ id: uid(), type: 'text', text: '', checked: false }]
         };
         state.standaloneNotes.unshift(note);
@@ -3985,7 +3957,8 @@
         renderNav();
 
         // Sync Sort & Grouped/Ungrouped controls
-        const sortBy = state.settings.standaloneSortBy || 'default';
+        const rawSort = state.settings.standaloneSortBy;
+        const sortBy = (rawSort === 'created' || rawSort === 'title' || rawSort === 'recent') ? rawSort : 'recent';
         const isUngrouped = !!state.settings.standaloneUngrouped;
         const sortSel = document.getElementById('standalone-sort-select');
         if (sortSel) sortSel.value = sortBy;
@@ -4024,12 +3997,21 @@
           return isNaN(t) ? 0 : t;
         }
 
+        function getCreatedMs(n) {
+          const iso = n && (n.createdAt || n.updatedAt);
+          if (!iso) return 0;
+          const t = Date.parse(iso);
+          return isNaN(t) ? 0 : t;
+        }
+
         function sortNotesList(arr) {
           const copy = arr.slice();
-          if (sortBy === 'recent') {
-            copy.sort((a, b) => getUpdatedMs(b) - getUpdatedMs(a));
+          if (sortBy === 'created') {
+            copy.sort((a, b) => getCreatedMs(b) - getCreatedMs(a));
           } else if (sortBy === 'title') {
             copy.sort((a, b) => (a.title || 'Untitled Notepad').localeCompare(b.title || 'Untitled Notepad', undefined, { sensitivity: 'base' }));
+          } else {
+            copy.sort((a, b) => getUpdatedMs(b) - getUpdatedMs(a));
           }
           return copy;
         }
@@ -5755,7 +5737,7 @@ ${payload}
         renderStandaloneView();
       });
       document.getElementById('standalone-sort-select').addEventListener('change', (e) => {
-        state.settings.standaloneSortBy = e.target.value || 'default';
+        state.settings.standaloneSortBy = e.target.value || 'recent';
         saveState();
         renderStandaloneView();
         if (window.lucide) lucide.createIcons();
