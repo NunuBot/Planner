@@ -477,7 +477,7 @@
         <div class="min-w-0">
           <div class="flex items-center gap-1.5 min-w-0">
             <input id="app-title-input" type="text" value="Planner" maxlength="32" aria-label="App name" title="Tap to rename" class="bg-transparent font-bold text-base leading-tight tracking-tight text-main outline-none min-w-0 max-w-[155px] sm:max-w-[240px] truncate rounded px-1 -ml-1 focus:ring-1 focus:ring-[var(--accent)]" style="width: 8ch;">
-            <span id="app-version-badge" class="text-[10px] font-semibold px-1.5 py-0.5 rounded-md subtle-bg text-mut border border-theme shrink-0 select-none">v1.19</span>
+            <span id="app-version-badge" class="text-[10px] font-semibold px-1.5 py-0.5 rounded-md subtle-bg text-mut border border-theme shrink-0 select-none">v1.20</span>
           </div>
           <p id="save-status" class="text-xs text-mut leading-tight truncate">Saved 2:51 PM</p>
         </div>
@@ -2474,9 +2474,10 @@
         const nodes = Array.from(editorEl.childNodes);
         nodes.forEach(node => {
           if (node.nodeType === 3) {
-            const txt = node.textContent;
-            const line = createDocLineEl('text', txt, false, uid());
-            editorEl.replaceChild(line, node);
+            const parts = (node.textContent || '').replace(/\r\n/g, '\n').replace(/\r/g, '\n').split('\n');
+            const frag = document.createDocumentFragment();
+            parts.forEach(p => frag.appendChild(createDocLineEl('text', p, false, uid())));
+            editorEl.replaceChild(frag, node);
           } else if (node.nodeType === 1) {
             if (node.tagName === 'BR') {
               const line = createDocLineEl('text', '', false, uid());
@@ -2486,6 +2487,45 @@
               if (!node.dataset.type) node.dataset.type = 'text';
               if (!node.dataset.checked) node.dataset.checked = 'false';
               if (!node.dataset.blockId) node.dataset.blockId = uid();
+
+              // If Android/Gboard pasted multi-line text containing \n or nested <br>/<div> inside one .doc-line, split it cleanly
+              if (node.dataset.type !== 'divider') {
+                const rawTxt = (node.textContent || '').replace(/\r\n/g, '\n').replace(/\r/g, '\n');
+                const brs = node.querySelectorAll('br');
+                const nestedBlocks = node.querySelectorAll('div, p, li');
+                if (rawTxt.includes('\n')) {
+                  const parts = rawTxt.split('\n');
+                  node.textContent = parts[0];
+                  if (!parts[0]) node.innerHTML = '<br>';
+                  let anchor = node;
+                  for (let i = 1; i < parts.length; i++) {
+                    const nextLine = createDocLineEl('text', parts[i], false, uid());
+                    anchor.after(nextLine);
+                    anchor = nextLine;
+                  }
+                } else if (nestedBlocks.length > 0 || (brs.length > 1 || (brs.length === 1 && rawTxt.length > 0))) {
+                  const htmlParts = node.innerHTML
+                    .replace(/<\/(div|p|li)>/gi, '\n')
+                    .replace(/<(div|p|li)[^>]*>/gi, '')
+                    .replace(/<br\s*\/?>/gi, '\n');
+                  const tmp = document.createElement('div');
+                  tmp.innerHTML = htmlParts;
+                  const splitLines = (tmp.textContent || '').replace(/\r\n/g, '\n').split('\n');
+                  // Remove a single trailing empty entry caused by a trailing <br>
+                  if (splitLines.length > 1 && splitLines[splitLines.length - 1] === '') splitLines.pop();
+                  if (splitLines.length > 1) {
+                    node.textContent = splitLines[0];
+                    if (!splitLines[0]) node.innerHTML = '<br>';
+                    let anchor = node;
+                    for (let i = 1; i < splitLines.length; i++) {
+                      const nextLine = createDocLineEl('text', splitLines[i], false, uid());
+                      anchor.after(nextLine);
+                      anchor = nextLine;
+                    }
+                  }
+                }
+              }
+
               if (node.dataset.type !== 'divider' && node.textContent === '' && !node.querySelector('br')) {
                 node.innerHTML = '<br>';
               }
@@ -3077,6 +3117,7 @@
           const pasted = (cd && cd.getData('text/plain')) || '';
           const custom = (cd && cd.getData('application/x-planner-blocks')) || '';
           performRichPaste(pasted, custom);
+          syncEditorMetrics();
         });
 
         function handleBackspaceAtStart(e) {
@@ -3098,12 +3139,22 @@
           return false;
         }
 
+        let pendingPasteCheck = false;
+        let prevEditorTextLen = (editorEl.textContent || '').length;
+        let prevEditorLineCount = editorEl.querySelectorAll('.doc-line').length;
+
+        function syncEditorMetrics() {
+          prevEditorTextLen = (editorEl.textContent || '').length;
+          prevEditorLineCount = editorEl.querySelectorAll('.doc-line').length;
+        }
+
         editorEl.addEventListener('beforeinput', (e) => {
           if (e.inputType === 'deleteContentBackward') {
             handleBackspaceAtStart(e);
             return;
           }
           if (e.inputType === 'insertFromPaste' || e.inputType === 'insertFromPasteAsQuotation') {
+            pendingPasteCheck = true;
             if (Date.now() - lastHandledPasteTs < 100) return;
             const dt = e.dataTransfer;
             const pasted = (dt && dt.getData('text/plain')) || e.data || '';
@@ -3111,8 +3162,12 @@
             if (pasted || custom) {
               e.preventDefault();
               lastHandledPasteTs = Date.now();
+              pendingPasteCheck = false;
               performRichPaste(pasted, custom);
+              syncEditorMetrics();
             }
+          } else if (e.inputType === 'insertText' && e.data && e.data.length > 2) {
+            pendingPasteCheck = true;
           }
         });
 
@@ -3165,56 +3220,104 @@
           }
         });
 
-        editorEl.addEventListener('input', () => {
+        editorEl.addEventListener('input', (e) => {
           normalizeDocEditorChildren(editorEl);
-          const sel = window.getSelection();
-          if (sel && sel.rangeCount > 0) {
-            const curLine = getLineElFromNode(editorEl, sel.anchorNode);
-            if (curLine && (curLine.dataset.type || 'text') === 'text') {
-              const txt = (curLine.textContent || '').replace(/\u00a0/g, ' ');
-              if (/^(\[\]\s|-\s*\[\s*\]\s)/.test(txt)) {
-                const rest = txt.replace(/^(\[\]\s|-\s*\[\s*\]\s)/, '');
-                curLine.dataset.type = 'checkbox';
-                curLine.dataset.checked = 'false';
-                if (rest) curLine.textContent = rest;
-                else curLine.innerHTML = '<br>';
-                setCaretInLine(curLine, 0);
-                recordUndoPoint();
-              } else if (/^\[([^\[\]]+)\](.*)$/.test(txt)) {
-                const m = txt.match(/^\[([^\[\]]+)\](.*)$/);
-                const inner = (m[1] || '').trim();
-                const trailing = m[2] || '';
-                if (inner) {
+          const curTotalLen = (editorEl.textContent || '').length;
+          const curLineCount = editorEl.querySelectorAll('.doc-line').length;
+          const isPasteLike = pendingPasteCheck
+            || (e && e.inputType && (e.inputType === 'insertFromPaste' || e.inputType === 'insertFromPasteAsQuotation'))
+            || (e && typeof e.data === 'string' && e.data.length > 2)
+            || (curTotalLen - prevEditorTextLen > 2)
+            || (curLineCount - prevEditorLineCount >= 1 && (curTotalLen - prevEditorTextLen) >= 2);
+          pendingPasteCheck = false;
+
+          let convertedAnyFromPaste = false;
+          if (isPasteLike) {
+            let lastConverted = null;
+            const allDocLines = Array.from(editorEl.querySelectorAll('.doc-line'));
+            allDocLines.forEach(line => {
+              if ((line.dataset.type || 'text') !== 'text') return;
+              const raw = (line.textContent || '').replace(/[\u200b\ufeff]/g, '').replace(/\u00a0/g, ' ');
+              if (!raw.trim()) return;
+              const parsed = parsePastedLineToBlock(raw);
+              if (parsed.type !== 'text') {
+                line.dataset.type = parsed.type;
+                line.dataset.checked = parsed.checked ? 'true' : 'false';
+                if (parsed.type === 'divider') {
+                  line.innerHTML = '<br>';
+                  if (!line.nextElementSibling) {
+                    const nextTxt = createDocLineEl('text', '', false, uid());
+                    line.after(nextTxt);
+                    lastConverted = nextTxt;
+                  } else {
+                    lastConverted = line.nextElementSibling;
+                  }
+                } else {
+                  if (parsed.text) line.textContent = parsed.text;
+                  else line.innerHTML = '<br>';
+                  lastConverted = line;
+                }
+                convertedAnyFromPaste = true;
+              }
+            });
+            if (convertedAnyFromPaste && lastConverted) {
+              const pos = lastConverted.dataset.type === 'divider' ? 0 : (lastConverted.textContent || '').length;
+              setCaretInLine(lastConverted, pos);
+              recordUndoPoint();
+            }
+          }
+
+          if (!convertedAnyFromPaste) {
+            const sel = window.getSelection();
+            if (sel && sel.rangeCount > 0) {
+              const curLine = getLineElFromNode(editorEl, sel.anchorNode);
+              if (curLine && (curLine.dataset.type || 'text') === 'text') {
+                const txt = (curLine.textContent || '').replace(/\u00a0/g, ' ');
+                if (/^(\[\]\s|-\s*\[\s*\]\s)/.test(txt)) {
+                  const rest = txt.replace(/^(\[\]\s|-\s*\[\s*\]\s)/, '');
                   curLine.dataset.type = 'checkbox';
                   curLine.dataset.checked = 'false';
-                  curLine.textContent = inner + trailing;
-                  setCaretInLine(curLine, inner.length);
+                  if (rest) curLine.textContent = rest;
+                  else curLine.innerHTML = '<br>';
+                  setCaretInLine(curLine, 0);
+                  recordUndoPoint();
+                } else if (/^\[([^\[\]]+)\](.*)$/.test(txt)) {
+                  const m = txt.match(/^\[([^\[\]]+)\](.*)$/);
+                  const inner = (m[1] || '').trim();
+                  const trailing = m[2] || '';
+                  if (inner) {
+                    curLine.dataset.type = 'checkbox';
+                    curLine.dataset.checked = 'false';
+                    curLine.textContent = inner + trailing;
+                    setCaretInLine(curLine, inner.length);
+                    recordUndoPoint();
+                  }
+                } else if (/^\*\s/.test(txt)) {
+                  const rest = txt.replace(/^\*\s/, '');
+                  curLine.dataset.type = 'bullet';
+                  if (rest) curLine.textContent = rest;
+                  else curLine.innerHTML = '<br>';
+                  setCaretInLine(curLine, 0);
+                  recordUndoPoint();
+                } else if (/^#\s/.test(txt)) {
+                  const rest = txt.replace(/^#\s/, '');
+                  curLine.dataset.type = 'heading';
+                  if (rest) curLine.textContent = rest;
+                  else curLine.innerHTML = '<br>';
+                  setCaretInLine(curLine, 0);
+                  recordUndoPoint();
+                } else if (/^---\s$/.test(txt)) {
+                  curLine.dataset.type = 'divider';
+                  curLine.innerHTML = '<br>';
+                  const nextTxt = createDocLineEl('text', '', false, uid());
+                  curLine.after(nextTxt);
+                  setCaretInLine(nextTxt, 0);
                   recordUndoPoint();
                 }
-              } else if (/^\*\s/.test(txt)) {
-                const rest = txt.replace(/^\*\s/, '');
-                curLine.dataset.type = 'bullet';
-                if (rest) curLine.textContent = rest;
-                else curLine.innerHTML = '<br>';
-                setCaretInLine(curLine, 0);
-                recordUndoPoint();
-              } else if (/^#\s/.test(txt)) {
-                const rest = txt.replace(/^#\s/, '');
-                curLine.dataset.type = 'heading';
-                if (rest) curLine.textContent = rest;
-                else curLine.innerHTML = '<br>';
-                setCaretInLine(curLine, 0);
-                recordUndoPoint();
-              } else if (/^---\s$/.test(txt)) {
-                curLine.dataset.type = 'divider';
-                curLine.innerHTML = '<br>';
-                const nextTxt = createDocLineEl('text', '', false, uid());
-                curLine.after(nextTxt);
-                setCaretInLine(nextTxt, 0);
-                recordUndoPoint();
               }
             }
           }
+          syncEditorMetrics();
           updateCurrentToolbarState();
           serializeDocEditorIntoBlocks(editorEl, blocks, scope);
           saveState();
