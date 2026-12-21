@@ -155,7 +155,7 @@
     [data-size="large"] { --font-size-base: 17px; }
 
     * { box-sizing: border-box; }
-    html, body {
+    html {
       margin: 0;
       padding: 0;
       background: var(--bg-app);
@@ -163,8 +163,19 @@
       font-family: var(--font-body);
       font-size: var(--font-size-base);
       -webkit-font-smoothing: antialiased;
-      overflow-x: hidden;
       overscroll-behavior-y: none;
+      scroll-padding-bottom: 140px;
+    }
+    body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg-app);
+      color: var(--text-primary);
+      overflow-x: clip;
+      overscroll-behavior-y: none;
+    }
+    #notepad-blocks, #standalone-blocks, .note-input, .note-text-view {
+      touch-action: pan-y;
     }
     #calendar-swipe-area, #btn-calendar-handle {
       touch-action: none;
@@ -490,10 +501,6 @@
               <i data-lucide="list" class="w-3.5 h-3.5"></i>
               <span>Bullet</span>
             </button>
-            <button id="btn-add-text" type="button" class="btn-soft px-2.5 py-1.5 rounded-lg text-xs font-medium inline-flex items-center gap-1.5">
-              <i data-lucide="align-left" class="w-3.5 h-3.5"></i>
-              <span>Note</span>
-            </button>
             <button id="btn-add-heading" type="button" class="btn-soft px-2.5 py-1.5 rounded-lg text-xs font-medium inline-flex items-center gap-1.5">
               <i data-lucide="heading-2" class="w-3.5 h-3.5"></i>
               <span>Heading</span>
@@ -639,10 +646,6 @@
               <button id="btn-sa-add-bullet" type="button" class="btn-soft px-2.5 py-1.5 rounded-lg text-xs font-medium inline-flex items-center gap-1.5">
                 <i data-lucide="list" class="w-3.5 h-3.5"></i>
                 <span>Bullet</span>
-              </button>
-              <button id="btn-sa-add-text" type="button" class="btn-soft px-2.5 py-1.5 rounded-lg text-xs font-medium inline-flex items-center gap-1.5">
-                <i data-lucide="align-left" class="w-3.5 h-3.5"></i>
-                <span>Note</span>
               </button>
               <button id="btn-sa-add-heading" type="button" class="btn-soft px-2.5 py-1.5 rounded-lg text-xs font-medium inline-flex items-center gap-1.5">
                 <i data-lucide="heading-2" class="w-3.5 h-3.5"></i>
@@ -1375,6 +1378,7 @@
       let state = loadState();
       let isEditingDailyNote = false;
       let isEditingStandalone = false;
+      let activeEditorContext = { scope: null, blockId: null, caretStart: 0, caretEnd: 0 };
       let editingEventId = null;
       let editingEventDateKey = null;
       let pendingRecurringAction = null;
@@ -2073,26 +2077,58 @@
         ta.style.height = ta.scrollHeight + 'px';
       }
 
+      // Scroll-safe double-tap helper (ignores vertical scroll drags & preserves synchronous focus for mobile keyboards)
+      function attachDoubleTap(el, handler) {
+        el.addEventListener('dblclick', (e) => {
+          handler(e);
+        });
+        let lastTap = 0;
+        let startX = 0;
+        let startY = 0;
+        let moved = false;
+        el.addEventListener('touchstart', (e) => {
+          if (e.touches.length === 1) {
+            startX = e.touches[0].clientX;
+            startY = e.touches[0].clientY;
+            moved = false;
+          }
+        }, { passive: true });
+        el.addEventListener('touchmove', (e) => {
+          if (e.touches.length === 1) {
+            if (Math.abs(e.touches[0].clientX - startX) > 12 || Math.abs(e.touches[0].clientY - startY) > 12) {
+              moved = true;
+            }
+          }
+        }, { passive: true });
+        el.addEventListener('touchend', (e) => {
+          if (moved) {
+            lastTap = 0;
+            return;
+          }
+          const now = Date.now();
+          if (now - lastTap < 350 && now - lastTap > 0) {
+            e.preventDefault();
+            lastTap = 0;
+            handler(e);
+          } else {
+            lastTap = now;
+          }
+        });
+      }
+
       // Reusable Block List Renderer
-      function renderBlocksInto({ container, blocks, isEditing, onUnlockEdit, onChange, focusBlockId, emptyTemplateAction, emptyStartAction }) {
+      function renderBlocksInto({ container, blocks, isEditing, scope, onUnlockEdit, onChange, focusBlockId, emptyTemplateAction, emptyStartAction }) {
         container.innerHTML = '';
 
         if (blocks.length === 0) {
           const blankArea = document.createElement('div');
           blankArea.className = 'min-h-[240px] w-full rounded-xl cursor-text';
-          blankArea.addEventListener('dblclick', () => emptyStartAction());
-          let lastTap = 0;
-          blankArea.addEventListener('touchend', (e) => {
-            const now = Date.now();
-            if (now - lastTap < 320 && now - lastTap > 0) {
-              e.preventDefault();
-              emptyStartAction();
-            }
-            lastTap = now;
-          });
+          attachDoubleTap(blankArea, () => emptyStartAction());
           container.appendChild(blankArea);
           return;
         }
+
+        let targetFocusTa = null;
 
         blocks.forEach((block, idx) => {
           const row = document.createElement('div');
@@ -2104,16 +2140,7 @@
             hr.className = 'flex-1 border-t border-theme';
             row.appendChild(hr);
             if (!isEditing) {
-              row.addEventListener('dblclick', () => onUnlockEdit(null));
-              let lastTap = 0;
-              row.addEventListener('touchend', (e) => {
-                const now = Date.now();
-                if (now - lastTap < 320 && now - lastTap > 0) {
-                  e.preventDefault();
-                  onUnlockEdit(null);
-                }
-                lastTap = now;
-              });
+              attachDoubleTap(row, () => onUnlockEdit(null));
             } else {
               const delBtn = document.createElement('button');
               delBtn.type = 'button';
@@ -2170,17 +2197,7 @@
             viewEl.textContent = block.text || (block.type === 'checkbox' ? '(empty item)' : '');
             if (!block.text) viewEl.classList.add('text-mut', 'italic');
 
-            viewEl.addEventListener('dblclick', () => onUnlockEdit(block.id));
-
-            let lastTap = 0;
-            viewEl.addEventListener('touchend', (e) => {
-              const now = Date.now();
-              if (now - lastTap < 320 && now - lastTap > 0) {
-                e.preventDefault();
-                onUnlockEdit(block.id);
-              }
-              lastTap = now;
-            });
+            attachDoubleTap(viewEl, () => onUnlockEdit(block.id));
 
             row.appendChild(viewEl);
           } else {
@@ -2195,30 +2212,75 @@
               (block.type === 'checkbox' && block.checked ? ' checked-text' : '') +
               (block.type === 'heading' ? ' heading-text' : '');
 
-            ta.addEventListener('focus', positionMobileUndoBar);
+            const syncCaret = () => {
+              activeEditorContext = {
+                scope: scope || null,
+                blockId: block.id,
+                caretStart: typeof ta.selectionStart === 'number' ? ta.selectionStart : ta.value.length,
+                caretEnd: typeof ta.selectionEnd === 'number' ? ta.selectionEnd : ta.value.length
+              };
+            };
+            ta.addEventListener('focus', () => {
+              syncCaret();
+              positionMobileUndoBar();
+            });
+            ta.addEventListener('click', syncCaret);
+            ta.addEventListener('keyup', syncCaret);
+            ta.addEventListener('select', syncCaret);
 
             ta.addEventListener('input', () => {
-              if (block.type === 'text' && /^(\[\]\s|-\s*\[\s*\]\s)/.test(ta.value)) {
-                block.type = 'checkbox';
-                block.checked = false;
-                block.text = ta.value.replace(/^(\[\]\s|-\s*\[\s*\]\s)/, '');
-                recordUndoPoint();
-                onChange(block.id);
-                return;
-              }
-              if (block.type === 'text' && /^\*\s/.test(ta.value)) {
-                block.type = 'bullet';
-                block.text = ta.value.replace(/^\*\s/, '');
-                recordUndoPoint();
-                onChange(block.id);
-                return;
-              }
-              if (block.type === 'text' && ta.value.trim() === '---') {
-                block.type = 'divider';
-                block.text = '';
-                recordUndoPoint();
-                onChange();
-                return;
+              syncCaret();
+              if (block.type === 'text') {
+                const val = ta.value;
+                const pos = typeof ta.selectionStart === 'number' ? ta.selectionStart : val.length;
+                const lineStart = val.lastIndexOf('\n', pos - 1) + 1;
+                const lineEndRaw = val.indexOf('\n', pos);
+                const lineEnd = lineEndRaw === -1 ? val.length : lineEndRaw;
+                const curLine = val.slice(lineStart, lineEnd);
+                const beforeText = lineStart > 0 ? val.slice(0, lineStart - 1) : '';
+                const afterText = lineEndRaw !== -1 ? val.slice(lineEndRaw + 1) : '';
+
+                let matchedType = null;
+                let cleanedLine = curLine;
+                if (/^(\[\]\s|-\s*\[\s*\]\s)/.test(curLine)) {
+                  matchedType = 'checkbox';
+                  cleanedLine = curLine.replace(/^(\[\]\s|-\s*\[\s*\]\s)/, '');
+                } else if (/^\*\s/.test(curLine)) {
+                  matchedType = 'bullet';
+                  cleanedLine = curLine.replace(/^\*\s/, '');
+                } else if (curLine.trim() === '---') {
+                  matchedType = 'divider';
+                  cleanedLine = '';
+                }
+
+                if (matchedType) {
+                  if (!beforeText && !afterText) {
+                    block.type = matchedType;
+                    block.checked = false;
+                    block.text = cleanedLine;
+                    recordUndoPoint();
+                    onChange(matchedType === 'divider' ? null : block.id);
+                    return;
+                  }
+                  const replacements = [];
+                  if (beforeText) replacements.push({ id: uid(), type: 'text', text: beforeText, checked: false });
+                  const newItem = { id: uid(), type: matchedType, text: cleanedLine, checked: false };
+                  replacements.push(newItem);
+                  let focusAfter = matchedType === 'divider' ? null : newItem.id;
+                  if (afterText) {
+                    const afterBlk = { id: uid(), type: 'text', text: afterText, checked: false };
+                    replacements.push(afterBlk);
+                    if (matchedType === 'divider') focusAfter = afterBlk.id;
+                  } else if (matchedType === 'divider') {
+                    const nextTxt = { id: uid(), type: 'text', text: '', checked: false };
+                    replacements.push(nextTxt);
+                    focusAfter = nextTxt.id;
+                  }
+                  blocks.splice(idx, 1, ...replacements);
+                  recordUndoPoint();
+                  onChange(focusAfter);
+                  return;
+                }
               }
               block.text = ta.value;
               autoResizeTextarea(ta);
@@ -2293,18 +2355,36 @@
 
             container.appendChild(row);
             autoResizeTextarea(ta);
+            requestAnimationFrame(() => autoResizeTextarea(ta));
 
             if (focusBlockId && block.id === focusBlockId) {
-              requestAnimationFrame(() => {
-                ta.focus();
-                ta.setSelectionRange(ta.value.length, ta.value.length);
-              });
+              targetFocusTa = ta;
             }
             return;
           }
 
           container.appendChild(row);
         });
+
+        // Trailing blank space below note lines so double-tapping empty space below always unlocks & opens keyboard
+        const tailArea = document.createElement('div');
+        tailArea.className = 'min-h-[120px] w-full rounded-xl cursor-text';
+        attachDoubleTap(tailArea, () => {
+          const last = blocks[blocks.length - 1];
+          if (last && last.type !== 'divider') {
+            onUnlockEdit(last.id);
+          } else {
+            emptyStartAction();
+          }
+        });
+        container.appendChild(tailArea);
+
+        // Focus synchronously within user gesture so mobile keyboards open reliably
+        if (targetFocusTa) {
+          targetFocusTa.focus();
+          const len = targetFocusTa.value.length;
+          try { targetFocusTa.setSelectionRange(len, len); } catch (err) {}
+        }
       }
 
       // Click outside note finishes & saves editing (ignoring clicks on the Undo/Redo bar!)
@@ -2408,6 +2488,7 @@
           container: document.getElementById('notepad-blocks'),
           blocks,
           isEditing: isEditingDailyNote,
+          scope: 'daily',
           focusBlockId,
           onUnlockEdit: (blkId) => {
             isEditingDailyNote = true;
@@ -2431,15 +2512,86 @@
         updateUndoRedoBar();
       }
 
+      function applyInlineFormatToBlocks(blocks, type, scope) {
+        const idx = (activeEditorContext.scope === scope && activeEditorContext.blockId)
+          ? blocks.findIndex(b => b.id === activeEditorContext.blockId)
+          : -1;
+
+        if (idx !== -1) {
+          const blk = blocks[idx];
+          if (type === 'divider') {
+            if (blk.type === 'text' && blk.text.includes('\n')) {
+              const pos = Math.min(activeEditorContext.caretStart || blk.text.length, blk.text.length);
+              const lineEndRaw = blk.text.indexOf('\n', pos);
+              const splitAt = lineEndRaw === -1 ? blk.text.length : lineEndRaw;
+              const beforeText = blk.text.slice(0, splitAt);
+              const afterText = lineEndRaw === -1 ? '' : blk.text.slice(lineEndRaw + 1);
+              const reps = [];
+              if (beforeText) reps.push({ id: uid(), type: 'text', text: beforeText, checked: false });
+              reps.push({ id: uid(), type: 'divider', text: '' });
+              const afterBlk = { id: uid(), type: 'text', text: afterText, checked: false };
+              reps.push(afterBlk);
+              blocks.splice(idx, 1, ...reps);
+              return afterBlk.id;
+            }
+            blocks.splice(idx + 1, 0, { id: uid(), type: 'divider', text: '' });
+            if (idx + 2 >= blocks.length) {
+              const nextTxt = { id: uid(), type: 'text', text: '', checked: false };
+              blocks.push(nextTxt);
+              return nextTxt.id;
+            }
+            return blocks[idx + 2].id;
+          }
+
+          if (blk.type === 'text' && blk.text.includes('\n')) {
+            const val = blk.text;
+            const pos = Math.min(activeEditorContext.caretStart || val.length, val.length);
+            const lineStart = val.lastIndexOf('\n', pos - 1) + 1;
+            const lineEndRaw = val.indexOf('\n', pos);
+            const lineEnd = lineEndRaw === -1 ? val.length : lineEndRaw;
+            const curLine = val.slice(lineStart, lineEnd);
+            const beforeText = lineStart > 0 ? val.slice(0, lineStart - 1) : '';
+            const afterText = lineEndRaw !== -1 ? val.slice(lineEndRaw + 1) : '';
+            const reps = [];
+            if (beforeText) reps.push({ id: uid(), type: 'text', text: beforeText, checked: false });
+            const formatted = { id: uid(), type, text: curLine, checked: false };
+            reps.push(formatted);
+            if (afterText) reps.push({ id: uid(), type: 'text', text: afterText, checked: false });
+            blocks.splice(idx, 1, ...reps);
+            return formatted.id;
+          }
+
+          blk.type = blk.type === type ? 'text' : type;
+          blk.checked = false;
+          return blk.id;
+        }
+
+        const newBlock = { id: uid(), type, text: '', checked: false };
+        blocks.push(newBlock);
+        if (type === 'divider') {
+          const nextTxt = { id: uid(), type: 'text', text: '', checked: false };
+          blocks.push(nextTxt);
+          return nextTxt.id;
+        }
+        return newBlock.id;
+      }
+
       function addBlock(type, text, shouldFocus) {
         const blocks = ensureDayBlocks(state.selectedDate);
-        const newBlock = { id: uid(), type, text: text || '', checked: false };
-        blocks.push(newBlock);
-        if (shouldFocus) isEditingDailyNote = true;
+        let focusId = null;
+        if (type === 'text' || text) {
+          const newBlock = { id: uid(), type, text: text || '', checked: false };
+          blocks.push(newBlock);
+          focusId = shouldFocus ? newBlock.id : null;
+        } else {
+          focusId = applyInlineFormatToBlocks(blocks, type, 'daily');
+          if (!shouldFocus && type === 'divider' && !isEditingDailyNote) focusId = null;
+        }
+        if (shouldFocus || focusId) isEditingDailyNote = true;
         recordUndoPoint();
         saveState();
         renderCalendar();
-        renderNotepad(shouldFocus ? newBlock.id : null);
+        renderNotepad(focusId);
         if (window.lucide) lucide.createIcons();
       }
 
@@ -3122,6 +3274,7 @@
           container: document.getElementById('standalone-blocks'),
           blocks: activeNote.blocks,
           isEditing: isEditingStandalone,
+          scope: 'standalone',
           focusBlockId,
           onUnlockEdit: (blkId) => {
             isEditingStandalone = true;
@@ -3148,13 +3301,20 @@
       function addStandaloneBlock(type, text, shouldFocus) {
         const activeNote = getActiveStandaloneNote();
         if (!activeNote) return;
-        const newBlock = { id: uid(), type, text: text || '', checked: false };
-        activeNote.blocks.push(newBlock);
+        let focusId = null;
+        if (type === 'text' || text) {
+          const newBlock = { id: uid(), type, text: text || '', checked: false };
+          activeNote.blocks.push(newBlock);
+          focusId = shouldFocus ? newBlock.id : null;
+        } else {
+          focusId = applyInlineFormatToBlocks(activeNote.blocks, type, 'standalone');
+          if (!shouldFocus && type === 'divider' && !isEditingStandalone) focusId = null;
+        }
         activeNote.updatedAt = new Date().toISOString();
-        if (shouldFocus) isEditingStandalone = true;
+        if (shouldFocus || focusId) isEditingStandalone = true;
         recordUndoPoint();
         saveState();
-        renderStandaloneView(shouldFocus ? newBlock.id : null);
+        renderStandaloneView(focusId);
         if (window.lucide) lucide.createIcons();
       }
 
@@ -4279,11 +4439,16 @@ ${payload}
       document.getElementById('btn-copy-day').addEventListener('click', () => {
         copyToClipboard(formatDayMarkdown(state.selectedDate), 'Copied day’s note');
       });
-      document.getElementById('btn-add-checkbox').addEventListener('click', () => addBlock('checkbox', '', true));
-      document.getElementById('btn-add-bullet').addEventListener('click', () => addBlock('bullet', '', true));
-      document.getElementById('btn-add-text').addEventListener('click', () => addBlock('text', '', true));
-      document.getElementById('btn-add-heading').addEventListener('click', () => addBlock('heading', '', true));
-      document.getElementById('btn-add-divider').addEventListener('click', () => addBlock('divider', '', false));
+      [
+        ['btn-add-checkbox', 'checkbox', true],
+        ['btn-add-bullet', 'bullet', true],
+        ['btn-add-heading', 'heading', true],
+        ['btn-add-divider', 'divider', false]
+      ].forEach(([id, type, shouldFocus]) => {
+        const el = document.getElementById(id);
+        el.addEventListener('mousedown', (e) => e.preventDefault());
+        el.addEventListener('click', () => addBlock(type, '', shouldFocus));
+      });
       document.getElementById('btn-clear-done').addEventListener('click', () => {
         const blocks = ensureDayBlocks(state.selectedDate);
         state.notes[state.selectedDate] = blocks.filter(b => !(b.type === 'checkbox' && b.checked));
@@ -4398,11 +4563,16 @@ ${payload}
         hideDeleteUndoBar();
         if (typeof fn === 'function') fn();
       });
-      document.getElementById('btn-sa-add-checkbox').addEventListener('click', () => addStandaloneBlock('checkbox', '', true));
-      document.getElementById('btn-sa-add-bullet').addEventListener('click', () => addStandaloneBlock('bullet', '', true));
-      document.getElementById('btn-sa-add-text').addEventListener('click', () => addStandaloneBlock('text', '', true));
-      document.getElementById('btn-sa-add-heading').addEventListener('click', () => addStandaloneBlock('heading', '', true));
-      document.getElementById('btn-sa-add-divider').addEventListener('click', () => addStandaloneBlock('divider', '', false));
+      [
+        ['btn-sa-add-checkbox', 'checkbox', true],
+        ['btn-sa-add-bullet', 'bullet', true],
+        ['btn-sa-add-heading', 'heading', true],
+        ['btn-sa-add-divider', 'divider', false]
+      ].forEach(([id, type, shouldFocus]) => {
+        const el = document.getElementById(id);
+        el.addEventListener('mousedown', (e) => e.preventDefault());
+        el.addEventListener('click', () => addStandaloneBlock(type, '', shouldFocus));
+      });
       document.getElementById('btn-sa-clear-done').addEventListener('click', () => {
         const n = getActiveStandaloneNote();
         if (!n) return;
