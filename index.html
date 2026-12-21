@@ -11,6 +11,10 @@
   <link rel="manifest" href="manifest.json" />
   <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
   <link rel="apple-touch-icon" href="icon-192.png" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Planner" />
   <title>Planner — Weekly &amp; Monthly Calendar + Notepads</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
@@ -160,6 +164,11 @@
       font-size: var(--font-size-base);
       -webkit-font-smoothing: antialiased;
       overflow-x: hidden;
+      overscroll-behavior-y: none;
+    }
+    #calendar-swipe-area, #btn-calendar-handle {
+      touch-action: none;
+      overscroll-behavior: none;
     }
 
     .surface {
@@ -444,7 +453,7 @@
         <div id="selected-day-events" class="flex flex-wrap items-center gap-1.5 min-w-0 flex-1"></div>
         <button id="btn-add-event" type="button" class="btn-soft px-2.5 py-1.5 rounded-lg text-xs font-medium inline-flex items-center gap-1.5 shrink-0">
           <i data-lucide="plus" class="w-3.5 h-3.5"></i>
-          <span>Mark Event</span>
+          <span>Make Event</span>
         </button>
       </div>
     </section>
@@ -457,13 +466,9 @@
           </div>
 
           <div class="flex items-center gap-1.5 flex-wrap">
-            <button id="btn-apply-template" type="button" class="btn-accent px-2.5 py-1.5 rounded-lg text-xs font-semibold inline-flex items-center gap-1.5" title="Daily Templates">
-              <i data-lucide="file-plus-2" class="w-3.5 h-3.5"></i>
-              <span>Daily Templates</span>
-            </button>
-            <button id="btn-weekly-template" type="button" class="btn-soft px-2.5 py-1.5 rounded-lg text-xs font-semibold inline-flex items-center gap-1.5" title="Weekly Templates">
-              <i data-lucide="calendar-range" class="w-3.5 h-3.5"></i>
-              <span>Weekly</span>
+            <button id="btn-apply-template" type="button" class="btn-accent px-3 py-1.5 rounded-lg text-xs font-semibold inline-flex items-center gap-1.5" title="Templates">
+              <i data-lucide="layout-template" class="w-3.5 h-3.5"></i>
+              <span>Templates</span>
             </button>
             <button id="btn-copy-day" type="button" class="btn-ghost p-1.5 rounded-lg" title="Copy note" aria-label="Copy note">
               <i data-lucide="copy" class="w-4 h-4"></i>
@@ -511,7 +516,7 @@
     <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-start">
 
       <!-- Left Sidebar: Grouped & Color-Coded Notepads List -->
-      <aside class="md:col-span-4 surface rounded-2xl overflow-hidden flex flex-col">
+      <aside id="standalone-sidebar-card" class="md:col-span-4 surface rounded-2xl overflow-hidden flex flex-col">
         <div class="px-4 py-3 border-b border-theme flex items-center justify-between gap-2">
           <div class="flex items-center gap-2 min-w-0">
             <i data-lucide="notebook-pen" class="w-4 h-4 shrink-0" style="color: var(--accent);"></i>
@@ -539,7 +544,18 @@
 
         <div class="p-2.5 border-b border-theme space-y-2">
           <input id="standalone-search" type="text" placeholder="Filter notepads..." class="w-full px-3 py-1.5 rounded-xl border border-theme subtle-bg text-main text-xs outline-none" />
-          <div id="standalone-group-filters" class="flex flex-wrap items-center gap-1"></div>
+          <div class="flex items-center justify-between gap-1.5">
+            <select id="standalone-sort-select" aria-label="Sort notepads" class="flex-1 min-w-0 px-2.5 py-1 rounded-lg border border-theme subtle-bg text-main text-[11px] font-semibold outline-none cursor-pointer">
+              <option value="default">Sort: Default</option>
+              <option value="recent">Sort: Last Edited</option>
+              <option value="title">Sort: A–Z</option>
+            </select>
+            <button id="btn-sa-toggle-grouped" type="button" class="shrink-0 btn-soft px-2.5 py-1 rounded-lg text-[11px] font-semibold inline-flex items-center gap-1" aria-pressed="false" title="Toggle grouped or ungrouped view">
+              <span id="sa-grouped-icon-wrap" class="inline-flex items-center"><i data-lucide="layers" class="w-3 h-3"></i></span>
+              <span id="sa-grouped-label">Grouped</span>
+            </button>
+          </div>
+          <div id="standalone-group-filters" class="flex items-center gap-1 overflow-x-auto no-scrollbar pb-0.5"></div>
           <!-- Active Color Filter Pill (shown when filtered by color) -->
           <div id="active-color-filter-chip" class="hidden items-center justify-between px-2.5 py-1 rounded-lg subtle-bg border border-theme text-[11px]">
             <span id="active-color-filter-label" class="inline-flex items-center gap-1.5 font-semibold text-main"></span>
@@ -547,7 +563,7 @@
           </div>
         </div>
 
-        <div id="standalone-list" class="p-2.5 space-y-3 max-h-[500px] overflow-y-auto"></div>
+        <div id="standalone-list" class="p-2.5 space-y-3 max-h-[calc(100vh-230px)] md:max-h-[540px] overflow-y-auto"></div>
       </aside>
 
       <!-- Right Main Area: Active Standalone Notepad Editor -->
@@ -564,7 +580,11 @@
 
           <!-- Standalone Header -->
           <div class="px-4 py-3 border-b border-theme space-y-2.5">
-            <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center justify-between gap-2">
+              <button id="btn-sa-mobile-back" type="button" class="md:hidden btn-soft px-2 py-1 rounded-lg text-xs font-semibold inline-flex items-center gap-1 shrink-0" aria-label="Back to notepads list">
+                <i data-lucide="chevron-left" class="w-3.5 h-3.5"></i>
+                <span>Notes</span>
+              </button>
               <div class="min-w-0 flex-1">
                 <input id="standalone-title-input" type="text" placeholder="Untitled Notepad" class="w-full bg-transparent font-bold text-base sm:text-lg tracking-tight outline-none text-main" />
               </div>
@@ -581,10 +601,16 @@
 
             <!-- Group & Color Tag Bar -->
             <div class="flex flex-wrap items-center justify-between gap-2 pt-1.5 border-t border-theme">
-              <div class="flex items-center gap-1.5">
+              <div class="flex items-center gap-1.5 flex-wrap">
                 <i data-lucide="folder" class="w-3.5 h-3.5 text-mut shrink-0"></i>
-                <input id="standalone-group-input" list="standalone-groups-datalist" type="text" placeholder="Group (e.g. Home)" class="px-2.5 py-1 rounded-lg border border-theme subtle-bg text-main text-xs outline-none w-36 sm:w-44" />
-                <datalist id="standalone-groups-datalist"></datalist>
+                <select id="standalone-group-select" aria-label="Notepad folder" class="px-2.5 py-1.5 rounded-lg border border-theme subtle-bg text-main text-xs font-medium outline-none max-w-[165px] sm:max-w-[195px] cursor-pointer"></select>
+                <div id="standalone-new-group-wrap" class="hidden items-center gap-1">
+                  <input id="standalone-new-group-input" type="text" placeholder="Folder name" class="px-2.5 py-1 rounded-lg border border-theme subtle-bg text-main text-xs outline-none w-28 sm:w-36" />
+                  <button id="btn-add-standalone-group" type="button" class="btn-accent px-2 py-1 rounded-lg text-xs font-semibold">Add</button>
+                  <button id="btn-cancel-standalone-group" type="button" class="btn-ghost p-1 rounded-lg" aria-label="Cancel">
+                    <i data-lucide="x" class="w-3.5 h-3.5"></i>
+                  </button>
+                </div>
               </div>
 
               <button id="btn-sa-color-toggle" type="button" class="btn-soft px-2.5 py-1.5 rounded-xl text-xs font-semibold inline-flex items-center gap-2 shrink-0" title="Choose notepad color">
@@ -681,7 +707,7 @@
     <div class="surface rounded-2xl w-full max-w-lg max-h-[82vh] flex flex-col overflow-hidden">
       <div class="p-3.5 border-b border-theme flex items-center gap-2">
         <i data-lucide="search" class="w-4 h-4 text-mut shrink-0"></i>
-        <input id="global-search-input" type="text" placeholder="Search words, phrases, or emojis (e.g. ☕, dinner, groceries)..." class="flex-1 bg-transparent text-main text-sm outline-none" />
+        <input id="global-search-input" type="text" placeholder="Search" class="flex-1 bg-transparent text-main text-sm outline-none" />
         <button id="btn-clear-search" type="button" class="hidden btn-ghost p-1 rounded-lg" aria-label="Clear search">
           <i data-lucide="delete" class="w-3.5 h-3.5"></i>
         </button>
@@ -698,7 +724,7 @@
   <div id="modal-event" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4">
     <div class="surface rounded-2xl w-full max-w-md p-5 space-y-4 max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between">
-        <h3 id="modal-event-title" class="font-bold text-base">Mark Event on Calendar</h3>
+        <h3 id="modal-event-title" class="font-bold text-base">Make Event</h3>
         <button data-close-modal="modal-event" type="button" class="btn-ghost p-1.5 rounded-lg" aria-label="Close">
           <i data-lucide="x" class="w-4 h-4"></i>
         </button>
@@ -782,13 +808,17 @@
     </div>
   </div>
 
-  <!-- MODAL: Multiple Daily Templates -->
+  <!-- MODAL: Unified Templates (Daily & Weekly) -->
   <div id="modal-template" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4">
     <div class="surface rounded-2xl w-full max-w-lg p-5 space-y-4 max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between gap-2">
-        <h3 class="font-bold text-base">Daily Templates</h3>
+        <h3 class="font-bold text-base">Templates</h3>
         <div class="flex items-center gap-1.5">
           <button id="btn-new-daily-template" type="button" class="btn-soft px-2.5 py-1 rounded-lg text-xs font-semibold inline-flex items-center gap-1">
+            <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+            <span>New</span>
+          </button>
+          <button id="btn-new-weekly-template" type="button" class="hidden btn-soft px-2.5 py-1 rounded-lg text-xs font-semibold inline-flex items-center gap-1">
             <i data-lucide="plus" class="w-3.5 h-3.5"></i>
             <span>New</span>
           </button>
@@ -798,56 +828,43 @@
         </div>
       </div>
 
-      <!-- Daily Template Selector Pills -->
-      <div id="daily-template-tabs" class="flex flex-wrap items-center gap-1.5"></div>
-
-      <div class="space-y-2.5">
-        <input id="daily-template-name-input" type="text" placeholder="Template name" class="w-full px-3 py-2 rounded-xl border border-theme subtle-bg text-main text-sm font-semibold outline-none" />
-        <textarea id="template-editor" rows="8" placeholder="# Heading&#10;[ ] Checkbox&#10;* Bullet&#10;---" class="w-full p-3 rounded-xl border border-theme subtle-bg text-main text-sm font-mono outline-none leading-relaxed"></textarea>
+      <!-- Daily / Weekly Switcher -->
+      <div class="grid grid-cols-2 gap-1 p-1 rounded-xl subtle-bg border border-theme">
+        <button id="tab-templates-daily" type="button" class="py-1.5 rounded-lg text-xs font-semibold transition btn-accent">Daily</button>
+        <button id="tab-templates-weekly" type="button" class="py-1.5 rounded-lg text-xs font-semibold transition btn-ghost">Weekly</button>
       </div>
 
-      <div class="flex items-center justify-between gap-2 pt-1">
-        <button id="btn-delete-daily-template" type="button" class="text-xs font-semibold text-red-400 hover:underline">Delete</button>
-        <div class="flex items-center gap-2">
-          <button id="btn-save-template" type="button" class="btn-soft px-3.5 py-2 rounded-xl text-xs font-semibold">Save</button>
-          <button id="btn-insert-daily-template" type="button" class="btn-accent px-4 py-2 rounded-xl text-xs font-semibold">Insert into Day</button>
+      <!-- Daily Templates Pane -->
+      <div id="templates-daily-pane" class="space-y-3.5">
+        <div id="daily-template-tabs" class="flex flex-wrap items-center gap-1.5"></div>
+        <div class="space-y-2.5">
+          <input id="daily-template-name-input" type="text" placeholder="Template name" class="w-full px-3 py-2 rounded-xl border border-theme subtle-bg text-main text-sm font-semibold outline-none" />
+          <textarea id="template-editor" rows="8" placeholder="# Heading&#10;[ ] Checkbox&#10;* Bullet&#10;---" class="w-full p-3 rounded-xl border border-theme subtle-bg text-main text-sm font-mono outline-none leading-relaxed"></textarea>
         </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- MODAL: Weekly Templates -->
-  <div id="modal-weekly-template" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4">
-    <div class="surface rounded-2xl w-full max-w-lg p-5 space-y-4 max-h-[90vh] overflow-y-auto">
-      <div class="flex items-center justify-between gap-2">
-        <h3 class="font-bold text-base">Weekly Templates</h3>
-        <div class="flex items-center gap-1.5">
-          <button id="btn-new-weekly-template" type="button" class="btn-soft px-2.5 py-1 rounded-lg text-xs font-semibold inline-flex items-center gap-1">
-            <i data-lucide="plus" class="w-3.5 h-3.5"></i>
-            <span>New</span>
-          </button>
-          <button data-close-modal="modal-weekly-template" type="button" class="btn-ghost p-1.5 rounded-lg" aria-label="Close">
-            <i data-lucide="x" class="w-4 h-4"></i>
-          </button>
+        <div class="flex items-center justify-between gap-2 pt-1">
+          <button id="btn-delete-daily-template" type="button" class="text-xs font-semibold text-red-400 hover:underline">Delete</button>
+          <div class="flex items-center gap-2">
+            <button id="btn-save-template" type="button" class="btn-soft px-3.5 py-2 rounded-xl text-xs font-semibold">Save</button>
+            <button id="btn-insert-daily-template" type="button" class="btn-accent px-4 py-2 rounded-xl text-xs font-semibold">Insert into Day</button>
+          </div>
         </div>
       </div>
 
-      <!-- Weekly Template Selector Pills -->
-      <div id="weekly-template-tabs" class="flex flex-wrap items-center gap-1.5"></div>
-
-      <div class="space-y-2.5">
-        <input id="weekly-template-name-input" type="text" placeholder="Weekly template name" class="w-full px-3 py-2 rounded-xl border border-theme subtle-bg text-main text-sm font-semibold outline-none" />
-        <!-- Day Tabs (Sun - Sat) -->
-        <div id="weekly-template-day-tabs" class="grid grid-cols-7 gap-1"></div>
-        <textarea id="weekly-template-day-editor" rows="7" placeholder="# Heading&#10;[ ] Checkbox&#10;* Bullet&#10;---" class="w-full p-3 rounded-xl border border-theme subtle-bg text-main text-sm font-mono outline-none leading-relaxed"></textarea>
-      </div>
-
-      <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
-        <button id="btn-delete-weekly-template" type="button" class="text-xs font-semibold text-red-400 hover:underline">Delete</button>
-        <div class="flex flex-wrap items-center gap-1.5 ml-auto">
-          <button id="btn-save-weekly-template" type="button" class="btn-soft px-3 py-2 rounded-xl text-xs font-semibold">Save</button>
-          <button id="btn-apply-weekly-template" type="button" class="btn-soft px-3 py-2 rounded-xl text-xs font-semibold">Apply to Week</button>
-          <button id="btn-apply-weekly-month" type="button" class="btn-accent px-3.5 py-2 rounded-xl text-xs font-semibold">Apply to Month</button>
+      <!-- Weekly Templates Pane -->
+      <div id="templates-weekly-pane" class="hidden space-y-3.5">
+        <div id="weekly-template-tabs" class="flex flex-wrap items-center gap-1.5"></div>
+        <div class="space-y-2.5">
+          <input id="weekly-template-name-input" type="text" placeholder="Weekly template name" class="w-full px-3 py-2 rounded-xl border border-theme subtle-bg text-main text-sm font-semibold outline-none" />
+          <div id="weekly-template-day-tabs" class="grid grid-cols-7 gap-1"></div>
+          <textarea id="weekly-template-day-editor" rows="7" placeholder="# Heading&#10;[ ] Checkbox&#10;* Bullet&#10;---" class="w-full p-3 rounded-xl border border-theme subtle-bg text-main text-sm font-mono outline-none leading-relaxed"></textarea>
+        </div>
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+          <button id="btn-delete-weekly-template" type="button" class="text-xs font-semibold text-red-400 hover:underline">Delete</button>
+          <div class="flex flex-wrap items-center gap-1.5 ml-auto">
+            <button id="btn-save-weekly-template" type="button" class="btn-soft px-3 py-2 rounded-xl text-xs font-semibold">Save</button>
+            <button id="btn-apply-weekly-template" type="button" class="btn-soft px-3 py-2 rounded-xl text-xs font-semibold">Apply to Week</button>
+            <button id="btn-apply-weekly-month" type="button" class="btn-accent px-3.5 py-2 rounded-xl text-xs font-semibold">Apply to Month</button>
+          </div>
         </div>
       </div>
     </div>
@@ -913,6 +930,56 @@
 
       <div id="backup-stats" class="p-3 rounded-xl subtle-bg border border-theme text-xs text-sec flex items-center justify-between"></div>
 
+      <!-- Google Drive Direct Sign-In & Cloud Backup -->
+      <div class="p-3 rounded-xl subtle-bg border border-theme space-y-2.5">
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2 min-w-0">
+            <i data-lucide="cloud" class="w-4 h-4 shrink-0" style="color: var(--accent);"></i>
+            <div class="min-w-0">
+              <p class="text-xs font-bold text-main">Google Drive Backup</p>
+              <p id="gdrive-status-text" class="text-[11px] text-mut truncate">Not connected</p>
+            </div>
+          </div>
+          <button id="btn-gdrive-connect" type="button" class="btn-accent px-2.5 py-1.5 rounded-lg text-[11px] font-semibold shrink-0">Sign In</button>
+        </div>
+
+        <div class="flex items-center gap-1.5">
+          <input id="gdrive-client-id-input" type="text" placeholder="Paste Google OAuth Client ID..." class="flex-1 min-w-0 px-2.5 py-1.5 rounded-lg border border-theme text-main text-[11px] font-mono outline-none" style="background: var(--bg-surface);" />
+          <button id="btn-save-gdrive-client-id" type="button" class="btn-soft px-2.5 py-1.5 rounded-lg text-[11px] font-semibold shrink-0">Save ID</button>
+        </div>
+
+        <details class="text-[11px] text-sec">
+          <summary class="cursor-pointer font-semibold hover:text-main">How to get your free Client ID (one-time)</summary>
+          <ol class="mt-1.5 space-y-1 pl-4 list-decimal text-[11px] text-mut leading-relaxed">
+            <li>Open Google Cloud Console → create a project → enable <strong>Google Drive API</strong>.</li>
+            <li>In <strong>Google Auth Platform → Audience</strong>, set to External and add your Gmail addresses as Test Users.</li>
+            <li>In <strong>Clients → Create Client → Web application</strong>, add your site origin (e.g. <code>https://nunubot.github.io</code>) under Authorized JavaScript origins.</li>
+            <li>Copy the Client ID (ends in <code>.apps.googleusercontent.com</code>) and paste it above.</li>
+          </ol>
+        </details>
+
+        <div class="flex items-center justify-between gap-2 pt-2 border-t border-theme">
+          <div>
+            <p class="text-xs font-semibold text-main">Auto-Backup to Drive Daily</p>
+            <p class="text-[11px] text-mut">Saves a daily .json into your "Planner Backups" folder</p>
+          </div>
+          <input id="toggle-gdrive-auto" type="checkbox" class="w-4 h-4 accent-current cursor-pointer" />
+        </div>
+
+        <div class="grid grid-cols-2 gap-1.5 pt-1">
+          <button id="btn-gdrive-backup" type="button" class="btn-soft px-2.5 py-2 rounded-xl text-[11px] font-semibold inline-flex items-center justify-center gap-1.5">
+            <i data-lucide="cloud-upload" class="w-3.5 h-3.5"></i>
+            <span>Backup Now</span>
+          </button>
+          <button id="btn-gdrive-list" type="button" class="btn-soft px-2.5 py-2 rounded-xl text-[11px] font-semibold inline-flex items-center justify-center gap-1.5">
+            <i data-lucide="cloud-download" class="w-3.5 h-3.5"></i>
+            <span>Drive Backups</span>
+          </button>
+        </div>
+
+        <div id="gdrive-backups-list" class="hidden space-y-1.5 max-h-40 overflow-y-auto pt-1"></div>
+      </div>
+
       <!-- Daily Mobile Auto-Backup Settings -->
       <div class="p-3 rounded-xl subtle-bg border border-theme space-y-2.5">
         <div class="flex items-center justify-between gap-2">
@@ -963,6 +1030,35 @@
         <button id="btn-clear-all-data" type="button" class="text-xs font-semibold text-red-400 hover:underline">Clear All Data</button>
       </div>
     </div>
+  </div>
+
+  <!-- MODAL: Hold Notepad Actions (Duplicate / Delete) -->
+  <div id="modal-notepad-actions" class="hidden fixed inset-0 z-50 modal-backdrop flex items-end sm:items-center justify-center p-3 sm:p-4">
+    <div class="surface rounded-2xl w-full max-w-sm p-4 space-y-3 shadow-2xl">
+      <div class="flex items-center justify-between gap-2">
+        <h3 id="notepad-actions-title" class="font-bold text-sm truncate text-main">Notepad</h3>
+        <button data-close-modal="modal-notepad-actions" type="button" class="btn-ghost p-1 rounded-lg" aria-label="Close">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <div class="space-y-2">
+        <button id="btn-action-duplicate-notepad" type="button" class="w-full btn-soft px-3.5 py-2.5 rounded-xl text-xs font-semibold flex items-center gap-2.5">
+          <i data-lucide="copy" class="w-4 h-4" style="color: var(--accent);"></i>
+          <span>Duplicate Notepad</span>
+        </button>
+        <button id="btn-action-delete-notepad" type="button" class="w-full btn-soft px-3.5 py-2.5 rounded-xl text-xs font-semibold flex items-center gap-2.5 text-red-400">
+          <i data-lucide="trash-2" class="w-4 h-4"></i>
+          <span>Delete Notepad</span>
+        </button>
+      </div>
+      <button data-close-modal="modal-notepad-actions" type="button" class="w-full btn-ghost py-2 rounded-xl text-xs font-semibold text-sec">Cancel</button>
+    </div>
+  </div>
+
+  <!-- Quick Undo Bar (pops up above footer when a note or line is deleted) -->
+  <div id="delete-undo-bar" class="hidden fixed bottom-20 left-1/2 -translate-x-1/2 z-50 surface rounded-full pl-4 pr-2 py-1.5 shadow-2xl border border-theme flex items-center gap-3">
+    <span id="delete-undo-msg" class="text-xs font-semibold text-main whitespace-nowrap">Note deleted</span>
+    <button id="btn-delete-undo" type="button" class="btn-accent px-3 py-1 rounded-full text-xs font-semibold">Undo</button>
   </div>
 
   <!-- Toast Notification -->
@@ -1144,7 +1240,9 @@
             startOnMonday: false,
             autoBackupDaily: true,
             autoDownloadDailyJson: false,
-            lastAutoDownloadDate: ''
+            lastAutoDownloadDate: '',
+            standaloneSortBy: 'default',
+            standaloneUngrouped: false
           },
           dailyTemplates: [
             {
@@ -1285,10 +1383,59 @@
       let standaloneSearchQuery = '';
       let standaloneGroupFilter = 'all';
       let standaloneColorFilter = 'all';
+      let mobileNotepadsPane = 'list';
+      let actionSheetNotepadId = null;
       let calendarColorFilter = 'all';
       let globalSearchScope = 'all';
       let activeWeeklyTemplateDay = 1;
       let toastTimer = null;
+      let activeTemplatesTab = 'daily';
+      let deleteUndoTimer = null;
+      let pendingDeleteUndoFn = null;
+
+      function showDeleteUndoBar(message, undoFn) {
+        pendingDeleteUndoFn = undoFn;
+        const bar = document.getElementById('delete-undo-bar');
+        const msg = document.getElementById('delete-undo-msg');
+        const toast = document.getElementById('toast');
+        if (toast) toast.classList.add('hidden');
+        if (msg) msg.textContent = message;
+        if (bar) bar.classList.remove('hidden');
+        clearTimeout(deleteUndoTimer);
+        deleteUndoTimer = setTimeout(() => {
+          if (bar) bar.classList.add('hidden');
+          pendingDeleteUndoFn = null;
+        }, 6500);
+      }
+
+      function hideDeleteUndoBar() {
+        const bar = document.getElementById('delete-undo-bar');
+        if (bar) bar.classList.add('hidden');
+        clearTimeout(deleteUndoTimer);
+        pendingDeleteUndoFn = null;
+      }
+
+      function setTemplatesModalTab(tab) {
+        if (activeTemplatesTab === 'daily') saveActiveDailyTemplateFields();
+        else saveActiveWeeklyTemplateFields();
+        activeTemplatesTab = tab;
+        const isDaily = tab === 'daily';
+        document.getElementById('templates-daily-pane').classList.toggle('hidden', !isDaily);
+        document.getElementById('templates-weekly-pane').classList.toggle('hidden', isDaily);
+        document.getElementById('btn-new-daily-template').classList.toggle('hidden', !isDaily);
+        document.getElementById('btn-new-weekly-template').classList.toggle('hidden', isDaily);
+        const dTab = document.getElementById('tab-templates-daily');
+        const wTab = document.getElementById('tab-templates-weekly');
+        dTab.className = `py-1.5 rounded-lg text-xs font-semibold transition ${isDaily ? 'btn-accent' : 'btn-ghost'}`;
+        wTab.className = `py-1.5 rounded-lg text-xs font-semibold transition ${!isDaily ? 'btn-accent' : 'btn-ghost'}`;
+        if (isDaily) {
+          renderDailyTemplatesModal();
+        } else {
+          activeWeeklyTemplateDay = fromDateKey(state.selectedDate).getDay();
+          renderWeeklyTemplatesModal();
+        }
+        if (window.lucide) lucide.createIcons();
+      }
 
       // Undo / Redo History Stack
       const MAX_HISTORY = 50;
@@ -1363,12 +1510,42 @@
         }
       }
 
+      let editBackGuardActive = false;
+
+      function syncEditBackGuard() {
+        const editingNow = isEditingDailyNote || isEditingStandalone;
+        if (editingNow && !editBackGuardActive) {
+          try {
+            history.pushState({ plannerEditGuard: true }, '');
+            editBackGuardActive = true;
+          } catch (e) {}
+        } else if (!editingNow && editBackGuardActive) {
+          editBackGuardActive = false;
+          try {
+            if (history.state && history.state.plannerEditGuard) {
+              history.back();
+            }
+          } catch (e) {}
+        }
+      }
+
+      window.addEventListener('popstate', () => {
+        if (isEditingDailyNote || isEditingStandalone) {
+          editBackGuardActive = false;
+          if (document.activeElement && typeof document.activeElement.blur === 'function') {
+            document.activeElement.blur();
+          }
+          finishAllEditing();
+        }
+      });
+
       function updateUndoRedoBar() {
         const undoBtn = document.getElementById('btn-undo');
         const redoBtn = document.getElementById('btn-redo');
         undoBtn.disabled = undoStack.length <= 1;
         redoBtn.disabled = redoStack.length === 0;
         positionMobileUndoBar();
+        syncEditBackGuard();
       }
 
       if (window.visualViewport) {
@@ -1835,9 +2012,12 @@
         });
       }
 
-      // Swipe Gesture Handler for Calendar
+      // Swipe Gesture Handler for Calendar (blocks mobile pull-to-refresh on swipe down)
       function attachCalendarSwipeGestures() {
-        const area = document.getElementById('calendar-swipe-area');
+        const targets = [
+          document.getElementById('calendar-swipe-area'),
+          document.getElementById('btn-calendar-handle')
+        ].filter(Boolean);
         let startX = 0;
         let startY = 0;
         let tracking = false;
@@ -1851,9 +2031,9 @@
           const absX = Math.abs(dx);
           const absY = Math.abs(dy);
 
-          if (absX > 46 && absX > absY * 1.15) {
+          if (absX > 40 && absX > absY * 1.15) {
             shiftCalendarPeriod(dx < 0 ? 1 : -1);
-          } else if (absY > 38 && absY > absX * 1.15) {
+          } else if (absY > 32 && absY > absX * 1.15) {
             if (dy < 0 && state.calendarMode === 'month') {
               setCalendarMode('week');
               showToast('Switched to week view');
@@ -1864,17 +2044,27 @@
           }
         }
 
-        area.addEventListener('touchstart', (e) => {
-          if (e.touches.length === 1) onStart(e.touches[0].clientX, e.touches[0].clientY);
-        }, { passive: true });
-        area.addEventListener('touchend', (e) => {
-          if (e.changedTouches.length === 1) onEnd(e.changedTouches[0].clientX, e.changedTouches[0].clientY);
-        }, { passive: true });
-        area.addEventListener('pointerdown', (e) => {
-          if (e.pointerType === 'mouse' && e.button === 0) onStart(e.clientX, e.clientY);
-        });
-        area.addEventListener('pointerup', (e) => {
-          if (e.pointerType === 'mouse') onEnd(e.clientX, e.clientY);
+        targets.forEach(el => {
+          el.addEventListener('touchstart', (e) => {
+            if (e.touches.length === 1) onStart(e.touches[0].clientX, e.touches[0].clientY);
+          }, { passive: true });
+          el.addEventListener('touchmove', (e) => {
+            if (!tracking || e.touches.length !== 1) return;
+            const dx = Math.abs(e.touches[0].clientX - startX);
+            const dy = Math.abs(e.touches[0].clientY - startY);
+            if (dx > 8 || dy > 8) {
+              e.preventDefault();
+            }
+          }, { passive: false });
+          el.addEventListener('touchend', (e) => {
+            if (e.changedTouches.length === 1) onEnd(e.changedTouches[0].clientX, e.changedTouches[0].clientY);
+          }, { passive: true });
+          el.addEventListener('pointerdown', (e) => {
+            if (e.pointerType === 'mouse' && e.button === 0) onStart(e.clientX, e.clientY);
+          });
+          el.addEventListener('pointerup', (e) => {
+            if (e.pointerType === 'mouse') onEnd(e.clientX, e.clientY);
+          });
         });
       }
 
@@ -1888,19 +2078,19 @@
         container.innerHTML = '';
 
         if (blocks.length === 0) {
-          const emptyBox = document.createElement('div');
-          emptyBox.className = 'py-10 px-4 text-center space-y-3';
-          emptyBox.innerHTML = `
-            <p class="text-sm text-sec">This notepad is blank.</p>
-            <div class="flex items-center justify-center gap-2 flex-wrap">
-              ${emptyTemplateAction ? '<button type="button" data-empty-template class="btn-accent px-3.5 py-2 rounded-xl text-xs font-semibold">Insert Daily Template</button>' : ''}
-              <button type="button" data-empty-start class="btn-soft px-3.5 py-2 rounded-xl text-xs font-semibold">Start Writing</button>
-            </div>
-          `;
-          container.appendChild(emptyBox);
-          const tmplBtn = emptyBox.querySelector('[data-empty-template]');
-          if (tmplBtn && emptyTemplateAction) tmplBtn.addEventListener('click', emptyTemplateAction);
-          emptyBox.querySelector('[data-empty-start]').addEventListener('click', emptyStartAction);
+          const blankArea = document.createElement('div');
+          blankArea.className = 'min-h-[240px] w-full rounded-xl cursor-text';
+          blankArea.addEventListener('dblclick', () => emptyStartAction());
+          let lastTap = 0;
+          blankArea.addEventListener('touchend', (e) => {
+            const now = Date.now();
+            if (now - lastTap < 320 && now - lastTap > 0) {
+              e.preventDefault();
+              emptyStartAction();
+            }
+            lastTap = now;
+          });
+          container.appendChild(blankArea);
           return;
         }
 
@@ -1931,9 +2121,15 @@
               delBtn.title = 'Delete divider';
               delBtn.innerHTML = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>';
               delBtn.addEventListener('click', () => {
-                blocks.splice(idx, 1);
+                const removed = blocks.splice(idx, 1)[0];
                 recordUndoPoint();
                 onChange();
+                showDeleteUndoBar('Divider deleted', () => {
+                  blocks.splice(Math.min(idx, blocks.length), 0, removed);
+                  recordUndoPoint();
+                  onChange();
+                  showToast('Restored');
+                });
               });
               row.appendChild(delBtn);
             }
@@ -2031,7 +2227,7 @@
             });
 
             ta.addEventListener('keydown', (e) => {
-              if (e.key === 'Enter' && !e.shiftKey) {
+              if (e.key === 'Enter' && !e.shiftKey && block.type !== 'text') {
                 e.preventDefault();
                 if ((block.type === 'checkbox' || block.type === 'bullet') && block.text.trim() === '') {
                   block.type = 'text';
@@ -2080,9 +2276,15 @@
             delBtn.title = 'Delete line';
             delBtn.innerHTML = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>';
             delBtn.addEventListener('click', () => {
-              blocks.splice(idx, 1);
+              const removed = blocks.splice(idx, 1)[0];
               recordUndoPoint();
               onChange();
+              showDeleteUndoBar('Note line deleted', () => {
+                blocks.splice(Math.min(idx, blocks.length), 0, removed);
+                recordUndoPoint();
+                onChange();
+                showToast('Restored');
+              });
             });
 
             actions.appendChild(toggleBtn);
@@ -2223,7 +2425,7 @@
           emptyTemplateAction: applyDailyTemplate,
           emptyStartAction: () => {
             isEditingDailyNote = true;
-            addBlock('checkbox', '', true);
+            addBlock('text', '', true);
           }
         });
         updateUndoRedoBar();
@@ -2388,7 +2590,7 @@
         });
         recordUndoPoint();
         saveState();
-        closeModal('modal-weekly-template');
+        closeModal('modal-template');
         renderAll();
         showToast(`Applied "${active.name}" to ${appliedDays} days`);
       }
@@ -2416,7 +2618,7 @@
         }
         recordUndoPoint();
         saveState();
-        closeModal('modal-weekly-template');
+        closeModal('modal-template');
         renderAll();
         showToast(`Applied "${active.name}" to ${MONTH_FULL[targetMonth]} ${targetYear} (${appliedDays} days)`);
       }
@@ -2444,10 +2646,11 @@
           group: defaultGroup,
           color: defaultColor,
           updatedAt: new Date().toISOString(),
-          blocks: [{ id: uid(), type: 'checkbox', text: '', checked: false }]
+          blocks: [{ id: uid(), type: 'text', text: '', checked: false }]
         };
         state.standaloneNotes.unshift(note);
         state.selectedStandaloneId = note.id;
+        mobileNotepadsPane = 'editor';
         isEditingStandalone = true;
         recordUndoPoint();
         saveState();
@@ -2547,19 +2750,84 @@
         });
       }
 
+      function updateNotepadsMobilePane() {
+        const sidebar = document.getElementById('standalone-sidebar-card');
+        const editorCard = document.getElementById('standalone-card');
+        if (!sidebar || !editorCard) return;
+        const hasActive = !!getActiveStandaloneNote();
+        const showEditor = mobileNotepadsPane === 'editor' && hasActive;
+        if (showEditor) {
+          sidebar.classList.add('hidden', 'md:flex');
+          editorCard.classList.remove('hidden');
+          editorCard.classList.add('flex');
+        } else {
+          sidebar.classList.remove('hidden');
+          sidebar.classList.add('flex');
+          editorCard.classList.add('hidden', 'md:flex');
+        }
+      }
+
+      function openNotepadActionsModal(note) {
+        if (!note) return;
+        actionSheetNotepadId = note.id;
+        document.getElementById('notepad-actions-title').textContent = note.title || 'Untitled Notepad';
+        openModal('modal-notepad-actions');
+        if (window.lucide) lucide.createIcons();
+      }
+
+      function duplicateStandaloneNoteById(noteId) {
+        const idx = state.standaloneNotes.findIndex(item => item.id === noteId);
+        if (idx === -1) return;
+        const orig = state.standaloneNotes[idx];
+        const copy = JSON.parse(JSON.stringify(orig));
+        copy.id = uid();
+        copy.title = (orig.title || 'Untitled Notepad') + ' (Copy)';
+        copy.updatedAt = new Date().toISOString();
+        copy.blocks = (copy.blocks || []).map(b => ({ ...b, id: uid() }));
+        state.standaloneNotes.splice(idx + 1, 0, copy);
+        state.selectedStandaloneId = copy.id;
+        mobileNotepadsPane = 'editor';
+        isEditingStandalone = false;
+        recordUndoPoint();
+        saveState();
+        renderStandaloneView();
+        if (window.lucide) lucide.createIcons();
+        showToast('Notepad duplicated');
+      }
+
+      function deleteStandaloneNoteById(noteId) {
+        const deletedIndex = state.standaloneNotes.findIndex(item => item.id === noteId);
+        if (deletedIndex === -1) return;
+        const deletedCopy = JSON.parse(JSON.stringify(state.standaloneNotes[deletedIndex]));
+        state.standaloneNotes.splice(deletedIndex, 1);
+        if (state.selectedStandaloneId === noteId) {
+          state.selectedStandaloneId = state.standaloneNotes[0] ? state.standaloneNotes[0].id : null;
+          mobileNotepadsPane = 'list';
+        }
+        isEditingStandalone = false;
+        recordUndoPoint();
+        saveState();
+        renderStandaloneView();
+        if (window.lucide) lucide.createIcons();
+        showDeleteUndoBar(`Deleted "${deletedCopy.title || 'Notepad'}"`, () => {
+          state.standaloneNotes.splice(Math.min(deletedIndex, state.standaloneNotes.length), 0, deletedCopy);
+          state.selectedStandaloneId = deletedCopy.id;
+          recordUndoPoint();
+          saveState();
+          renderStandaloneView();
+          if (window.lucide) lucide.createIcons();
+          showToast('Notepad restored');
+        });
+      }
+
       function renderStandaloneView(focusBlockId) {
+        updateNotepadsMobilePane();
         const groups = getAllStandaloneGroups();
         if (standaloneGroupFilter !== 'all' && !groups.includes(standaloneGroupFilter)) {
           standaloneGroupFilter = 'all';
         }
 
-        const dl = document.getElementById('standalone-groups-datalist');
-        dl.innerHTML = '';
-        groups.forEach(g => {
-          const opt = document.createElement('option');
-          opt.value = g;
-          dl.appendChild(opt);
-        });
+
 
         const filterWrap = document.getElementById('standalone-group-filters');
         filterWrap.innerHTML = '';
@@ -2567,7 +2835,7 @@
           const active = standaloneGroupFilter === g;
           const btn = document.createElement('button');
           btn.type = 'button';
-          btn.className = `px-2 py-0.5 rounded-lg text-[11px] font-semibold transition ${active ? 'btn-accent' : 'btn-ghost'}`;
+          btn.className = `shrink-0 px-2.5 py-1 rounded-lg text-[11px] font-semibold transition ${active ? 'btn-accent' : 'btn-ghost'}`;
           btn.textContent = g === 'all' ? 'All' : g;
           btn.addEventListener('click', () => {
             standaloneGroupFilter = g;
@@ -2593,7 +2861,159 @@
         updateFooterColorFilterIndicator();
         renderNav();
 
-        // Filter & Group Notepads
+        // Sync Sort & Grouped/Ungrouped controls
+        const sortBy = state.settings.standaloneSortBy || 'default';
+        const isUngrouped = !!state.settings.standaloneUngrouped;
+        const sortSel = document.getElementById('standalone-sort-select');
+        if (sortSel) sortSel.value = sortBy;
+        const grpBtn = document.getElementById('btn-sa-toggle-grouped');
+        const grpLabel = document.getElementById('sa-grouped-label');
+        const grpIconWrap = document.getElementById('sa-grouped-icon-wrap');
+        if (grpBtn && grpLabel) {
+          grpBtn.setAttribute('aria-pressed', isUngrouped ? 'true' : 'false');
+          grpBtn.classList.toggle('btn-accent', isUngrouped);
+          grpBtn.classList.toggle('btn-soft', !isUngrouped);
+          grpLabel.textContent = isUngrouped ? 'Ungrouped' : 'Grouped';
+          if (grpIconWrap) {
+            grpIconWrap.innerHTML = `<i data-lucide="${isUngrouped ? 'list' : 'layers'}" class="w-3 h-3"></i>`;
+          }
+        }
+
+        function formatShortEdited(isoStr) {
+          if (!isoStr) return '';
+          const d = new Date(isoStr);
+          if (isNaN(d.getTime())) return '';
+          const now = new Date();
+          const sameDay = d.getFullYear() === now.getFullYear() && d.getMonth() === now.getMonth() && d.getDate() === now.getDate();
+          if (sameDay) {
+            return d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+          }
+          const yest = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1);
+          const isYest = d.getFullYear() === yest.getFullYear() && d.getMonth() === yest.getMonth() && d.getDate() === yest.getDate();
+          if (isYest) return 'Yesterday';
+          const sameYear = d.getFullYear() === now.getFullYear();
+          return d.toLocaleDateString([], sameYear ? { month: 'short', day: 'numeric' } : { month: 'short', day: 'numeric', year: 'numeric' });
+        }
+
+        function getUpdatedMs(n) {
+          if (!n || !n.updatedAt) return 0;
+          const t = Date.parse(n.updatedAt);
+          return isNaN(t) ? 0 : t;
+        }
+
+        function sortNotesList(arr) {
+          const copy = arr.slice();
+          if (sortBy === 'recent') {
+            copy.sort((a, b) => getUpdatedMs(b) - getUpdatedMs(a));
+          } else if (sortBy === 'title') {
+            copy.sort((a, b) => (a.title || 'Untitled Notepad').localeCompare(b.title || 'Untitled Notepad', undefined, { sensitivity: 'base' }));
+          }
+          return copy;
+        }
+
+        function buildStandaloneItemButton(n, showGroupInMeta) {
+          const active = n.id === state.selectedStandaloneId;
+          const hex = getColorHex(n.color);
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = `w-full text-left px-3 py-2 rounded-xl transition border flex items-center gap-2.5 select-none ${active ? 'selected' : 'border-transparent hover:bg-white/5'}`;
+          if (active) {
+            btn.style.background = hex ? hex + '24' : 'color-mix(in srgb, var(--accent) 18%, transparent)';
+            btn.style.borderColor = hex || 'var(--accent)';
+          }
+
+          const swatch = document.createElement('span');
+          swatch.className = 'w-2.5 h-2.5 rounded-full shrink-0';
+          swatch.style.background = hex || 'var(--border-color)';
+
+          const body = document.createElement('div');
+          body.className = 'min-w-0 flex-1';
+
+          const title = document.createElement('p');
+          title.className = 'text-xs font-bold text-main truncate';
+          title.textContent = n.title || 'Untitled Notepad';
+
+          const count = (n.blocks || []).filter(b => b.text.trim()).length;
+          const metaParts = [`${count} ${count === 1 ? 'line' : 'lines'}`];
+          if (showGroupInMeta) {
+            const grp = (n.group || '').trim();
+            if (grp) metaParts.push(grp);
+          }
+          const editedStr = formatShortEdited(n.updatedAt);
+          if (editedStr) metaParts.push(editedStr);
+
+          const meta = document.createElement('p');
+          meta.className = 'text-[11px] text-mut truncate';
+          meta.textContent = metaParts.join(' · ');
+
+          body.appendChild(title);
+          body.appendChild(meta);
+          btn.appendChild(swatch);
+          btn.appendChild(body);
+
+          let holdTimer = null;
+          let holdTriggered = false;
+          let holdStartX = 0;
+          let holdStartY = 0;
+
+          function startHold(x, y) {
+            holdTriggered = false;
+            holdStartX = x;
+            holdStartY = y;
+            clearTimeout(holdTimer);
+            holdTimer = setTimeout(() => {
+              holdTriggered = true;
+              if (navigator.vibrate) { try { navigator.vibrate(15); } catch (e) {} }
+              openNotepadActionsModal(n);
+            }, 480);
+          }
+          function cancelHold() {
+            clearTimeout(holdTimer);
+            holdTimer = null;
+          }
+          btn.addEventListener('touchstart', (e) => {
+            if (e.touches.length === 1) startHold(e.touches[0].clientX, e.touches[0].clientY);
+          }, { passive: true });
+          btn.addEventListener('touchmove', (e) => {
+            if (!holdTimer || e.touches.length !== 1) return;
+            if (Math.abs(e.touches[0].clientX - holdStartX) > 10 || Math.abs(e.touches[0].clientY - holdStartY) > 10) {
+              cancelHold();
+            }
+          }, { passive: true });
+          btn.addEventListener('touchend', cancelHold, { passive: true });
+          btn.addEventListener('touchcancel', cancelHold, { passive: true });
+          btn.addEventListener('pointerdown', (e) => {
+            if (e.pointerType === 'mouse' && e.button === 0) startHold(e.clientX, e.clientY);
+          });
+          btn.addEventListener('pointermove', (e) => {
+            if (!holdTimer || e.pointerType !== 'mouse') return;
+            if (Math.abs(e.clientX - holdStartX) > 10 || Math.abs(e.clientY - holdStartY) > 10) cancelHold();
+          });
+          btn.addEventListener('pointerup', cancelHold);
+          btn.addEventListener('pointerleave', cancelHold);
+          btn.addEventListener('contextmenu', (e) => {
+            e.preventDefault();
+            cancelHold();
+            openNotepadActionsModal(n);
+          });
+
+          btn.addEventListener('click', (e) => {
+            if (holdTriggered) {
+              e.preventDefault();
+              holdTriggered = false;
+              return;
+            }
+            state.selectedStandaloneId = n.id;
+            mobileNotepadsPane = 'editor';
+            isEditingStandalone = false;
+            saveState();
+            renderStandaloneView();
+            if (window.lucide) lucide.createIcons();
+          });
+          return btn;
+        }
+
+        // Filter, Sort & Group Notepads
         const listEl = document.getElementById('standalone-list');
         listEl.innerHTML = '';
         const q = standaloneSearchQuery.trim().toLowerCase();
@@ -2613,6 +3033,13 @@
           empty.className = 'text-xs text-mut text-center py-6';
           empty.textContent = 'No notepads match the current filter.';
           listEl.appendChild(empty);
+        } else if (isUngrouped) {
+          const section = document.createElement('div');
+          section.className = 'space-y-1';
+          sortNotesList(filtered).forEach(n => {
+            section.appendChild(buildStandaloneItemButton(n, true));
+          });
+          listEl.appendChild(section);
         } else {
           const byGroup = {};
           filtered.forEach(n => {
@@ -2621,7 +3048,16 @@
             byGroup[grp].push(n);
           });
 
-          Object.keys(byGroup).sort((a, b) => a.localeCompare(b)).forEach(grpName => {
+          const groupNames = Object.keys(byGroup).sort((a, b) => {
+            if (sortBy === 'recent') {
+              const maxA = Math.max(...byGroup[a].map(getUpdatedMs));
+              const maxB = Math.max(...byGroup[b].map(getUpdatedMs));
+              if (maxB !== maxA) return maxB - maxA;
+            }
+            return a.localeCompare(b);
+          });
+
+          groupNames.forEach(grpName => {
             const section = document.createElement('div');
             section.className = 'space-y-1';
 
@@ -2630,46 +3066,8 @@
             hdr.textContent = grpName;
             section.appendChild(hdr);
 
-            byGroup[grpName].forEach(n => {
-              const active = n.id === state.selectedStandaloneId;
-              const hex = getColorHex(n.color);
-              const btn = document.createElement('button');
-              btn.type = 'button';
-              btn.className = `w-full text-left px-3 py-2 rounded-xl transition border flex items-center gap-2.5 ${active ? 'selected' : 'border-transparent hover:bg-white/5'}`;
-              if (active) {
-                btn.style.background = hex ? hex + '24' : 'color-mix(in srgb, var(--accent) 18%, transparent)';
-                btn.style.borderColor = hex || 'var(--accent)';
-              }
-
-              const swatch = document.createElement('span');
-              swatch.className = 'w-2.5 h-2.5 rounded-full shrink-0';
-              swatch.style.background = hex || 'var(--border-color)';
-
-              const body = document.createElement('div');
-              body.className = 'min-w-0 flex-1';
-
-              const title = document.createElement('p');
-              title.className = 'text-xs font-bold text-main truncate';
-              title.textContent = n.title || 'Untitled Notepad';
-
-              const count = (n.blocks || []).filter(b => b.text.trim()).length;
-              const meta = document.createElement('p');
-              meta.className = 'text-[11px] text-mut truncate';
-              meta.textContent = `${count} ${count === 1 ? 'line' : 'lines'}`;
-
-              body.appendChild(title);
-              body.appendChild(meta);
-              btn.appendChild(swatch);
-              btn.appendChild(body);
-
-              btn.addEventListener('click', () => {
-                state.selectedStandaloneId = n.id;
-                isEditingStandalone = false;
-                saveState();
-                renderStandaloneView();
-                if (window.lucide) lucide.createIcons();
-              });
-              section.appendChild(btn);
+            sortNotesList(byGroup[grpName]).forEach(n => {
+              section.appendChild(buildStandaloneItemButton(n, false));
             });
 
             listEl.appendChild(section);
@@ -2697,8 +3095,21 @@
         if (document.activeElement !== titleInput) titleInput.value = activeNote.title || '';
         titleInput.readOnly = !isEditingStandalone;
 
-        const groupInput = document.getElementById('standalone-group-input');
-        if (document.activeElement !== groupInput) groupInput.value = activeNote.group || '';
+        const groupSelect = document.getElementById('standalone-group-select');
+        const currentGroup = (activeNote.group || '').trim() || 'Ungrouped';
+        const folderChoices = Array.from(new Set(['General', ...groups, currentGroup])).sort((a, b) => a.localeCompare(b));
+        groupSelect.innerHTML = '';
+        folderChoices.forEach(g => {
+          const opt = document.createElement('option');
+          opt.value = g;
+          opt.textContent = g;
+          if (g === currentGroup) opt.selected = true;
+          groupSelect.appendChild(opt);
+        });
+        const newOpt = document.createElement('option');
+        newOpt.value = '__new__';
+        newOpt.textContent = '+ New folder...';
+        groupSelect.appendChild(newOpt);
 
         renderStandaloneColorPicker(activeNote);
 
@@ -2728,7 +3139,7 @@
           emptyTemplateAction: null,
           emptyStartAction: () => {
             isEditingStandalone = true;
-            addStandaloneBlock('checkbox', '', true);
+            addStandaloneBlock('text', '', true);
           }
         });
         updateUndoRedoBar();
@@ -2785,12 +3196,6 @@
         resultsEl.innerHTML = '';
 
         if (!q) {
-          resultsEl.innerHTML = `
-            <div class="py-10 text-center space-y-1.5">
-              <p class="text-xs font-semibold text-sec">Search across all dates, events, and notepads</p>
-              <p class="text-[11px] text-mut">Works with any word, phrase, or emoji like ☕, 🛒, or 🎬</p>
-            </div>
-          `;
           return;
         }
 
@@ -2954,7 +3359,7 @@
         const startDateKey = existingEvent ? existingEvent.startDate : state.selectedDate;
         const startDateObj = fromDateKey(startDateKey);
 
-        document.getElementById('modal-event-title').textContent = existingEvent ? 'Edit Calendar Event' : 'Mark Event on Calendar';
+        document.getElementById('modal-event-title').textContent = existingEvent ? 'Edit Calendar Event' : 'Make Event';
         document.getElementById('event-title-input').value = existingEvent ? existingEvent.title : '';
         document.getElementById('event-time-input').value = existingEvent ? (existingEvent.time || '') : '';
         document.getElementById('event-date-display').value = `${DAY_SHORT[startDateObj.getDay()]}, ${MONTH_SHORT[startDateObj.getMonth()]} ${startDateObj.getDate()}, ${startDateObj.getFullYear()}`;
@@ -3309,6 +3714,294 @@
         if (!silent) showToast('Backup file downloaded');
       }
 
+      // Google Drive Direct Sign-In & Cloud Backup (GIS + Drive API v3)
+      const GDRIVE_SCOPE = 'https://www.googleapis.com/auth/drive.file';
+      const GDRIVE_FOLDER_NAME = 'Planner Backups';
+      let gdriveAccessToken = null;
+      let gdriveTokenExpiry = 0;
+      let gdriveTokenClient = null;
+      let gdriveScriptPromise = null;
+
+      function loadGisScript() {
+        if (window.google && window.google.accounts && window.google.accounts.oauth2) {
+          return Promise.resolve();
+        }
+        if (gdriveScriptPromise) return gdriveScriptPromise;
+        gdriveScriptPromise = new Promise((resolve, reject) => {
+          const script = document.createElement('script');
+          script.src = 'https://accounts.google.com/gsi/client';
+          script.async = true;
+          script.defer = true;
+          script.onload = () => resolve();
+          script.onerror = () => {
+            gdriveScriptPromise = null;
+            reject(new Error('Could not load Google Sign-In script'));
+          };
+          document.head.appendChild(script);
+        });
+        return gdriveScriptPromise;
+      }
+
+      function hasValidDriveToken() {
+        return !!gdriveAccessToken && Date.now() < gdriveTokenExpiry - 30000;
+      }
+
+      async function requestDriveToken(silent = false) {
+        const clientId = (state.settings.gdriveClientId || '').trim();
+        if (!clientId) {
+          if (!silent) showToast('Paste and save your Google Client ID first');
+          return null;
+        }
+        try {
+          await loadGisScript();
+        } catch (err) {
+          if (!silent) showToast('Google Sign-In unavailable offline');
+          return null;
+        }
+        return new Promise((resolve) => {
+          try {
+            gdriveTokenClient = window.google.accounts.oauth2.initTokenClient({
+              client_id: clientId,
+              scope: GDRIVE_SCOPE,
+              callback: (resp) => {
+                if (resp && resp.access_token) {
+                  gdriveAccessToken = resp.access_token;
+                  gdriveTokenExpiry = Date.now() + ((resp.expires_in || 3500) * 1000);
+                  updateGdriveStatusUI();
+                  resolve(gdriveAccessToken);
+                } else {
+                  if (!silent) showToast('Google Drive sign-in cancelled');
+                  resolve(null);
+                }
+              },
+              error_callback: () => {
+                if (!silent) showToast('Google Drive sign-in blocked or failed');
+                resolve(null);
+              }
+            });
+            gdriveTokenClient.requestAccessToken({ prompt: silent ? '' : 'consent' });
+          } catch (err) {
+            if (!silent) showToast('Google Drive sign-in failed');
+            resolve(null);
+          }
+        });
+      }
+
+      async function ensureDriveToken(silent = false) {
+        if (hasValidDriveToken()) return gdriveAccessToken;
+        return await requestDriveToken(silent);
+      }
+
+      async function findOrCreateDriveFolder(token) {
+        const q = encodeURIComponent(`name='${GDRIVE_FOLDER_NAME}' and mimeType='application/vnd.google-apps.folder' and trashed=false`);
+        const searchRes = await fetch(`https://www.googleapis.com/drive/v3/files?q=${q}&fields=files(id,name)&spaces=drive`, {
+          headers: { Authorization: `Bearer ${token}` }
+        });
+        if (!searchRes.ok) throw new Error('Drive folder lookup failed');
+        const searchData = await searchRes.json();
+        if (searchData.files && searchData.files.length > 0) return searchData.files[0].id;
+
+        const createRes = await fetch('https://www.googleapis.com/drive/v3/files', {
+          method: 'POST',
+          headers: {
+            Authorization: `Bearer ${token}`,
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({
+            name: GDRIVE_FOLDER_NAME,
+            mimeType: 'application/vnd.google-apps.folder'
+          })
+        });
+        if (!createRes.ok) throw new Error('Could not create Planner Backups folder');
+        const folder = await createRes.json();
+        return folder.id;
+      }
+
+      async function backupToGoogleDrive(silent = false) {
+        const token = await ensureDriveToken(silent);
+        if (!token) return false;
+        try {
+          const folderId = await findOrCreateDriveFolder(token);
+          const dateKey = toDateKey(new Date());
+          const fileName = `planner-backup-${dateKey}.json`;
+          const payload = JSON.stringify({
+            app: 'Planner',
+            version: 3,
+            exportedAt: new Date().toISOString(),
+            data: state
+          }, null, 2);
+
+          // Check if today's backup already exists so we update it cleanly
+          const q = encodeURIComponent(`name='${fileName}' and '${folderId}' in parents and trashed=false`);
+          const existingRes = await fetch(`https://www.googleapis.com/drive/v3/files?q=${q}&fields=files(id)`, {
+            headers: { Authorization: `Bearer ${token}` }
+          });
+          const existingData = existingRes.ok ? await existingRes.json() : { files: [] };
+          const existingId = existingData.files && existingData.files.length > 0 ? existingData.files[0].id : null;
+
+          const boundary = '-------plannerDriveBoundary' + Date.now();
+          const metadata = existingId
+            ? { name: fileName, mimeType: 'application/json' }
+            : { name: fileName, mimeType: 'application/json', parents: [folderId] };
+          const multipartBody =
+            `--${boundary}
+Content-Type: application/json; charset=UTF-8
+
+${JSON.stringify(metadata)}
+` +
+            `--${boundary}
+Content-Type: application/json
+
+${payload}
+--${boundary}--`;
+
+          const url = existingId
+            ? `https://www.googleapis.com/upload/drive/v3/files/${existingId}?uploadType=multipart`
+            : 'https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart';
+          const uploadRes = await fetch(url, {
+            method: existingId ? 'PATCH' : 'POST',
+            headers: {
+              Authorization: `Bearer ${token}`,
+              'Content-Type': `multipart/related; boundary=${boundary}`
+            },
+            body: multipartBody
+          });
+          if (!uploadRes.ok) throw new Error('Upload failed');
+
+          state.settings.lastGdriveBackupDate = dateKey;
+          state.settings.lastGdriveBackupAt = new Date().toISOString();
+          saveState();
+          updateGdriveStatusUI();
+          if (!silent) showToast(`Backed up ${fileName} to Google Drive`);
+          return true;
+        } catch (err) {
+          if (!silent) showToast('Google Drive backup failed — try signing in again');
+          return false;
+        }
+      }
+
+      async function loadGoogleDriveBackups() {
+        const listEl = document.getElementById('gdrive-backups-list');
+        const token = await ensureDriveToken(false);
+        if (!token) return;
+        listEl.classList.remove('hidden');
+        listEl.innerHTML = '<p class="text-[11px] text-mut text-center py-2">Loading Drive backups...</p>';
+        try {
+          const folderId = await findOrCreateDriveFolder(token);
+          const q = encodeURIComponent(`'${folderId}' in parents and trashed=false and mimeType='application/json'`);
+          const res = await fetch(`https://www.googleapis.com/drive/v3/files?q=${q}&orderBy=modifiedTime desc&pageSize=65&fields=files(id,name,modifiedTime)`, {
+            headers: { Authorization: `Bearer ${token}` }
+          });
+          if (!res.ok) throw new Error('List failed');
+          const data = await res.json();
+          const files = data.files || [];
+          listEl.innerHTML = '';
+          if (files.length === 0) {
+            listEl.innerHTML = '<p class="text-[11px] text-mut text-center py-2">No backups in Google Drive yet.</p>';
+            return;
+          }
+          files.forEach(f => {
+            const row = document.createElement('div');
+            row.className = 'p-2 rounded-lg border border-theme flex items-center justify-between gap-2';
+            row.style.background = 'var(--bg-surface)';
+
+            const info = document.createElement('div');
+            info.className = 'min-w-0';
+            const nm = document.createElement('p');
+            nm.className = 'text-[11px] font-semibold text-main truncate';
+            nm.textContent = f.name;
+            const mt = document.createElement('p');
+            mt.className = 'text-[10px] text-mut truncate';
+            mt.textContent = f.modifiedTime ? new Date(f.modifiedTime).toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) : '';
+            info.appendChild(nm);
+            info.appendChild(mt);
+
+            const rBtn = document.createElement('button');
+            rBtn.type = 'button';
+            rBtn.className = 'btn-soft px-2 py-1 rounded-lg text-[11px] font-semibold shrink-0';
+            rBtn.textContent = 'Restore';
+            rBtn.addEventListener('click', () => restoreFromGoogleDrive(f.id, f.name));
+
+            row.appendChild(info);
+            row.appendChild(rBtn);
+            listEl.appendChild(row);
+          });
+        } catch (err) {
+          listEl.innerHTML = '<p class="text-[11px] text-red-400 text-center py-2">Could not load Drive backups.</p>';
+        }
+      }
+
+      async function restoreFromGoogleDrive(fileId, fileName) {
+        const token = await ensureDriveToken(false);
+        if (!token) return;
+        try {
+          const res = await fetch(`https://www.googleapis.com/drive/v3/files/${fileId}?alt=media`, {
+            headers: { Authorization: `Bearer ${token}` }
+          });
+          if (!res.ok) throw new Error('Download failed');
+          const parsed = await res.json();
+          const incoming = parsed.data || parsed;
+          if (!incoming || typeof incoming !== 'object') {
+            showToast('Invalid Drive backup format');
+            return;
+          }
+          const preservedClientId = state.settings.gdriveClientId || '';
+          state = normalizeState(incoming);
+          if (!state.settings.gdriveClientId && preservedClientId) {
+            state.settings.gdriveClientId = preservedClientId;
+          }
+          isEditingDailyNote = false;
+          isEditingStandalone = false;
+          undoStack = [getNotesSnapshot()];
+          redoStack = [];
+          saveState();
+          renderAll();
+          closeModal('modal-backup');
+          showToast(`Restored ${fileName} from Drive`);
+        } catch (err) {
+          showToast('Could not restore from Google Drive');
+        }
+      }
+
+      function updateGdriveStatusUI() {
+        const statusEl = document.getElementById('gdrive-status-text');
+        const connBtn = document.getElementById('btn-gdrive-connect');
+        const idInput = document.getElementById('gdrive-client-id-input');
+        const autoToggle = document.getElementById('toggle-gdrive-auto');
+        if (!statusEl) return;
+
+        if (idInput && document.activeElement !== idInput) {
+          idInput.value = state.settings.gdriveClientId || '';
+        }
+        if (autoToggle) {
+          autoToggle.checked = !!state.settings.gdriveAutoDaily;
+        }
+        const connected = hasValidDriveToken();
+        if (connBtn) connBtn.textContent = connected ? 'Connected' : 'Sign In';
+
+        if (connected) {
+          const last = state.settings.lastGdriveBackupAt
+            ? ` · Last: ${new Date(state.settings.lastGdriveBackupAt).toLocaleDateString([], { month: 'short', day: 'numeric' })}`
+            : '';
+          statusEl.textContent = `Signed in${last}`;
+        } else if (state.settings.gdriveClientId) {
+          const last = state.settings.lastGdriveBackupAt
+            ? `Last backup: ${new Date(state.settings.lastGdriveBackupAt).toLocaleDateString([], { month: 'short', day: 'numeric' })}`
+            : 'Ready — tap Sign In';
+          statusEl.textContent = last;
+        } else {
+          statusEl.textContent = 'Add Client ID to connect';
+        }
+      }
+
+      function maybeRunDailyDriveAutoBackup() {
+        if (!state.settings.gdriveAutoDaily || !state.settings.gdriveClientId) return;
+        const todayKey = toDateKey(new Date());
+        if (state.settings.lastGdriveBackupDate === todayKey) return;
+        if (location.protocol !== 'https:' && location.hostname !== 'localhost') return;
+        backupToGoogleDrive(true);
+      }
+
       function renderBackupModal() {
         const noteDays = Object.keys(state.notes).filter(k => (state.notes[k] || []).some(b => b.text.trim())).length;
         const eventCount = state.eventItems.length;
@@ -3321,6 +4014,7 @@
           <span class="text-[11px] font-semibold" style="color: var(--accent);">${keys.length} daily ${keys.length === 1 ? 'backup' : 'backups'}</span>
         `;
 
+        updateGdriveStatusUI();
         document.getElementById('toggle-auto-backup').checked = state.settings.autoBackupDaily !== false;
         document.getElementById('toggle-auto-download').checked = !!state.settings.autoDownloadDailyJson;
 
@@ -3468,6 +4162,7 @@
       document.getElementById('nav-notepads').addEventListener('click', () => {
         document.getElementById('sa-color-filter-popover').classList.add('hidden');
         closeModal('modal-search');
+        mobileNotepadsPane = 'list';
         state.activeView = 'notepads';
         isEditingDailyNote = false;
         saveState();
@@ -3520,10 +4215,12 @@
 
       // Daily Notepad & Multi-Template Listeners
       document.getElementById('btn-apply-template').addEventListener('click', () => {
-        renderDailyTemplatesModal();
+        setTemplatesModalTab(activeTemplatesTab);
         openModal('modal-template');
         if (window.lucide) lucide.createIcons();
       });
+      document.getElementById('tab-templates-daily').addEventListener('click', () => setTemplatesModalTab('daily'));
+      document.getElementById('tab-templates-weekly').addEventListener('click', () => setTemplatesModalTab('weekly'));
       document.getElementById('btn-new-daily-template').addEventListener('click', () => {
         saveActiveDailyTemplateFields();
         const nt = { id: uid(), name: `Template ${state.dailyTemplates.length + 1}`, text: '# Heading\n[ ] Task\n- Note' };
@@ -3554,12 +4251,6 @@
       });
 
       // Weekly Templates Listeners
-      document.getElementById('btn-weekly-template').addEventListener('click', () => {
-        activeWeeklyTemplateDay = fromDateKey(state.selectedDate).getDay();
-        renderWeeklyTemplatesModal();
-        openModal('modal-weekly-template');
-        if (window.lucide) lucide.createIcons();
-      });
       document.getElementById('btn-new-weekly-template').addEventListener('click', () => {
         saveActiveWeeklyTemplateFields();
         const wt = { id: uid(), name: `Week ${state.weeklyTemplates.length + 1}`, days: { 0: '', 1: '', 2: '', 3: '', 4: '', 5: '', 6: '' } };
@@ -3626,12 +4317,54 @@
           document.getElementById('standalone-title-input').focus();
         }
       });
-      document.getElementById('standalone-group-input').addEventListener('input', (e) => {
+      function commitNewStandaloneGroup() {
+        const input = document.getElementById('standalone-new-group-input');
+        const wrap = document.getElementById('standalone-new-group-wrap');
+        const name = input.value.trim();
+        const n = getActiveStandaloneNote();
+        wrap.classList.add('hidden');
+        wrap.classList.remove('flex');
+        input.value = '';
+        if (n && name) {
+          n.group = name;
+          n.updatedAt = new Date().toISOString();
+          saveState();
+        }
+        renderStandaloneView();
+      }
+      document.getElementById('standalone-group-select').addEventListener('change', (e) => {
+        const val = e.target.value;
+        const wrap = document.getElementById('standalone-new-group-wrap');
+        if (val === '__new__') {
+          wrap.classList.remove('hidden');
+          wrap.classList.add('flex');
+          const inp = document.getElementById('standalone-new-group-input');
+          inp.value = '';
+          setTimeout(() => inp.focus(), 30);
+          return;
+        }
+        wrap.classList.add('hidden');
+        wrap.classList.remove('flex');
         const n = getActiveStandaloneNote();
         if (!n) return;
-        n.group = e.target.value;
+        n.group = val === 'Ungrouped' ? '' : val;
         n.updatedAt = new Date().toISOString();
         saveState();
+        renderStandaloneView();
+      });
+      document.getElementById('btn-add-standalone-group').addEventListener('click', commitNewStandaloneGroup);
+      document.getElementById('standalone-new-group-input').addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') { e.preventDefault(); commitNewStandaloneGroup(); }
+        if (e.key === 'Escape') {
+          document.getElementById('standalone-new-group-wrap').classList.add('hidden');
+          document.getElementById('standalone-new-group-wrap').classList.remove('flex');
+          renderStandaloneView();
+        }
+      });
+      document.getElementById('btn-cancel-standalone-group').addEventListener('click', () => {
+        const wrap = document.getElementById('standalone-new-group-wrap');
+        wrap.classList.add('hidden');
+        wrap.classList.remove('flex');
         renderStandaloneView();
       });
       document.getElementById('btn-copy-standalone').addEventListener('click', () => {
@@ -3640,17 +4373,30 @@
         const md = [`# ${n.title || 'Untitled Notepad'}`].concat(formatBlocksMarkdown(n.blocks)).join('\n');
         copyToClipboard(md, 'Copied notepad');
       });
+      document.getElementById('btn-sa-mobile-back').addEventListener('click', () => {
+        finishAllEditing();
+        mobileNotepadsPane = 'list';
+        updateNotepadsMobilePane();
+      });
+      document.getElementById('btn-action-duplicate-notepad').addEventListener('click', () => {
+        const id = actionSheetNotepadId;
+        closeModal('modal-notepad-actions');
+        if (id) duplicateStandaloneNoteById(id);
+      });
+      document.getElementById('btn-action-delete-notepad').addEventListener('click', () => {
+        const id = actionSheetNotepadId;
+        closeModal('modal-notepad-actions');
+        if (id) deleteStandaloneNoteById(id);
+      });
       document.getElementById('btn-delete-standalone').addEventListener('click', () => {
         const n = getActiveStandaloneNote();
         if (!n) return;
-        state.standaloneNotes = state.standaloneNotes.filter(item => item.id !== n.id);
-        state.selectedStandaloneId = state.standaloneNotes[0] ? state.standaloneNotes[0].id : null;
-        isEditingStandalone = false;
-        recordUndoPoint();
-        saveState();
-        renderStandaloneView();
-        if (window.lucide) lucide.createIcons();
-        showToast('Notepad deleted');
+        deleteStandaloneNoteById(n.id);
+      });
+      document.getElementById('btn-delete-undo').addEventListener('click', () => {
+        const fn = pendingDeleteUndoFn;
+        hideDeleteUndoBar();
+        if (typeof fn === 'function') fn();
       });
       document.getElementById('btn-sa-add-checkbox').addEventListener('click', () => addStandaloneBlock('checkbox', '', true));
       document.getElementById('btn-sa-add-bullet').addEventListener('click', () => addStandaloneBlock('bullet', '', true));
@@ -3729,6 +4475,18 @@
         standaloneColorFilter = 'all';
         renderStandaloneView();
       });
+      document.getElementById('standalone-sort-select').addEventListener('change', (e) => {
+        state.settings.standaloneSortBy = e.target.value || 'default';
+        saveState();
+        renderStandaloneView();
+        if (window.lucide) lucide.createIcons();
+      });
+      document.getElementById('btn-sa-toggle-grouped').addEventListener('click', () => {
+        state.settings.standaloneUngrouped = !state.settings.standaloneUngrouped;
+        saveState();
+        renderStandaloneView();
+        if (window.lucide) lucide.createIcons();
+      });
 
       // Appearance & Backup Listeners
       document.getElementById('btn-appearance').addEventListener('click', () => {
@@ -3751,6 +4509,36 @@
         renderBackupModal();
         openModal('modal-backup');
       });
+      document.getElementById('btn-save-gdrive-client-id').addEventListener('click', () => {
+        const val = document.getElementById('gdrive-client-id-input').value.trim();
+        state.settings.gdriveClientId = val;
+        gdriveAccessToken = null;
+        gdriveTokenExpiry = 0;
+        saveState();
+        updateGdriveStatusUI();
+        showToast(val ? 'Google Client ID saved' : 'Google Client ID cleared');
+      });
+      document.getElementById('btn-gdrive-connect').addEventListener('click', async () => {
+        const val = document.getElementById('gdrive-client-id-input').value.trim();
+        if (val && val !== state.settings.gdriveClientId) {
+          state.settings.gdriveClientId = val;
+          saveState();
+        }
+        const tok = await requestDriveToken(false);
+        if (tok) showToast('Connected to Google Drive');
+      });
+      document.getElementById('toggle-gdrive-auto').addEventListener('change', (e) => {
+        state.settings.gdriveAutoDaily = e.target.checked;
+        saveState();
+        updateGdriveStatusUI();
+        if (e.target.checked && hasValidDriveToken()) {
+          backupToGoogleDrive(false);
+        } else {
+          showToast(e.target.checked ? 'Daily Google Drive backup enabled' : 'Daily Google Drive backup off');
+        }
+      });
+      document.getElementById('btn-gdrive-backup').addEventListener('click', () => backupToGoogleDrive(false));
+      document.getElementById('btn-gdrive-list').addEventListener('click', () => loadGoogleDriveBackups());
       document.getElementById('btn-export-json').addEventListener('click', () => exportJsonBackup());
       document.getElementById('toggle-auto-backup').addEventListener('change', (e) => {
         state.settings.autoBackupDaily = e.target.checked;
@@ -3797,7 +4585,7 @@
       document.querySelectorAll('[data-close-modal]').forEach(btn => {
         btn.addEventListener('click', () => closeModal(btn.getAttribute('data-close-modal')));
       });
-      ['modal-search', 'modal-event', 'modal-template', 'modal-weekly-template', 'modal-appearance', 'modal-backup'].forEach(id => {
+      ['modal-search', 'modal-event', 'modal-template', 'modal-notepad-actions', 'modal-appearance', 'modal-backup'].forEach(id => {
         document.getElementById(id).addEventListener('click', (e) => {
           if (e.target.id === id) closeModal(id);
         });
@@ -3828,7 +4616,6 @@
         showToast('Planner installed');
       });
 
-
       if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
         window.addEventListener('load', () => {
           navigator.serviceWorker.register('sw.js').catch(() => {});
@@ -3838,6 +4625,7 @@
       // Seed initial history snapshot & run daily auto-backup check (65-day retention)
       undoStack = [getNotesSnapshot()];
       maybeRunDailyAutoBackup(true);
+      maybeRunDailyDriveAutoBackup();
       attachCalendarSwipeGestures();
       renderAll();
     })();
