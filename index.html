@@ -298,6 +298,86 @@
       letter-spacing: -0.01em;
     }
 
+    /* Unified single-surface organic note editor (native cross-line selection across text, checkboxes, bullets & dividers) */
+    .note-doc-editor {
+      outline: none;
+      min-height: 240px;
+      line-height: 1.55;
+      color: var(--text-primary);
+      word-break: break-word;
+      white-space: pre-wrap;
+      touch-action: pan-y;
+      -webkit-user-select: text;
+      user-select: text;
+    }
+    .doc-line {
+      position: relative;
+      min-height: 1.55em;
+      padding: 2px 4px;
+      border-radius: 6px;
+    }
+    .doc-line[data-type="checkbox"] {
+      padding-left: 30px;
+    }
+    .doc-line[data-type="checkbox"]::before {
+      content: "";
+      position: absolute;
+      left: 4px;
+      top: 4px;
+      width: 19px;
+      height: 19px;
+      border-radius: 6px;
+      border: 2px solid var(--text-muted);
+      background: transparent;
+      box-sizing: border-box;
+      cursor: pointer;
+    }
+    .doc-line[data-type="checkbox"][data-checked="true"]::before {
+      background-color: var(--accent);
+      border-color: var(--accent);
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23ffffff' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='20 6 9 17 4 12'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: center;
+      background-size: 12px 12px;
+    }
+    .doc-line[data-type="checkbox"][data-checked="true"] {
+      text-decoration: line-through;
+      text-decoration-thickness: 1.75px;
+      color: var(--text-muted);
+      opacity: 0.78;
+    }
+    .doc-line[data-type="bullet"] {
+      padding-left: 22px;
+    }
+    .doc-line[data-type="bullet"]::before {
+      content: "•";
+      position: absolute;
+      left: 7px;
+      top: 2px;
+      color: var(--accent);
+      font-weight: 700;
+    }
+    .doc-line[data-type="heading"] {
+      font-weight: 700;
+      font-size: 1.12em;
+      letter-spacing: -0.01em;
+      padding-top: 8px;
+    }
+    .doc-line[data-type="divider"] {
+      min-height: 22px;
+      padding: 0;
+      color: transparent;
+    }
+    .doc-line[data-type="divider"]::before {
+      content: "";
+      position: absolute;
+      left: 4px;
+      right: 4px;
+      top: 50%;
+      height: 1px;
+      background: var(--border-color);
+    }
+
     .block-row {
       transition: background 0.12s ease;
     }
@@ -387,7 +467,7 @@
         <div class="min-w-0">
           <div class="flex items-center gap-1.5 min-w-0">
             <input id="app-title-input" type="text" value="Planner" maxlength="32" aria-label="App name" title="Tap to rename" class="bg-transparent font-bold text-base leading-tight tracking-tight text-main outline-none min-w-0 max-w-[155px] sm:max-w-[240px] truncate rounded px-1 -ml-1 focus:ring-1 focus:ring-[var(--accent)]" />
-            <span id="app-version-badge" class="text-[10px] font-semibold px-1.5 py-0.5 rounded-md subtle-bg text-mut border border-theme shrink-0 select-none">v1.12</span>
+            <span id="app-version-badge" class="text-[10px] font-semibold px-1.5 py-0.5 rounded-md subtle-bg text-mut border border-theme shrink-0 select-none">v1.13</span>
           </div>
           <p id="save-status" class="text-xs text-mut leading-tight truncate">Saved locally</p>
         </div>
@@ -2263,86 +2343,230 @@
         }
       }
 
-      // Reusable Organic Document Renderer (seamless text, checkboxes, bullets, headings & dividers)
+      function createDocLineEl(type, text, checked, id) {
+        const div = document.createElement('div');
+        div.className = 'doc-line';
+        div.dataset.type = type || 'text';
+        div.dataset.checked = checked ? 'true' : 'false';
+        div.dataset.blockId = id || uid();
+        if (type === 'divider' || !text) {
+          div.innerHTML = '<br>';
+        } else {
+          div.textContent = text;
+        }
+        return div;
+      }
+
+      function getLineElFromNode(editorEl, node) {
+        let cur = node;
+        while (cur && cur !== editorEl) {
+          if (cur.nodeType === 1 && cur.parentNode === editorEl) return cur;
+          cur = cur.parentNode;
+        }
+        return null;
+      }
+
+      function getCaretOffsetInLine(lineEl) {
+        const sel = window.getSelection();
+        if (!sel || sel.rangeCount === 0) return 0;
+        const range = sel.getRangeAt(0);
+        if (!lineEl.contains(range.startContainer)) return 0;
+        const pre = range.cloneRange();
+        pre.selectNodeContents(lineEl);
+        pre.setEnd(range.startContainer, range.startOffset);
+        return pre.toString().length;
+      }
+
+      function setCaretInLine(lineEl, offset) {
+        if (!lineEl) return;
+        const sel = window.getSelection();
+        if (!sel) return;
+        const range = document.createRange();
+        const textNode = Array.from(lineEl.childNodes).find(n => n.nodeType === 3);
+        if (textNode) {
+          const clamped = Math.max(0, Math.min(offset, textNode.textContent.length));
+          range.setStart(textNode, clamped);
+          range.collapse(true);
+        } else {
+          range.setStart(lineEl, 0);
+          range.collapse(true);
+        }
+        sel.removeAllRanges();
+        sel.addRange(range);
+      }
+
+      function getSelectedDocLines(editorEl) {
+        const allLines = Array.from(editorEl.children).filter(el => el.classList && el.classList.contains('doc-line'));
+        const sel = window.getSelection();
+        if (!sel || sel.rangeCount === 0) return allLines.length ? [allLines[allLines.length - 1]] : [];
+        const range = sel.getRangeAt(0);
+        if (!editorEl.contains(range.commonAncestorContainer)) {
+          return allLines.length ? [allLines[allLines.length - 1]] : [];
+        }
+        const startLine = getLineElFromNode(editorEl, range.startContainer);
+        const endLine = getLineElFromNode(editorEl, range.endContainer);
+        if (!startLine || !endLine) return allLines.length ? [allLines[allLines.length - 1]] : [];
+        const i1 = allLines.indexOf(startLine);
+        const i2 = allLines.indexOf(endLine);
+        if (i1 === -1 || i2 === -1) return [startLine];
+        return allLines.slice(Math.min(i1, i2), Math.max(i1, i2) + 1);
+      }
+
+      function normalizeDocEditorChildren(editorEl) {
+        const nodes = Array.from(editorEl.childNodes);
+        nodes.forEach(node => {
+          if (node.nodeType === 3) {
+            const txt = node.textContent;
+            const line = createDocLineEl('text', txt, false, uid());
+            editorEl.replaceChild(line, node);
+          } else if (node.nodeType === 1) {
+            if (node.tagName === 'BR') {
+              const line = createDocLineEl('text', '', false, uid());
+              editorEl.replaceChild(line, node);
+            } else {
+              node.classList.add('doc-line');
+              if (!node.dataset.type) node.dataset.type = 'text';
+              if (!node.dataset.checked) node.dataset.checked = 'false';
+              if (!node.dataset.blockId) node.dataset.blockId = uid();
+              if (node.dataset.type !== 'divider' && node.textContent === '' && !node.querySelector('br')) {
+                node.innerHTML = '<br>';
+              }
+            }
+          }
+        });
+        if (editorEl.children.length === 0) {
+          const emptyLine = createDocLineEl('text', '', false, uid());
+          editorEl.appendChild(emptyLine);
+          setCaretInLine(emptyLine, 0);
+        }
+      }
+
+      function serializeDocEditorIntoBlocks(editorEl, blocks, scope) {
+        const lines = Array.from(editorEl.children).filter(el => el.classList && el.classList.contains('doc-line'));
+        const nextBlocks = [];
+        lines.forEach(el => {
+          const type = el.dataset.type || 'text';
+          const checked = el.dataset.checked === 'true';
+          const id = el.dataset.blockId || uid();
+          const rawText = type === 'divider' ? '' : (el.textContent || '').replace(/\u00a0/g, ' ');
+          if (type === 'text' && nextBlocks.length > 0 && nextBlocks[nextBlocks.length - 1].type === 'text') {
+            nextBlocks[nextBlocks.length - 1].text += '\n' + rawText;
+          } else {
+            nextBlocks.push({ id, type, text: rawText, checked: type === 'checkbox' ? checked : false });
+          }
+        });
+        // If the entire note is a single empty text line, keep blocks clean when saving
+        if (nextBlocks.length === 1 && nextBlocks[0].type === 'text' && nextBlocks[0].text === '') {
+          blocks.splice(0, blocks.length, nextBlocks[0]);
+        } else {
+          blocks.splice(0, blocks.length, ...nextBlocks);
+        }
+        const checkedCount = blocks.filter(b => b.type === 'checkbox' && b.checked).length;
+        const clearBtn = document.getElementById(scope === 'standalone' ? 'btn-sa-clear-done' : 'btn-clear-done');
+        if (clearBtn) {
+          if (checkedCount > 0) clearBtn.classList.remove('hidden');
+          else clearBtn.classList.add('hidden');
+        }
+        if (scope === 'standalone') {
+          const activeSa = getActiveStandaloneNote();
+          if (activeSa) activeSa.updatedAt = new Date().toISOString();
+        }
+      }
+
+      function applyLiveDocFormat(scope, type) {
+        const containerId = scope === 'standalone' ? 'standalone-blocks' : 'notepad-blocks';
+        const editorEl = document.querySelector(`#${containerId} .note-doc-editor`);
+        if (!editorEl) return false;
+        const blocks = scope === 'standalone'
+          ? (getActiveStandaloneNote() ? getActiveStandaloneNote().blocks : null)
+          : ensureDayBlocks(state.selectedDate);
+        if (!blocks) return false;
+
+        normalizeDocEditorChildren(editorEl);
+        const selLines = getSelectedDocLines(editorEl);
+        if (selLines.length === 0) return false;
+
+        if (type === 'divider') {
+          const lastLine = selLines[selLines.length - 1];
+          const divLine = createDocLineEl('divider', '', false, uid());
+          const nextTxt = createDocLineEl('text', '', false, uid());
+          lastLine.after(divLine);
+          divLine.after(nextTxt);
+          editorEl.focus();
+          setCaretInLine(nextTxt, 0);
+          updateFormatToolbarHighlight(scope, 'text');
+        } else {
+          const allAlreadyType = selLines.every(l => (l.dataset.type || 'text') === type);
+          const targetType = allAlreadyType ? 'text' : type;
+          selLines.forEach(l => {
+            if (l.dataset.type === 'divider') return;
+            l.dataset.type = targetType;
+            l.dataset.checked = 'false';
+          });
+          editorEl.focus();
+          updateFormatToolbarHighlight(scope, targetType);
+        }
+
+        serializeDocEditorIntoBlocks(editorEl, blocks, scope);
+        recordUndoPoint();
+        saveState();
+        return true;
+      }
+
+      // Reusable Organic Document Renderer (single unified contenteditable surface while editing)
       function renderBlocksInto({ container, blocks, isEditing, scope, targetId, onUnlockEdit, onChange, focusBlockId, emptyTemplateAction, emptyStartAction }) {
         container.innerHTML = '';
 
         if (!isEditing) {
           updateFormatToolbarHighlight(scope, null);
-        }
 
-        if (blocks.length === 0) {
-          const blankArea = document.createElement('div');
-          blankArea.className = 'min-h-[240px] w-full rounded-xl cursor-text';
-          attachDoubleTap(blankArea, () => emptyStartAction());
-          container.appendChild(blankArea);
-          return;
-        }
-
-        let targetFocusTa = null;
-        const taList = [];
-
-        blocks.forEach((block, idx) => {
-          const row = document.createElement('div');
-          row.className = 'flex items-start gap-2 px-1 py-0.5 rounded-lg';
-
-          if (block.type === 'divider') {
-            row.className = 'flex items-center gap-2 px-1 py-2 rounded-lg';
-            const hr = document.createElement('hr');
-            hr.className = 'flex-1 border-t border-theme';
-            row.appendChild(hr);
-            if (!isEditing) {
-              attachDoubleTap(row, () => onUnlockEdit(null));
-            } else {
-              const delBtn = document.createElement('button');
-              delBtn.type = 'button';
-              delBtn.className = 'btn-ghost p-0.5 rounded-md text-xs opacity-60 hover:opacity-100 hover:text-red-400 shrink-0';
-              delBtn.title = 'Delete divider';
-              delBtn.innerHTML = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>';
-              delBtn.addEventListener('click', () => {
-                const removed = blocks.splice(idx, 1)[0];
-                mergeAdjacentTextBlocks(blocks);
-                recordUndoPoint();
-                onChange();
-                showDeleteUndoBar('Divider deleted', () => {
-                  blocks.splice(Math.min(idx, blocks.length), 0, removed);
-                  recordUndoPoint();
-                  onChange();
-                  showToast('Restored');
-                });
-              });
-              row.appendChild(delBtn);
-            }
-            container.appendChild(row);
+          if (blocks.length === 0 || (blocks.length === 1 && blocks[0].type === 'text' && !blocks[0].text.trim())) {
+            const blankArea = document.createElement('div');
+            blankArea.className = 'min-h-[240px] w-full rounded-xl cursor-text';
+            attachDoubleTap(blankArea, () => emptyStartAction());
+            container.appendChild(blankArea);
             return;
           }
 
-          if (block.type === 'checkbox') {
-            const cb = document.createElement('button');
-            cb.type = 'button';
-            cb.className = `check-box ${block.checked ? 'checked' : ''}`;
-            cb.setAttribute('aria-label', block.checked ? 'Mark incomplete' : 'Mark complete');
-            cb.innerHTML = block.checked
-              ? '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>'
-              : '';
-            cb.addEventListener('click', (e) => {
-              e.stopPropagation();
-              block.checked = !block.checked;
-              recordUndoPoint();
-              onChange();
-            });
-            row.appendChild(cb);
-          } else if (block.type === 'bullet') {
-            const dot = document.createElement('span');
-            dot.className = 'bullet-dot w-4 text-center font-bold select-none shrink-0 mt-0.5';
-            dot.style.color = 'var(--accent)';
-            dot.textContent = '•';
-            row.appendChild(dot);
-          } else if (block.type === 'heading') {
-            row.className += ' pt-2';
-          }
+          blocks.forEach((block) => {
+            const row = document.createElement('div');
+            row.className = 'flex items-start gap-2 px-1 py-0.5 rounded-lg';
 
-          if (!isEditing) {
+            if (block.type === 'divider') {
+              row.className = 'flex items-center gap-2 px-1 py-2 rounded-lg';
+              const hr = document.createElement('hr');
+              hr.className = 'flex-1 border-t border-theme';
+              row.appendChild(hr);
+              attachDoubleTap(row, () => onUnlockEdit(null));
+              container.appendChild(row);
+              return;
+            }
+
+            if (block.type === 'checkbox') {
+              const cb = document.createElement('button');
+              cb.type = 'button';
+              cb.className = `check-box ${block.checked ? 'checked' : ''}`;
+              cb.setAttribute('aria-label', block.checked ? 'Mark incomplete' : 'Mark complete');
+              cb.innerHTML = block.checked
+                ? '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>'
+                : '';
+              cb.addEventListener('click', (e) => {
+                e.stopPropagation();
+                block.checked = !block.checked;
+                recordUndoPoint();
+                onChange();
+              });
+              row.appendChild(cb);
+            } else if (block.type === 'bullet') {
+              const dot = document.createElement('span');
+              dot.className = 'bullet-dot w-4 text-center font-bold select-none shrink-0 mt-0.5';
+              dot.style.color = 'var(--accent)';
+              dot.textContent = '•';
+              row.appendChild(dot);
+            } else if (block.type === 'heading') {
+              row.className += ' pt-2';
+            }
+
             const viewEl = document.createElement('div');
             viewEl.className = 'note-text-view' +
               (block.type === 'checkbox' && block.checked ? ' checked-text' : '') +
@@ -2384,287 +2608,246 @@
             });
 
             row.appendChild(viewEl);
-          } else {
-            const ta = document.createElement('textarea');
-            ta.rows = 1;
-            ta.value = block.text;
-            ta.placeholder =
-              block.type === 'checkbox' ? 'To-do...' :
-              block.type === 'bullet' ? 'List item...' :
-              block.type === 'heading' ? 'Heading...' :
-              (blocks.length === 1 && idx === 0 ? 'Write a note...' : '');
-            ta.className = 'note-input' +
-              (block.type === 'checkbox' && block.checked ? ' checked-text' : '') +
-              (block.type === 'heading' ? ' heading-text' : '');
-            ta.dataset.blockId = block.id;
-            taList.push({ block, idx, ta });
-
-            const syncCaret = () => {
-              activeEditorContext = {
-                scope: scope || null,
-                blockId: block.id,
-                caretStart: typeof ta.selectionStart === 'number' ? ta.selectionStart : ta.value.length,
-                caretEnd: typeof ta.selectionEnd === 'number' ? ta.selectionEnd : ta.value.length
-              };
-              updateFormatToolbarHighlight(scope, block.type);
-            };
-            ta.addEventListener('focus', () => {
-              syncCaret();
-              positionMobileUndoBar();
-            });
-            ta.addEventListener('click', syncCaret);
-            ta.addEventListener('keyup', syncCaret);
-            ta.addEventListener('select', syncCaret);
-
-            function convertBlockToTextInPlace() {
-              block.type = 'text';
-              block.checked = false;
-              const prefixEl = row.querySelector('.check-box, .bullet-dot');
-              if (prefixEl) prefixEl.remove();
-              row.classList.remove('pt-2');
-              ta.classList.remove('checked-text', 'heading-text');
-              ta.placeholder = (blocks.length === 1 && idx === 0 ? 'Write a note...' : '');
-              autoResizeTextarea(ta);
-              updateFormatToolbarHighlight(scope, 'text');
-              const checkedCount = blocks.filter(b => b.type === 'checkbox' && b.checked).length;
-              const clearBtn = document.getElementById(scope === 'standalone' ? 'btn-sa-clear-done' : 'btn-clear-done');
-              if (clearBtn) {
-                if (checkedCount > 0) clearBtn.classList.remove('hidden');
-                else clearBtn.classList.add('hidden');
-              }
-              if (scope === 'standalone') {
-                const activeSa = getActiveStandaloneNote();
-                if (activeSa) activeSa.updatedAt = new Date().toISOString();
-              }
-              recordUndoPoint();
-              saveState();
-            }
-
-            ta.addEventListener('beforeinput', (e) => {
-              if (e.inputType === 'deleteContentBackward' && block.type !== 'text') {
-                const s = typeof ta.selectionStart === 'number' ? ta.selectionStart : 0;
-                const en = typeof ta.selectionEnd === 'number' ? ta.selectionEnd : 0;
-                if (s === 0 && en === 0) {
-                  e.preventDefault();
-                  convertBlockToTextInPlace();
-                }
-              }
-            });
-
-            ta.addEventListener('input', () => {
-              syncCaret();
-              if (block.type === 'text') {
-                const val = ta.value;
-                const pos = typeof ta.selectionStart === 'number' ? ta.selectionStart : val.length;
-                const lineStart = val.lastIndexOf('\n', pos - 1) + 1;
-                const lineEndRaw = val.indexOf('\n', pos);
-                const lineEnd = lineEndRaw === -1 ? val.length : lineEndRaw;
-                const curLine = val.slice(lineStart, lineEnd);
-                const beforeText = lineStart > 0 ? val.slice(0, lineStart - 1) : '';
-                const afterText = lineEndRaw !== -1 ? val.slice(lineEndRaw + 1) : '';
-
-                let matchedType = null;
-                let cleanedLine = curLine;
-                if (/^(\[\]\s|-\s*\[\s*\]\s)/.test(curLine)) {
-                  matchedType = 'checkbox';
-                  cleanedLine = curLine.replace(/^(\[\]\s|-\s*\[\s*\]\s)/, '');
-                } else if (/^\*\s/.test(curLine)) {
-                  matchedType = 'bullet';
-                  cleanedLine = curLine.replace(/^\*\s/, '');
-                } else if (curLine.trim() === '---') {
-                  matchedType = 'divider';
-                  cleanedLine = '';
-                }
-
-                if (matchedType) {
-                  if (!beforeText && !afterText) {
-                    block.type = matchedType;
-                    block.checked = false;
-                    block.text = cleanedLine;
-                    recordUndoPoint();
-                    onChange(matchedType === 'divider' ? null : block.id);
-                    return;
-                  }
-                  const replacements = [];
-                  if (beforeText) replacements.push({ id: uid(), type: 'text', text: beforeText, checked: false });
-                  const newItem = { id: uid(), type: matchedType, text: cleanedLine, checked: false };
-                  replacements.push(newItem);
-                  let focusAfter = matchedType === 'divider' ? null : newItem.id;
-                  if (afterText) {
-                    const afterBlk = { id: uid(), type: 'text', text: afterText, checked: false };
-                    replacements.push(afterBlk);
-                    if (matchedType === 'divider') focusAfter = afterBlk.id;
-                  } else if (matchedType === 'divider') {
-                    const nextTxt = { id: uid(), type: 'text', text: '', checked: false };
-                    replacements.push(nextTxt);
-                    focusAfter = nextTxt.id;
-                  }
-                  blocks.splice(idx, 1, ...replacements);
-                  recordUndoPoint();
-                  onChange(focusAfter);
-                  return;
-                }
-              }
-              block.text = ta.value;
-              autoResizeTextarea(ta);
-              saveState();
-              scheduleTypingUndoPoint();
-            });
-
-            ta.addEventListener('keydown', (e) => {
-              const selStart = typeof ta.selectionStart === 'number' ? ta.selectionStart : 0;
-              const selEnd = typeof ta.selectionEnd === 'number' ? ta.selectionEnd : 0;
-
-              if (e.key === 'Enter' && !e.shiftKey && block.type !== 'text') {
-                e.preventDefault();
-                if ((block.type === 'checkbox' || block.type === 'bullet') && block.text.trim() === '') {
-                  // Empty checkbox/bullet -> seamlessly return to plain text (merging with adjacent text if present)
-                  block.type = 'text';
-                  block.checked = false;
-                  let targetId = block.id;
-                  if (idx + 1 < blocks.length && blocks[idx + 1].type === 'text') {
-                    blocks[idx + 1].text = '\n' + blocks[idx + 1].text;
-                    blocks.splice(idx, 1);
-                    targetId = blocks[idx].id;
-                    pendingFocusCaretPos = 0;
-                  }
-                  recordUndoPoint();
-                  onChange(targetId);
-                } else {
-                  const before = ta.value.slice(0, selStart);
-                  const after = ta.value.slice(selEnd);
-                  block.text = before;
-                  const nextType = (block.type === 'checkbox' || block.type === 'bullet') ? block.type : 'text';
-                  const newBlk = { id: uid(), type: nextType, text: after, checked: false };
-                  blocks.splice(idx + 1, 0, newBlk);
-                  pendingFocusCaretPos = 0;
-                  recordUndoPoint();
-                  onChange(newBlk.id);
-                }
-              } else if (e.key === 'Backspace' && selStart === 0 && selEnd === 0) {
-                if (block.type !== 'text') {
-                  // Convert to plain text IN PLACE without re-rendering DOM so mobile keyboard stays open
-                  e.preventDefault();
-                  convertBlockToTextInPlace();
-                } else if (idx > 0) {
-                  const prev = blocks[idx - 1];
-                  if (prev.type === 'divider') {
-                    e.preventDefault();
-                    blocks.splice(idx - 1, 1);
-                    pendingFocusCaretPos = 0;
-                    recordUndoPoint();
-                    onChange(block.id);
-                  } else if (prev.type === 'text') {
-                    e.preventDefault();
-                    const joinPos = prev.text.length;
-                    prev.text = prev.text + block.text;
-                    blocks.splice(idx, 1);
-                    pendingFocusCaretPos = joinPos;
-                    recordUndoPoint();
-                    onChange(prev.id);
-                  } else if (ta.value === '') {
-                    e.preventDefault();
-                    blocks.splice(idx, 1);
-                    pendingFocusCaretPos = prev.text.length;
-                    recordUndoPoint();
-                    onChange(prev.id);
-                  }
-                }
-              } else if (e.key === 'ArrowUp' && selStart === selEnd) {
-                const beforeCursor = ta.value.slice(0, selStart);
-                if (!beforeCursor.includes('\n')) {
-                  const curPosInList = taList.findIndex(item => item.block.id === block.id);
-                  if (curPosInList > 0) {
-                    e.preventDefault();
-                    const prevTa = taList[curPosInList - 1].ta;
-                    prevTa.focus();
-                    const endPos = prevTa.value.length;
-                    try { prevTa.setSelectionRange(endPos, endPos); } catch (err) {}
-                  }
-                }
-              } else if (e.key === 'ArrowDown' && selStart === selEnd) {
-                const afterCursor = ta.value.slice(selEnd);
-                if (!afterCursor.includes('\n')) {
-                  const curPosInList = taList.findIndex(item => item.block.id === block.id);
-                  if (curPosInList !== -1 && curPosInList < taList.length - 1) {
-                    e.preventDefault();
-                    const nextTa = taList[curPosInList + 1].ta;
-                    nextTa.focus();
-                    try { nextTa.setSelectionRange(0, 0); } catch (err) {}
-                  }
-                }
-              } else if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'a') {
-                const alreadyFull = (selStart === 0 && selEnd === ta.value.length) || ta.value.length === 0;
-                if (alreadyFull && blocks.length > 1) {
-                  e.preventDefault();
-                  setAllBlocksSelectedVisual(scope);
-                }
-              } else if (allBlocksSelectedScope === scope && (e.key === 'Backspace' || e.key === 'Delete')) {
-                e.preventDefault();
-                if (scope === 'standalone') clearStandaloneNoteContents();
-                else clearDailyNote();
-              } else if (e.key === 'Escape') {
-                if (allBlocksSelectedScope) setAllBlocksSelectedVisual(null);
-                finishAllEditing();
-              } else if (allBlocksSelectedScope && !e.metaKey && !e.ctrlKey && !e.altKey && !e.shiftKey) {
-                setAllBlocksSelectedVisual(null);
-              }
-            });
-
-            row.appendChild(ta);
-
             container.appendChild(row);
-            autoResizeTextarea(ta);
-            requestAnimationFrame(() => autoResizeTextarea(ta));
-
-            if (focusBlockId && block.id === focusBlockId) {
-              targetFocusTa = ta;
-            }
-            return;
-          }
-
-          container.appendChild(row);
-        });
-
-        // Trailing blank space below note lines:
-        // - In view mode: double-tap unlocks & opens keyboard on the last line
-        // - In edit mode: single tap seamlessly continues typing plain text below
-        const tailArea = document.createElement('div');
-        tailArea.className = 'min-h-[120px] w-full rounded-xl cursor-text';
-        if (isEditing) {
-          tailArea.addEventListener('click', () => {
-            const last = blocks[blocks.length - 1];
-            if (last && last.type === 'text') {
-              const lastEntry = taList[taList.length - 1];
-              if (lastEntry) {
-                lastEntry.ta.focus();
-                const len = lastEntry.ta.value.length;
-                try { lastEntry.ta.setSelectionRange(len, len); } catch (err) {}
-              }
-            } else {
-              emptyStartAction();
-            }
           });
-        } else {
+
+          const tailArea = document.createElement('div');
+          tailArea.className = 'min-h-[120px] w-full rounded-xl cursor-text';
           attachDoubleTap(tailArea, () => {
             const last = blocks[blocks.length - 1];
-            if (last && last.type === 'text') {
+            if (last && last.type !== 'divider') {
               onUnlockEdit(last.id);
             } else {
               emptyStartAction();
             }
           });
+          container.appendChild(tailArea);
+          return;
         }
-        container.appendChild(tailArea);
 
-        // Focus synchronously within user gesture so mobile keyboards open reliably
-        if (targetFocusTa) {
-          targetFocusTa.focus();
-          const pos = pendingFocusCaretPos !== null ? Math.min(pendingFocusCaretPos, targetFocusTa.value.length) : targetFocusTa.value.length;
-          pendingFocusCaretPos = null;
-          try { targetFocusTa.setSelectionRange(pos, pos); } catch (err) {}
+        // EDITING MODE: Single unified contenteditable document surface
+        const editorEl = document.createElement('div');
+        editorEl.className = 'note-doc-editor';
+        editorEl.contentEditable = 'true';
+        editorEl.spellcheck = true;
+        editorEl.dataset.scope = scope || 'daily';
+
+        let targetLineEl = null;
+
+        if (blocks.length === 0) {
+          const line = createDocLineEl('text', '', false, uid());
+          editorEl.appendChild(line);
+          targetLineEl = line;
         } else {
-          pendingFocusCaretPos = null;
+          blocks.forEach(block => {
+            if (block.type === 'text') {
+              const splitLines = (block.text || '').split('\n');
+              splitLines.forEach((txt, lIdx) => {
+                const line = createDocLineEl('text', txt, false, lIdx === 0 ? block.id : uid());
+                editorEl.appendChild(line);
+                if (focusBlockId && block.id === focusBlockId) targetLineEl = line;
+              });
+            } else {
+              const line = createDocLineEl(block.type, block.text || '', !!block.checked, block.id);
+              editorEl.appendChild(line);
+              if (focusBlockId && block.id === focusBlockId) targetLineEl = line;
+            }
+          });
+        }
+
+        const updateCurrentToolbarState = () => {
+          const selLines = getSelectedDocLines(editorEl);
+          const first = selLines[0];
+          updateFormatToolbarHighlight(scope, first ? (first.dataset.type || 'text') : 'text');
+        };
+
+        editorEl.addEventListener('focus', () => {
+          positionMobileUndoBar();
+          updateCurrentToolbarState();
+        });
+
+        editorEl.addEventListener('mouseup', updateCurrentToolbarState);
+        editorEl.addEventListener('keyup', updateCurrentToolbarState);
+
+        // Toggle checkbox directly when tapping the left checkbox gutter inside edit mode
+        editorEl.addEventListener('pointerdown', (e) => {
+          const line = getLineElFromNode(editorEl, e.target);
+          if (line && line.dataset.type === 'checkbox') {
+            const rect = line.getBoundingClientRect();
+            if (e.clientX - rect.left <= 30) {
+              e.preventDefault();
+              line.dataset.checked = line.dataset.checked === 'true' ? 'false' : 'true';
+              serializeDocEditorIntoBlocks(editorEl, blocks, scope);
+              recordUndoPoint();
+              saveState();
+            }
+          }
+        });
+
+        // Clean plain-text paste (splits newlines into .doc-line divs)
+        editorEl.addEventListener('paste', (e) => {
+          e.preventDefault();
+          const pasted = (e.clipboardData || window.clipboardData).getData('text/plain') || '';
+          if (!pasted) return;
+          const parts = pasted.replace(/\r\n/g, '\n').replace(/\r/g, '\n').split('\n');
+          const sel = window.getSelection();
+          if (!sel || sel.rangeCount === 0) return;
+          const range = sel.getRangeAt(0);
+          range.deleteContents();
+          if (parts.length === 1) {
+            const tn = document.createTextNode(parts[0]);
+            range.insertNode(tn);
+            range.setStartAfter(tn);
+            range.collapse(true);
+            sel.removeAllRanges();
+            sel.addRange(range);
+          } else {
+            let curLine = getLineElFromNode(editorEl, range.startContainer);
+            if (!curLine) {
+              normalizeDocEditorChildren(editorEl);
+              curLine = editorEl.lastElementChild;
+            }
+            const beforeText = curLine.textContent.slice(0, getCaretOffsetInLine(curLine));
+            const afterText = curLine.textContent.slice(getCaretOffsetInLine(curLine));
+            curLine.textContent = beforeText + parts[0];
+            let anchor = curLine;
+            for (let i = 1; i < parts.length; i++) {
+              const isLast = i === parts.length - 1;
+              const newLine = createDocLineEl('text', parts[i] + (isLast ? afterText : ''), false, uid());
+              anchor.after(newLine);
+              anchor = newLine;
+            }
+            setCaretInLine(anchor, parts[parts.length - 1].length);
+          }
+          normalizeDocEditorChildren(editorEl);
+          serializeDocEditorIntoBlocks(editorEl, blocks, scope);
+          recordUndoPoint();
+          saveState();
+        });
+
+        function handleBackspaceAtStart(e) {
+          const sel = window.getSelection();
+          if (!sel || !sel.isCollapsed || sel.rangeCount === 0) return false;
+          const line = getLineElFromNode(editorEl, sel.anchorNode);
+          if (!line) return false;
+          const type = line.dataset.type || 'text';
+          if (type !== 'text' && type !== 'divider' && getCaretOffsetInLine(line) === 0) {
+            e.preventDefault();
+            line.dataset.type = 'text';
+            line.dataset.checked = 'false';
+            updateFormatToolbarHighlight(scope, 'text');
+            serializeDocEditorIntoBlocks(editorEl, blocks, scope);
+            recordUndoPoint();
+            saveState();
+            return true;
+          }
+          return false;
+        }
+
+        editorEl.addEventListener('beforeinput', (e) => {
+          if (e.inputType === 'deleteContentBackward') {
+            handleBackspaceAtStart(e);
+          }
+        });
+
+        editorEl.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape') {
+            e.preventDefault();
+            finishAllEditing();
+            return;
+          }
+
+          if (e.key === 'Backspace') {
+            if (handleBackspaceAtStart(e)) return;
+          }
+
+          if (e.key === 'Enter' && !e.shiftKey) {
+            const sel = window.getSelection();
+            if (!sel || sel.rangeCount === 0) return;
+            const line = getLineElFromNode(editorEl, sel.anchorNode);
+            if (!line) return;
+            const type = line.dataset.type || 'text';
+
+            if (type === 'checkbox' || type === 'bullet' || type === 'heading' || type === 'divider') {
+              e.preventDefault();
+              const lineText = type === 'divider' ? '' : (line.textContent || '');
+              if ((type === 'checkbox' || type === 'bullet') && lineText.trim() === '') {
+                line.dataset.type = 'text';
+                line.dataset.checked = 'false';
+                line.innerHTML = '<br>';
+                setCaretInLine(line, 0);
+                updateFormatToolbarHighlight(scope, 'text');
+              } else {
+                const offset = type === 'divider' ? 0 : getCaretOffsetInLine(line);
+                const before = lineText.slice(0, offset);
+                const after = lineText.slice(offset);
+                if (type !== 'divider') {
+                  if (before) line.textContent = before;
+                  else line.innerHTML = '<br>';
+                }
+                const nextType = (type === 'checkbox' || type === 'bullet') ? type : 'text';
+                const nextLine = createDocLineEl(nextType, after, false, uid());
+                line.after(nextLine);
+                setCaretInLine(nextLine, 0);
+                updateFormatToolbarHighlight(scope, nextType);
+              }
+              serializeDocEditorIntoBlocks(editorEl, blocks, scope);
+              recordUndoPoint();
+              saveState();
+              return;
+            }
+          }
+        });
+
+        editorEl.addEventListener('input', () => {
+          normalizeDocEditorChildren(editorEl);
+          const sel = window.getSelection();
+          if (sel && sel.rangeCount > 0) {
+            const curLine = getLineElFromNode(editorEl, sel.anchorNode);
+            if (curLine && (curLine.dataset.type || 'text') === 'text') {
+              const txt = (curLine.textContent || '').replace(/\u00a0/g, ' ');
+              if (/^(\[\]\s|-\s*\[\s*\]\s)/.test(txt)) {
+                const rest = txt.replace(/^(\[\]\s|-\s*\[\s*\]\s)/, '');
+                curLine.dataset.type = 'checkbox';
+                curLine.dataset.checked = 'false';
+                if (rest) curLine.textContent = rest;
+                else curLine.innerHTML = '<br>';
+                setCaretInLine(curLine, 0);
+                recordUndoPoint();
+              } else if (/^\*\s/.test(txt)) {
+                const rest = txt.replace(/^\*\s/, '');
+                curLine.dataset.type = 'bullet';
+                if (rest) curLine.textContent = rest;
+                else curLine.innerHTML = '<br>';
+                setCaretInLine(curLine, 0);
+                recordUndoPoint();
+              } else if (txt.trim() === '---') {
+                curLine.dataset.type = 'divider';
+                curLine.innerHTML = '<br>';
+                const nextTxt = createDocLineEl('text', '', false, uid());
+                curLine.after(nextTxt);
+                setCaretInLine(nextTxt, 0);
+                recordUndoPoint();
+              }
+            }
+          }
+          updateCurrentToolbarState();
+          serializeDocEditorIntoBlocks(editorEl, blocks, scope);
+          saveState();
+          scheduleTypingUndoPoint();
+        });
+
+        container.appendChild(editorEl);
+
+        // Focus synchronously within user gesture so mobile keyboards pop up immediately
+        if (focusBlockId || blocks.length === 0 || (blocks.length === 1 && blocks[0].type === 'text' && !blocks[0].text)) {
+          editorEl.focus();
+          const focusEl = targetLineEl || editorEl.lastElementChild;
+          if (focusEl) {
+            const len = focusEl.dataset.type === 'divider' ? 0 : (focusEl.textContent || '').length;
+            setCaretInLine(focusEl, len);
+          }
+          updateCurrentToolbarState();
         }
       }
 
@@ -2862,15 +3045,17 @@
       }
 
       function addBlock(type, text, shouldFocus) {
+        if (!text && type !== 'text' && isEditingDailyNote && applyLiveDocFormat('daily', type)) {
+          return;
+        }
         const blocks = ensureDayBlocks(state.selectedDate);
-        let focusId = null;
-        if (type === 'text' || text) {
-          const newBlock = { id: uid(), type, text: text || '', checked: false };
-          blocks.push(newBlock);
-          focusId = shouldFocus ? newBlock.id : null;
-        } else {
-          focusId = applyInlineFormatToBlocks(blocks, type, 'daily');
-          if (!shouldFocus && type === 'divider' && !isEditingDailyNote) focusId = null;
+        const newBlock = { id: uid(), type, text: text || '', checked: false };
+        blocks.push(newBlock);
+        let focusId = shouldFocus ? newBlock.id : null;
+        if (type === 'divider') {
+          const nextTxt = { id: uid(), type: 'text', text: '', checked: false };
+          blocks.push(nextTxt);
+          if (isEditingDailyNote) focusId = nextTxt.id;
         }
         if (shouldFocus || focusId) isEditingDailyNote = true;
         recordUndoPoint();
@@ -3595,16 +3780,18 @@
       }
 
       function addStandaloneBlock(type, text, shouldFocus) {
+        if (!text && type !== 'text' && isEditingStandalone && applyLiveDocFormat('standalone', type)) {
+          return;
+        }
         const activeNote = getActiveStandaloneNote();
         if (!activeNote) return;
-        let focusId = null;
-        if (type === 'text' || text) {
-          const newBlock = { id: uid(), type, text: text || '', checked: false };
-          activeNote.blocks.push(newBlock);
-          focusId = shouldFocus ? newBlock.id : null;
-        } else {
-          focusId = applyInlineFormatToBlocks(activeNote.blocks, type, 'standalone');
-          if (!shouldFocus && type === 'divider' && !isEditingStandalone) focusId = null;
+        const newBlock = { id: uid(), type, text: text || '', checked: false };
+        activeNote.blocks.push(newBlock);
+        let focusId = shouldFocus ? newBlock.id : null;
+        if (type === 'divider') {
+          const nextTxt = { id: uid(), type: 'text', text: '', checked: false };
+          activeNote.blocks.push(nextTxt);
+          if (isEditingStandalone) focusId = nextTxt.id;
         }
         activeNote.updatedAt = new Date().toISOString();
         if (shouldFocus || focusId) isEditingStandalone = true;
