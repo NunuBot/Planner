@@ -1,0 +1,3846 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="charcoal">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" id="meta-theme-color" content="#181716" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Planner" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
+  <title>Planner — Weekly &amp; Monthly Calendar + Notepads</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <style>
+    :root {
+      --bg-app: #181716;
+      --bg-surface: #22201e;
+      --bg-subtle: #2c2926;
+      --bg-hover: #36322e;
+      --border-color: #3a3632;
+      --text-primary: #f4f1ec;
+      --text-secondary: #b0a89f;
+      --text-muted: #7b746b;
+      --accent: #5EABFF;
+      --accent-soft: #1e2d45;
+      --accent-contrast: #141619;
+      --font-body: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      --font-size-base: 15px;
+      --shadow-card: 0 2px 6px rgba(0, 0, 0, 0.32);
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    [data-theme="dark"] {
+      --bg-app: #141619;
+      --bg-surface: #1c1f24;
+      --bg-subtle: #252930;
+      --bg-hover: #2d323b;
+      --border-color: #2f343d;
+      --text-primary: #f1f3f5;
+      --text-secondary: #a1a8b3;
+      --text-muted: #6e7684;
+      --shadow-card: 0 2px 6px rgba(0, 0, 0, 0.28);
+    }
+
+    [data-theme="midnight"] {
+      --bg-app: #090a0d;
+      --bg-surface: #111318;
+      --bg-subtle: #191d24;
+      --bg-hover: #222731;
+      --border-color: #232833;
+      --text-primary: #f5f7fa;
+      --text-secondary: #98a1b0;
+      --text-muted: #616a78;
+      --shadow-card: 0 2px 8px rgba(0, 0, 0, 0.45);
+    }
+
+    [data-theme="charcoal"] {
+      --bg-app: #181716;
+      --bg-surface: #22201e;
+      --bg-subtle: #2c2926;
+      --bg-hover: #36322e;
+      --border-color: #3a3632;
+      --text-primary: #f4f1ec;
+      --text-secondary: #b0a89f;
+      --text-muted: #7b746b;
+      --shadow-card: 0 2px 6px rgba(0, 0, 0, 0.32);
+    }
+
+    [data-theme="navy"] {
+      --bg-app: #0e1422;
+      --bg-surface: #151e30;
+      --bg-subtle: #1d2840;
+      --bg-hover: #253352;
+      --border-color: #283654;
+      --text-primary: #eef2fa;
+      --text-secondary: #9aa8c4;
+      --text-muted: #677796;
+      --shadow-card: 0 2px 8px rgba(4, 8, 18, 0.42);
+    }
+
+    [data-theme="aubergine"] {
+      --bg-app: #19121e;
+      --bg-surface: #23192a;
+      --bg-subtle: #2e2137;
+      --bg-hover: #392944;
+      --border-color: #3d2c49;
+      --text-primary: #f6effa;
+      --text-secondary: #b5a3c4;
+      --text-muted: #7f6c8f;
+      --shadow-card: 0 2px 8px rgba(10, 4, 16, 0.42);
+    }
+
+    [data-theme="light"] {
+      --bg-app: #f7f6f2;
+      --bg-surface: #ffffff;
+      --bg-subtle: #f0eee8;
+      --bg-hover: #eae7df;
+      --border-color: #e4e0d8;
+      --text-primary: #1f1e1c;
+      --text-secondary: #68645c;
+      --text-muted: #9a948a;
+      --shadow-card: 0 1px 3px rgba(20, 18, 14, 0.05), 0 1px 2px rgba(20, 18, 14, 0.03);
+    }
+
+    [data-theme="plum"] {
+      --bg-app: #31002C;
+      --bg-surface: #3d0437;
+      --bg-subtle: #4b0944;
+      --bg-hover: #5a0f52;
+      --border-color: #63165b;
+      --text-primary: #fdf4fc;
+      --text-secondary: #dfc0dc;
+      --text-muted: #ae83aa;
+      --shadow-card: 0 2px 8px rgba(14, 0, 12, 0.48);
+    }
+
+    [data-theme="blush"] {
+      --bg-app: #fbf4f6;
+      --bg-surface: #fffbfc;
+      --bg-subtle: #f4e6ea;
+      --bg-hover: #eddbe0;
+      --border-color: #e9d5dc;
+      --text-primary: #2a1e23;
+      --text-secondary: #745c66;
+      --text-muted: #a48b95;
+      --shadow-card: 0 1px 3px rgba(35, 16, 24, 0.05);
+    }
+
+    [data-theme="mist"] {
+      --bg-app: #f2f5f9;
+      --bg-surface: #ffffff;
+      --bg-subtle: #e7edf5;
+      --bg-hover: #dce5f0;
+      --border-color: #d6e0ec;
+      --text-primary: #1a2230;
+      --text-secondary: #58667d;
+      --text-muted: #8a97ab;
+      --shadow-card: 0 1px 3px rgba(16, 26, 44, 0.05);
+    }
+
+    [data-font="sans"] { --font-body: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
+    [data-font="serif"] { --font-body: 'Georgia', 'Iowan Old Style', 'Times New Roman', serif; }
+    [data-font="mono"] { --font-body: ui-monospace, 'SFMono-Regular', Menlo, Monaco, Consolas, monospace; }
+
+    [data-size="compact"] { --font-size-base: 13.5px; }
+    [data-size="comfortable"] { --font-size-base: 15px; }
+    [data-size="large"] { --font-size-base: 17px; }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg-app);
+      color: var(--text-primary);
+      font-family: var(--font-body);
+      font-size: var(--font-size-base);
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    .surface {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      box-shadow: var(--shadow-card);
+    }
+    .subtle-bg { background: var(--bg-subtle); }
+    .border-theme { border-color: var(--border-color); }
+    .text-main { color: var(--text-primary); }
+    .text-sec { color: var(--text-secondary); }
+    .text-mut { color: var(--text-muted); }
+
+    .btn-accent {
+      background: var(--accent);
+      color: var(--accent-contrast);
+      transition: filter 0.15s ease, transform 0.1s ease;
+    }
+    .btn-accent:hover { filter: brightness(1.08); }
+    .btn-accent:active { transform: scale(0.98); }
+
+    .btn-soft {
+      background: var(--bg-subtle);
+      color: var(--text-primary);
+      border: 1px solid var(--border-color);
+      transition: background 0.15s ease;
+    }
+    .btn-soft:hover { background: var(--bg-hover); }
+
+    .btn-ghost {
+      color: var(--text-secondary);
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+    .btn-ghost:hover {
+      background: var(--bg-subtle);
+      color: var(--text-primary);
+    }
+
+    /* Day cell styling */
+    .day-cell {
+      border: 1.5px solid transparent;
+      transition: background 0.15s ease, border-color 0.15s ease, transform 0.12s ease;
+      user-select: none;
+    }
+    .day-cell:hover {
+      background: var(--bg-subtle);
+    }
+    .day-cell.selected {
+      background: color-mix(in srgb, var(--accent) 18%, transparent);
+      border-color: var(--accent);
+    }
+    .day-cell.outside-month {
+      opacity: 0.42;
+    }
+
+    /* Swipeable calendar area */
+    #calendar-swipe-area {
+      touch-action: pan-y;
+      user-select: none;
+    }
+
+    /* Custom checkbox with smooth strikethrough */
+    .check-box {
+      width: 20px;
+      height: 20px;
+      min-width: 20px;
+      border-radius: 6px;
+      border: 2px solid var(--text-muted);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.16s ease;
+      background: transparent;
+      margin-top: 2px;
+    }
+    .check-box:hover {
+      border-color: var(--accent);
+    }
+    .check-box.checked {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+    .note-input {
+      background: transparent;
+      color: var(--text-primary);
+      border: none;
+      outline: none;
+      width: 100%;
+      resize: none;
+      overflow: hidden;
+      line-height: 1.5;
+      font-family: inherit;
+      font-size: inherit;
+    }
+    .note-input::placeholder {
+      color: var(--text-muted);
+    }
+    .note-text-view {
+      width: 100%;
+      line-height: 1.5;
+      word-break: break-word;
+      white-space: pre-wrap;
+      cursor: default;
+    }
+    .checked-text {
+      text-decoration: line-through;
+      text-decoration-thickness: 1.75px;
+      color: var(--text-muted);
+      opacity: 0.78;
+    }
+    .heading-text {
+      font-weight: 700;
+      font-size: 1.12em;
+      letter-spacing: -0.01em;
+    }
+
+    .block-row {
+      transition: background 0.12s ease;
+    }
+    .block-row:hover {
+      background: color-mix(in srgb, var(--bg-subtle) 65%, transparent);
+    }
+    .block-row .block-actions {
+      opacity: 0;
+      transition: opacity 0.15s ease;
+    }
+    .block-row:hover .block-actions,
+    .block-row:focus-within .block-actions {
+      opacity: 1;
+    }
+    @media (max-width: 640px) {
+      .block-row .block-actions { opacity: 0.85; }
+    }
+
+    /* Footer nav active state */
+    .footer-nav-btn {
+      color: var(--text-secondary);
+      transition: color 0.15s ease, background 0.15s ease;
+    }
+    .footer-nav-btn:hover {
+      color: var(--text-primary);
+      background: var(--bg-subtle);
+    }
+    .footer-nav-btn.active {
+      color: var(--accent);
+      background: color-mix(in srgb, var(--accent) 18%, transparent);
+    }
+
+    /* Mobile Keyboard Accessory Undo/Redo Bar */
+    #mobile-undo-bar {
+      position: fixed;
+      left: 50%;
+      transform: translateX(-50%);
+      bottom: 68px;
+      z-index: 45;
+      transition: bottom 0.12s ease-out, opacity 0.15s ease;
+    }
+    #mobile-undo-bar button:disabled {
+      opacity: 0.38;
+      cursor: not-allowed;
+    }
+
+    /* Modal backdrop */
+    .modal-backdrop {
+      background: rgba(8, 10, 14, 0.62);
+      backdrop-filter: blur(3px);
+    }
+
+    /* Search match highlight */
+    .search-hl {
+      background: color-mix(in srgb, var(--accent) 30%, transparent);
+      color: var(--text-primary);
+      border-radius: 3px;
+      padding: 0 2px;
+      font-weight: 600;
+    }
+
+    /* Toast */
+    @keyframes toastIn {
+      from { opacity: 0; transform: translate(-50%, 12px); }
+      to { opacity: 1; transform: translate(-50%, 0); }
+    }
+    .toast-anim {
+      animation: toastIn 0.2s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col pb-24">
+
+  <!-- Top Header Bar -->
+  <header class="sticky top-0 z-30 border-b border-theme" style="background: var(--bg-surface);">
+    <div class="max-w-5xl mx-auto px-3 sm:px-5 py-2.5 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-8 h-8 rounded-xl flex items-center justify-center shrink-0" style="background: var(--accent); color: #fff;">
+          <i data-lucide="calendar-days" class="w-4 h-4"></i>
+        </div>
+        <div class="min-w-0">
+          <h1 class="font-bold text-base leading-tight tracking-tight truncate">Planner</h1>
+          <p id="save-status" class="text-xs text-mut leading-tight truncate">Saved locally</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button id="btn-install-app" type="button" class="hidden btn-accent px-2.5 py-1.5 rounded-lg text-xs font-semibold inline-flex items-center gap-1.5" title="Install Planner App">
+          <i data-lucide="smartphone" class="w-3.5 h-3.5"></i>
+          <span>Install</span>
+        </button>
+        <button id="btn-backup" type="button" class="btn-soft px-2.5 py-1.5 rounded-lg text-xs font-medium inline-flex items-center gap-1.5" title="Backup &amp; Restore">
+          <i data-lucide="hard-drive-download" class="w-3.5 h-3.5"></i>
+          <span class="hidden sm:inline">Backup</span>
+        </button>
+        <button id="btn-appearance" type="button" class="btn-soft px-2.5 py-1.5 rounded-lg text-xs font-medium inline-flex items-center gap-1.5" title="Appearance Customization">
+          <i data-lucide="palette" class="w-3.5 h-3.5"></i>
+          <span class="hidden sm:inline">Theme</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- VIEW 1: CALENDAR & DAILY NOTES WORKSPACE -->
+  <main id="view-calendar" class="flex-1 max-w-5xl w-full mx-auto px-3 sm:px-5 py-4 space-y-4">
+
+    <!-- 1) TOP CALENDAR CARD (WEEK & MONTH MODES + SWIPE GESTURES) -->
+    <section class="surface rounded-2xl p-3 sm:p-4">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+        <div class="flex items-center gap-1.5 sm:gap-2 min-w-0">
+          <h2 id="week-range-label" class="font-bold text-base sm:text-lg tracking-tight truncate">December 2026</h2>
+          <span id="week-badge" class="hidden sm:inline-block text-xs px-2 py-0.5 rounded-full subtle-bg text-sec font-medium"></span>
+        </div>
+
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button id="btn-cal-color-filter" type="button" class="btn-soft relative p-1.5 rounded-lg inline-flex items-center justify-center" aria-label="Filter calendar events by color" title="Filter events by color">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M12 2.5C6.75 2.5 2.5 6.55 2.5 11.6c0 4.65 3.6 8.9 8.5 8.9 1.55 0 2.55-.85 2.55-2.05 0-.55-.22-1.02-.52-1.38-.28-.34-.43-.72-.43-1.12 0-.98.8-1.75 1.85-1.75h2.25c2.7 0 4.8-2.02 4.8-4.55 0-4.08-4.18-7.15-9.5-7.15Z" stroke="currentColor" stroke-width="1.8" fill="currentColor" fill-opacity="0.14"/>
+                <circle cx="7.4" cy="10.4" r="1.45" fill="#FF3847"/>
+                <circle cx="10.2" cy="6.8" r="1.45" fill="#FFD601"/>
+                <circle cx="14.7" cy="6.9" r="1.45" fill="#5EABFF"/>
+                <circle cx="17.4" cy="10.2" r="1.45" fill="#B56CFF"/>
+                <circle cx="8.4" cy="14.6" r="1.45" fill="#FF88C0"/>
+                <circle cx="15.4" cy="15.8" r="1.2" fill="var(--bg-surface)" stroke="currentColor" stroke-width="1.2"/>
+              </svg>
+            <span id="cal-color-filter-dot" class="hidden absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full ring-2 ring-black/40"></span>
+          </button>
+          <div class="flex items-center p-0.5 rounded-lg subtle-bg border border-theme">
+            <button id="btn-mode-week" type="button" class="px-2 py-1 rounded-md text-xs font-semibold transition">Week</button>
+            <button id="btn-mode-month" type="button" class="px-2 py-1 rounded-md text-xs font-semibold transition">Month</button>
+          </div>
+
+          <button id="btn-prev-week" type="button" class="btn-ghost p-1.5 rounded-lg" aria-label="Previous period" title="Previous">
+            <i data-lucide="chevron-left" class="w-4 h-4"></i>
+          </button>
+          <button id="btn-today" type="button" class="btn-soft px-2.5 py-1 rounded-lg text-xs font-semibold">Today</button>
+          <button id="btn-next-week" type="button" class="btn-ghost p-1.5 rounded-lg" aria-label="Next period" title="Next">
+            <i data-lucide="chevron-right" class="w-4 h-4"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Swipeable Calendar Container -->
+      <div id="calendar-swipe-area" class="cursor-grab active:cursor-grabbing">
+        <div id="month-weekday-headers" class="hidden grid grid-cols-7 gap-1 sm:gap-2 mb-1.5 text-center"></div>
+        <div id="week-grid" class="grid grid-cols-7 gap-1 sm:gap-1.5"></div>
+      </div>
+
+      <!-- Swipe Handle Bar -->
+      <div class="mt-2 flex justify-center">
+        <button id="btn-calendar-handle" type="button" class="group inline-flex items-center justify-center px-6 py-1.5 rounded-full hover:bg-white/5 transition" aria-label="Toggle week and month view">
+          <span class="w-10 h-1 rounded-full transition" style="background: var(--border-color);"></span>
+        </button>
+      </div>
+
+      <!-- Active Calendar Color Filter Chip -->
+      <div id="calendar-color-filter-chip" class="hidden mt-2 items-center justify-between px-3 py-1.5 rounded-xl subtle-bg border border-theme text-xs">
+        <span id="calendar-color-filter-label" class="inline-flex items-center gap-1.5 font-semibold text-main"></span>
+        <button id="btn-clear-cal-color-filter" type="button" class="text-mut hover:text-main font-semibold">Clear</button>
+      </div>
+
+      <!-- Selected Day Events Strip -->
+      <div class="mt-2 pt-3 border-t border-theme flex flex-wrap items-center justify-between gap-2">
+        <div id="selected-day-events" class="flex flex-wrap items-center gap-1.5 min-w-0 flex-1"></div>
+        <button id="btn-add-event" type="button" class="btn-soft px-2.5 py-1.5 rounded-lg text-xs font-medium inline-flex items-center gap-1.5 shrink-0">
+          <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+          <span>Mark Event</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- 2) BELOW CALENDAR: DAILY NOTEPAD -->
+    <section id="daily-notepad-card" class="surface rounded-2xl overflow-hidden flex flex-col">
+        <div class="px-4 py-3 border-b border-theme flex flex-wrap items-center justify-between gap-2">
+          <div class="min-w-0">
+            <h3 id="notepad-date-title" class="font-bold text-base sm:text-lg tracking-tight truncate">Monday, Dec 21</h3>
+          </div>
+
+          <div class="flex items-center gap-1.5 flex-wrap">
+            <button id="btn-apply-template" type="button" class="btn-accent px-2.5 py-1.5 rounded-lg text-xs font-semibold inline-flex items-center gap-1.5" title="Daily Templates">
+              <i data-lucide="file-plus-2" class="w-3.5 h-3.5"></i>
+              <span>Daily Templates</span>
+            </button>
+            <button id="btn-weekly-template" type="button" class="btn-soft px-2.5 py-1.5 rounded-lg text-xs font-semibold inline-flex items-center gap-1.5" title="Weekly Templates">
+              <i data-lucide="calendar-range" class="w-3.5 h-3.5"></i>
+              <span>Weekly</span>
+            </button>
+            <button id="btn-copy-day" type="button" class="btn-ghost p-1.5 rounded-lg" title="Copy note" aria-label="Copy note">
+              <i data-lucide="copy" class="w-4 h-4"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- Daily Notepad Blocks Area -->
+        <div id="notepad-blocks" class="p-3 sm:p-4 space-y-1 min-h-[280px]"></div>
+
+        <!-- Notepad Bottom Formatting & Add Bar -->
+        <div id="daily-edit-toolbar" class="px-3 sm:px-4 py-2.5 border-t border-theme subtle-bg flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-1.5 flex-wrap">
+            <button id="btn-add-checkbox" type="button" class="btn-soft px-2.5 py-1.5 rounded-lg text-xs font-medium inline-flex items-center gap-1.5">
+              <i data-lucide="check-square" class="w-3.5 h-3.5" style="color: var(--accent);"></i>
+              <span>Checkbox</span>
+            </button>
+            <button id="btn-add-bullet" type="button" class="btn-soft px-2.5 py-1.5 rounded-lg text-xs font-medium inline-flex items-center gap-1.5">
+              <i data-lucide="list" class="w-3.5 h-3.5"></i>
+              <span>Bullet</span>
+            </button>
+            <button id="btn-add-text" type="button" class="btn-soft px-2.5 py-1.5 rounded-lg text-xs font-medium inline-flex items-center gap-1.5">
+              <i data-lucide="align-left" class="w-3.5 h-3.5"></i>
+              <span>Note</span>
+            </button>
+            <button id="btn-add-heading" type="button" class="btn-soft px-2.5 py-1.5 rounded-lg text-xs font-medium inline-flex items-center gap-1.5">
+              <i data-lucide="heading-2" class="w-3.5 h-3.5"></i>
+              <span>Heading</span>
+            </button>
+            <button id="btn-add-divider" type="button" class="btn-soft px-2.5 py-1.5 rounded-lg text-xs font-medium inline-flex items-center gap-1.5">
+              <i data-lucide="minus" class="w-3.5 h-3.5"></i>
+              <span>Divider</span>
+            </button>
+          </div>
+
+          <button id="btn-clear-done" type="button" class="btn-ghost px-2 py-1 rounded-lg text-xs font-medium hidden">Clear checked</button>
+        </div>
+      </section>
+
+
+  </main>
+
+  <!-- VIEW 2: STANDALONE NOTEPADS (COLOR CODED & GROUPED) -->
+  <section id="view-notepads" class="hidden flex-1 max-w-5xl w-full mx-auto px-3 sm:px-5 py-4">
+    <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-start">
+
+      <!-- Left Sidebar: Grouped & Color-Coded Notepads List -->
+      <aside class="md:col-span-4 surface rounded-2xl overflow-hidden flex flex-col">
+        <div class="px-4 py-3 border-b border-theme flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2 min-w-0">
+            <i data-lucide="notebook-pen" class="w-4 h-4 shrink-0" style="color: var(--accent);"></i>
+            <h2 class="font-bold text-sm tracking-tight truncate">Notepads</h2>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button id="btn-sa-color-filter" type="button" class="btn-soft relative p-1.5 rounded-lg inline-flex items-center justify-center" aria-label="Filter notepads by color" title="Filter notepads by color">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M12 2.5C6.75 2.5 2.5 6.55 2.5 11.6c0 4.65 3.6 8.9 8.5 8.9 1.55 0 2.55-.85 2.55-2.05 0-.55-.22-1.02-.52-1.38-.28-.34-.43-.72-.43-1.12 0-.98.8-1.75 1.85-1.75h2.25c2.7 0 4.8-2.02 4.8-4.55 0-4.08-4.18-7.15-9.5-7.15Z" stroke="currentColor" stroke-width="1.8" fill="currentColor" fill-opacity="0.14"/>
+                <circle cx="7.4" cy="10.4" r="1.45" fill="#FF3847"/>
+                <circle cx="10.2" cy="6.8" r="1.45" fill="#FFD601"/>
+                <circle cx="14.7" cy="6.9" r="1.45" fill="#5EABFF"/>
+                <circle cx="17.4" cy="10.2" r="1.45" fill="#B56CFF"/>
+                <circle cx="8.4" cy="14.6" r="1.45" fill="#FF88C0"/>
+                <circle cx="15.4" cy="15.8" r="1.2" fill="var(--bg-surface)" stroke="currentColor" stroke-width="1.2"/>
+              </svg>
+              <span id="sa-color-filter-dot" class="hidden absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full ring-2 ring-black/40"></span>
+            </button>
+            <button id="btn-new-standalone" type="button" class="btn-accent px-2.5 py-1 rounded-lg text-xs font-semibold inline-flex items-center gap-1">
+              <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+              <span>New</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="p-2.5 border-b border-theme space-y-2">
+          <input id="standalone-search" type="text" placeholder="Filter notepads..." class="w-full px-3 py-1.5 rounded-xl border border-theme subtle-bg text-main text-xs outline-none" />
+          <div id="standalone-group-filters" class="flex flex-wrap items-center gap-1"></div>
+          <!-- Active Color Filter Pill (shown when filtered by color) -->
+          <div id="active-color-filter-chip" class="hidden items-center justify-between px-2.5 py-1 rounded-lg subtle-bg border border-theme text-[11px]">
+            <span id="active-color-filter-label" class="inline-flex items-center gap-1.5 font-semibold text-main"></span>
+            <button id="btn-clear-color-filter" type="button" class="text-mut hover:text-main font-semibold">Clear</button>
+          </div>
+        </div>
+
+        <div id="standalone-list" class="p-2.5 space-y-3 max-h-[500px] overflow-y-auto"></div>
+      </aside>
+
+      <!-- Right Main Area: Active Standalone Notepad Editor -->
+      <div id="standalone-card" class="md:col-span-8 surface rounded-2xl overflow-hidden flex flex-col min-h-[440px]">
+        <div id="standalone-empty-state" class="hidden flex-1 flex flex-col items-center justify-center p-8 text-center space-y-3">
+          <i data-lucide="notebook-pen" class="w-8 h-8 text-mut"></i>
+          <p class="text-sm text-sec">Create a standalone notepad for lists, ideas, or shared notes not tied to a date.</p>
+          <button id="btn-empty-new-standalone" type="button" class="btn-accent px-4 py-2 rounded-xl text-xs font-semibold">Create First Notepad</button>
+        </div>
+
+        <div id="standalone-editor-wrap" class="flex-1 flex flex-col">
+          <!-- Color Accent Strip -->
+          <div id="standalone-color-bar" class="h-1.5 w-full transition-colors"></div>
+
+          <!-- Standalone Header -->
+          <div class="px-4 py-3 border-b border-theme space-y-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="min-w-0 flex-1">
+                <input id="standalone-title-input" type="text" placeholder="Untitled Notepad" class="w-full bg-transparent font-bold text-base sm:text-lg tracking-tight outline-none text-main" />
+              </div>
+
+              <div class="flex items-center gap-1 shrink-0">
+                <button id="btn-copy-standalone" type="button" class="btn-ghost p-1.5 rounded-lg" title="Copy notepad as Markdown" aria-label="Copy notepad">
+                  <i data-lucide="copy" class="w-4 h-4"></i>
+                </button>
+                <button id="btn-delete-standalone" type="button" class="btn-ghost p-1.5 rounded-lg hover:text-red-500" title="Delete notepad" aria-label="Delete notepad">
+                  <i data-lucide="trash-2" class="w-4 h-4"></i>
+                </button>
+              </div>
+            </div>
+
+            <!-- Group & Color Tag Bar -->
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-1.5 border-t border-theme">
+              <div class="flex items-center gap-1.5">
+                <i data-lucide="folder" class="w-3.5 h-3.5 text-mut shrink-0"></i>
+                <input id="standalone-group-input" list="standalone-groups-datalist" type="text" placeholder="Group (e.g. Home)" class="px-2.5 py-1 rounded-lg border border-theme subtle-bg text-main text-xs outline-none w-36 sm:w-44" />
+                <datalist id="standalone-groups-datalist"></datalist>
+              </div>
+
+              <button id="btn-sa-color-toggle" type="button" class="btn-soft px-2.5 py-1.5 rounded-xl text-xs font-semibold inline-flex items-center gap-2 shrink-0" title="Choose notepad color">
+                <span id="sa-current-color-dot" class="w-3 h-3 rounded-full border border-white/20 shrink-0"></span>
+                <span id="sa-current-color-name">Color</span>
+                <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-mut"></i>
+              </button>
+            </div>
+
+            <!-- Expandable Swipeable Notepad Color Tray -->
+            <div id="standalone-color-tray" class="hidden pt-2 border-t border-theme">
+              <div id="standalone-color-picker" class="flex items-center gap-2 overflow-x-auto no-scrollbar snap-x snap-mandatory py-1 cursor-grab active:cursor-grabbing" style="-webkit-overflow-scrolling: touch;"></div>
+            </div>
+          </div>
+
+          <!-- Standalone Blocks Container -->
+          <div id="standalone-blocks" class="p-3 sm:p-4 space-y-1 flex-1 min-h-[260px]"></div>
+
+          <!-- Standalone Bottom Toolbar -->
+          <div class="px-3 sm:px-4 py-2.5 border-t border-theme subtle-bg flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-1.5 flex-wrap">
+              <button id="btn-sa-add-checkbox" type="button" class="btn-soft px-2.5 py-1.5 rounded-lg text-xs font-medium inline-flex items-center gap-1.5">
+                <i data-lucide="check-square" class="w-3.5 h-3.5" style="color: var(--accent);"></i>
+                <span>Checkbox</span>
+              </button>
+              <button id="btn-sa-add-bullet" type="button" class="btn-soft px-2.5 py-1.5 rounded-lg text-xs font-medium inline-flex items-center gap-1.5">
+                <i data-lucide="list" class="w-3.5 h-3.5"></i>
+                <span>Bullet</span>
+              </button>
+              <button id="btn-sa-add-text" type="button" class="btn-soft px-2.5 py-1.5 rounded-lg text-xs font-medium inline-flex items-center gap-1.5">
+                <i data-lucide="align-left" class="w-3.5 h-3.5"></i>
+                <span>Note</span>
+              </button>
+              <button id="btn-sa-add-heading" type="button" class="btn-soft px-2.5 py-1.5 rounded-lg text-xs font-medium inline-flex items-center gap-1.5">
+                <i data-lucide="heading-2" class="w-3.5 h-3.5"></i>
+                <span>Heading</span>
+              </button>
+              <button id="btn-sa-add-divider" type="button" class="btn-soft px-2.5 py-1.5 rounded-lg text-xs font-medium inline-flex items-center gap-1.5">
+                <i data-lucide="minus" class="w-3.5 h-3.5"></i>
+                <span>Divider</span>
+              </button>
+            </div>
+            <button id="btn-sa-clear-done" type="button" class="btn-ghost px-2 py-1 rounded-lg text-xs font-medium hidden">Clear checked</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- MOBILE KEYBOARD ACCESSORY BAR: CENTERED UNDO / REDO -->
+  <div id="mobile-undo-bar" class="hidden surface rounded-full px-2 py-1 shadow-xl flex items-center gap-1 border border-theme">
+    <button id="btn-undo" type="button" class="btn-ghost px-3 py-1.5 rounded-full text-xs font-semibold inline-flex items-center gap-1.5" title="Undo (Ctrl+Z)">
+      <i data-lucide="undo-2" class="w-3.5 h-3.5"></i>
+      <span>Undo</span>
+    </button>
+    <span class="w-px h-4" style="background: var(--border-color);"></span>
+    <button id="btn-redo" type="button" class="btn-ghost px-3 py-1.5 rounded-full text-xs font-semibold inline-flex items-center gap-1.5" title="Redo (Ctrl+Y)">
+      <span>Redo</span>
+      <i data-lucide="redo-2" class="w-3.5 h-3.5"></i>
+    </button>
+  </div>
+
+  <!-- HEADER COLOR FILTER POPOVER (CALENDAR & NOTEPADS) -->
+  <div id="sa-color-filter-popover" class="hidden fixed top-20 left-1/2 -translate-x-1/2 z-40 surface rounded-2xl p-3.5 w-[min(92vw,360px)] space-y-2.5 shadow-2xl border border-theme">
+    <div class="flex items-center justify-between">
+      <span id="color-filter-popover-title" class="text-xs font-bold text-main">Filter by Color</span>
+      <button id="btn-close-color-popover" type="button" class="btn-ghost p-1 rounded-md" aria-label="Close color filter">
+        <i data-lucide="x" class="w-3.5 h-3.5"></i>
+      </button>
+    </div>
+    <div id="sa-color-filter-grid" class="flex flex-wrap gap-1.5"></div>
+  </div>
+
+  <!-- BOTTOM FOOTER NAVIGATION (CALENDAR, NOTEPADS, SEARCH) -->
+  <footer class="fixed bottom-0 inset-x-0 z-30 border-t border-theme" style="background: var(--bg-surface);">
+    <nav id="footer-nav" class="max-w-lg mx-auto px-3 py-1.5 grid grid-cols-3 gap-1.5" aria-label="Bottom navigation">
+      <button id="nav-calendar" type="button" class="footer-nav-btn rounded-xl py-1.5 px-2 flex flex-col items-center justify-center gap-0.5 text-[11px] font-semibold">
+        <i data-lucide="calendar" class="w-4 h-4"></i>
+        <span>Calendar</span>
+      </button>
+      <button id="nav-notepads" type="button" class="footer-nav-btn rounded-xl py-1.5 px-2 flex flex-col items-center justify-center gap-0.5 text-[11px] font-semibold">
+        <i data-lucide="notebook-pen" class="w-4 h-4"></i>
+        <span>Notepads</span>
+      </button>
+      <button id="nav-search" type="button" class="footer-nav-btn rounded-xl py-1.5 px-2 flex flex-col items-center justify-center gap-0.5 text-[11px] font-semibold">
+        <i data-lucide="search" class="w-4 h-4"></i>
+        <span>Search</span>
+      </button>
+    </nav>
+  </footer>
+
+  <!-- MODAL: Global Search -->
+  <div id="modal-search" class="hidden fixed inset-0 z-50 modal-backdrop flex items-start sm:items-center justify-center p-3 sm:p-4 pt-12 sm:pt-4">
+    <div class="surface rounded-2xl w-full max-w-lg max-h-[82vh] flex flex-col overflow-hidden">
+      <div class="p-3.5 border-b border-theme flex items-center gap-2">
+        <i data-lucide="search" class="w-4 h-4 text-mut shrink-0"></i>
+        <input id="global-search-input" type="text" placeholder="Search words, phrases, or emojis (e.g. ☕, dinner, groceries)..." class="flex-1 bg-transparent text-main text-sm outline-none" />
+        <button id="btn-clear-search" type="button" class="hidden btn-ghost p-1 rounded-lg" aria-label="Clear search">
+          <i data-lucide="delete" class="w-3.5 h-3.5"></i>
+        </button>
+        <button data-close-modal="modal-search" type="button" class="btn-ghost p-1.5 rounded-lg" aria-label="Close">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <div id="search-scope-tabs" class="px-3.5 py-2 border-b border-theme subtle-bg flex items-center gap-1.5 overflow-x-auto"></div>
+      <div id="global-search-results" class="p-3 space-y-2 overflow-y-auto flex-1 min-h-[220px]"></div>
+    </div>
+  </div>
+
+  <!-- MODAL: Add / Edit Calendar Event -->
+  <div id="modal-event" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4">
+    <div class="surface rounded-2xl w-full max-w-md p-5 space-y-4 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between">
+        <h3 id="modal-event-title" class="font-bold text-base">Mark Event on Calendar</h3>
+        <button data-close-modal="modal-event" type="button" class="btn-ghost p-1.5 rounded-lg" aria-label="Close">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <div class="space-y-3">
+        <div>
+          <label class="block text-xs font-semibold text-sec mb-1" for="event-title-input">Event or Appointment</label>
+          <input id="event-title-input" type="text" placeholder="e.g., Anniversary 💛, Dentist, Date night" class="w-full px-3 py-2 rounded-xl border border-theme subtle-bg text-main text-sm outline-none focus:ring-2" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-sec mb-1" for="event-time-input">Time (optional)</label>
+            <input id="event-time-input" type="text" placeholder="e.g., 2:30 PM" class="w-full px-3 py-2 rounded-xl border border-theme subtle-bg text-main text-sm outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-sec mb-1" for="event-date-display">Starts On</label>
+            <input id="event-date-display" type="text" readonly class="w-full px-3 py-2 rounded-xl border border-theme subtle-bg text-sec text-sm outline-none cursor-default" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-sec mb-1" for="event-recurrence-select">Repeat</label>
+          <select id="event-recurrence-select" class="w-full px-3 py-2 rounded-xl border border-theme subtle-bg text-main text-sm outline-none">
+            <option value="none">Does not repeat</option>
+            <option value="daily">Daily</option>
+            <option value="weekly">Weekly</option>
+            <option value="biweekly">Every other week (Biweekly)</option>
+            <option value="monthly">Monthly on this date</option>
+            <option value="yearly">Yearly on this date</option>
+            <option value="custom_days">Specific days of the week</option>
+          </select>
+        </div>
+
+        <div id="event-custom-days-wrap" class="hidden">
+          <span class="block text-xs font-semibold text-sec mb-1.5">Repeat On Days</span>
+          <div id="event-custom-days-picker" class="grid grid-cols-7 gap-1"></div>
+        </div>
+
+        <div id="event-end-date-wrap" class="hidden">
+          <label class="block text-xs font-semibold text-sec mb-1" for="event-end-date-input">End Repeat (optional)</label>
+          <input id="event-end-date-input" type="date" class="w-full px-3 py-2 rounded-xl border border-theme subtle-bg text-main text-sm outline-none" />
+        </div>
+
+        <div>
+          <span class="block text-xs font-semibold text-sec mb-1.5">Calendar Color Tag</span>
+          <div id="event-color-picker" class="flex items-center gap-1.5 flex-wrap"></div>
+        </div>
+      </div>
+      <div class="flex items-center justify-between pt-2">
+        <button id="btn-delete-event" type="button" class="hidden text-xs font-semibold text-red-400 hover:text-red-300 px-2.5 py-1.5 rounded-lg hover:bg-red-500/10">Delete Event</button>
+        <div class="flex items-center gap-2 ml-auto">
+          <button data-close-modal="modal-event" type="button" class="btn-soft px-3.5 py-2 rounded-xl text-xs font-semibold">Cancel</button>
+          <button id="btn-save-event" type="button" class="btn-accent px-4 py-2 rounded-xl text-xs font-semibold">Save Event</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: Repeating Event Scope (This vs This & Future) -->
+  <div id="modal-recurring-scope" class="hidden fixed inset-0 z-[60] modal-backdrop flex items-center justify-center p-4">
+    <div class="surface rounded-2xl w-full max-w-sm p-5 space-y-3.5">
+      <div class="flex items-center justify-between">
+        <h3 id="recurring-scope-title" class="font-bold text-base">Edit Repeating Event</h3>
+        <button data-close-modal="modal-recurring-scope" type="button" class="btn-ghost p-1.5 rounded-lg" aria-label="Close">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <div class="space-y-2">
+        <button id="btn-scope-this" type="button" class="w-full text-left px-3.5 py-3 rounded-xl border border-theme subtle-bg hover:opacity-90 transition">
+          <div id="scope-this-label" class="text-sm font-semibold text-main">This event only</div>
+          <div id="scope-this-sub" class="text-xs text-sec mt-0.5"></div>
+        </button>
+        <button id="btn-scope-future" type="button" class="w-full text-left px-3.5 py-3 rounded-xl border border-theme subtle-bg hover:opacity-90 transition">
+          <div id="scope-future-label" class="text-sm font-semibold text-main">This and future events</div>
+          <div id="scope-future-sub" class="text-xs text-sec mt-0.5"></div>
+        </button>
+      </div>
+      <div class="flex justify-end pt-1">
+        <button data-close-modal="modal-recurring-scope" type="button" class="btn-soft px-3.5 py-2 rounded-xl text-xs font-semibold">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: Multiple Daily Templates -->
+  <div id="modal-template" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4">
+    <div class="surface rounded-2xl w-full max-w-lg p-5 space-y-4 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between gap-2">
+        <h3 class="font-bold text-base">Daily Templates</h3>
+        <div class="flex items-center gap-1.5">
+          <button id="btn-new-daily-template" type="button" class="btn-soft px-2.5 py-1 rounded-lg text-xs font-semibold inline-flex items-center gap-1">
+            <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+            <span>New</span>
+          </button>
+          <button data-close-modal="modal-template" type="button" class="btn-ghost p-1.5 rounded-lg" aria-label="Close">
+            <i data-lucide="x" class="w-4 h-4"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Daily Template Selector Pills -->
+      <div id="daily-template-tabs" class="flex flex-wrap items-center gap-1.5"></div>
+
+      <div class="space-y-2.5">
+        <input id="daily-template-name-input" type="text" placeholder="Template name" class="w-full px-3 py-2 rounded-xl border border-theme subtle-bg text-main text-sm font-semibold outline-none" />
+        <textarea id="template-editor" rows="8" placeholder="# Heading&#10;[ ] Checkbox&#10;* Bullet&#10;---" class="w-full p-3 rounded-xl border border-theme subtle-bg text-main text-sm font-mono outline-none leading-relaxed"></textarea>
+      </div>
+
+      <div class="flex items-center justify-between gap-2 pt-1">
+        <button id="btn-delete-daily-template" type="button" class="text-xs font-semibold text-red-400 hover:underline">Delete</button>
+        <div class="flex items-center gap-2">
+          <button id="btn-save-template" type="button" class="btn-soft px-3.5 py-2 rounded-xl text-xs font-semibold">Save</button>
+          <button id="btn-insert-daily-template" type="button" class="btn-accent px-4 py-2 rounded-xl text-xs font-semibold">Insert into Day</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: Weekly Templates -->
+  <div id="modal-weekly-template" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4">
+    <div class="surface rounded-2xl w-full max-w-lg p-5 space-y-4 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between gap-2">
+        <h3 class="font-bold text-base">Weekly Templates</h3>
+        <div class="flex items-center gap-1.5">
+          <button id="btn-new-weekly-template" type="button" class="btn-soft px-2.5 py-1 rounded-lg text-xs font-semibold inline-flex items-center gap-1">
+            <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+            <span>New</span>
+          </button>
+          <button data-close-modal="modal-weekly-template" type="button" class="btn-ghost p-1.5 rounded-lg" aria-label="Close">
+            <i data-lucide="x" class="w-4 h-4"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Weekly Template Selector Pills -->
+      <div id="weekly-template-tabs" class="flex flex-wrap items-center gap-1.5"></div>
+
+      <div class="space-y-2.5">
+        <input id="weekly-template-name-input" type="text" placeholder="Weekly template name" class="w-full px-3 py-2 rounded-xl border border-theme subtle-bg text-main text-sm font-semibold outline-none" />
+        <!-- Day Tabs (Sun - Sat) -->
+        <div id="weekly-template-day-tabs" class="grid grid-cols-7 gap-1"></div>
+        <textarea id="weekly-template-day-editor" rows="7" placeholder="# Heading&#10;[ ] Checkbox&#10;* Bullet&#10;---" class="w-full p-3 rounded-xl border border-theme subtle-bg text-main text-sm font-mono outline-none leading-relaxed"></textarea>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+        <button id="btn-delete-weekly-template" type="button" class="text-xs font-semibold text-red-400 hover:underline">Delete</button>
+        <div class="flex flex-wrap items-center gap-1.5 ml-auto">
+          <button id="btn-save-weekly-template" type="button" class="btn-soft px-3 py-2 rounded-xl text-xs font-semibold">Save</button>
+          <button id="btn-apply-weekly-template" type="button" class="btn-soft px-3 py-2 rounded-xl text-xs font-semibold">Apply to Week</button>
+          <button id="btn-apply-weekly-month" type="button" class="btn-accent px-3.5 py-2 rounded-xl text-xs font-semibold">Apply to Month</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: Appearance Customization -->
+  <div id="modal-appearance" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4">
+    <div class="surface rounded-2xl w-full max-w-md p-5 space-y-4 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between">
+        <h3 class="font-bold text-base">Appearance Customization</h3>
+        <button data-close-modal="modal-appearance" type="button" class="btn-ghost p-1.5 rounded-lg" aria-label="Close">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <div class="space-y-4">
+        <div>
+          <span class="block text-xs font-semibold text-sec mb-1.5">Surface Theme</span>
+          <div id="theme-options" class="grid grid-cols-3 gap-2"></div>
+        </div>
+        <div>
+          <span class="block text-xs font-semibold text-sec mb-1.5">Accent Color</span>
+          <div id="accent-options" class="flex items-center gap-2 flex-wrap"></div>
+        </div>
+        <div>
+          <span class="block text-xs font-semibold text-sec mb-1.5">Typography</span>
+          <div id="font-options" class="grid grid-cols-3 gap-2"></div>
+        </div>
+        <div>
+          <span class="block text-xs font-semibold text-sec mb-1.5">Text Size</span>
+          <div id="size-options" class="grid grid-cols-3 gap-2"></div>
+        </div>
+        <div class="flex items-center justify-between pt-1 border-t border-theme">
+          <div>
+            <p class="text-xs font-semibold text-main">Week Starts On</p>
+            <p class="text-[11px] text-mut">Adjust calendar column order</p>
+          </div>
+          <div class="flex items-center gap-1 subtle-bg p-1 rounded-xl border border-theme">
+            <button id="btn-start-sun" type="button" class="px-2.5 py-1 rounded-lg text-xs font-semibold">Sun</button>
+            <button id="btn-start-mon" type="button" class="px-2.5 py-1 rounded-lg text-xs font-semibold">Mon</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex justify-end pt-1">
+        <button data-close-modal="modal-appearance" type="button" class="btn-accent px-4 py-2 rounded-xl text-xs font-semibold">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: Backup & Restore (with 65-Day Daily Auto-Backup Vault) -->
+  <div id="modal-backup" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4">
+    <div class="surface rounded-2xl w-full max-w-md p-5 space-y-4 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 class="font-bold text-base">Backup &amp; Restore</h3>
+          <p class="text-xs text-sec">Daily auto-backups kept for 65 days (over 2 months).</p>
+        </div>
+        <button data-close-modal="modal-backup" type="button" class="btn-ghost p-1.5 rounded-lg" aria-label="Close">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <div id="backup-stats" class="p-3 rounded-xl subtle-bg border border-theme text-xs text-sec flex items-center justify-between"></div>
+
+      <!-- Daily Mobile Auto-Backup Settings -->
+      <div class="p-3 rounded-xl subtle-bg border border-theme space-y-2.5">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <p class="text-xs font-semibold text-main">Daily Auto-Backup (65 Days)</p>
+            <p class="text-[11px] text-mut">Automatically saves a daily snapshot you can restore anytime</p>
+          </div>
+          <input id="toggle-auto-backup" type="checkbox" class="w-4 h-4 accent-current cursor-pointer" />
+        </div>
+        <div class="flex items-center justify-between gap-2 pt-2 border-t border-theme">
+          <div>
+            <p class="text-xs font-semibold text-main">Auto-Save .json File Daily</p>
+            <p class="text-[11px] text-mut">Downloads a daily .json copy on your device once per day</p>
+          </div>
+          <input id="toggle-auto-download" type="checkbox" class="w-4 h-4 accent-current cursor-pointer" />
+        </div>
+      </div>
+
+      <!-- Daily Backup History List -->
+      <div class="space-y-1.5">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-bold text-main">Saved Daily Backups</span>
+          <button id="btn-save-snapshot-now" type="button" class="text-[11px] font-semibold hover:underline" style="color: var(--accent);">+ Save Snapshot Now</button>
+        </div>
+        <div id="daily-backups-list" class="space-y-1.5 max-h-44 overflow-y-auto pr-0.5"></div>
+      </div>
+
+      <div class="space-y-2 pt-1 border-t border-theme">
+        <button id="btn-export-json" type="button" class="w-full btn-accent px-4 py-2.5 rounded-xl text-xs font-semibold flex items-center justify-center gap-2">
+          <i data-lucide="download" class="w-4 h-4"></i>
+          <span>Download Full Backup (.json)</span>
+        </button>
+
+        <label class="w-full btn-soft px-4 py-2.5 rounded-xl text-xs font-semibold flex items-center justify-center gap-2 cursor-pointer">
+          <i data-lucide="upload" class="w-4 h-4"></i>
+          <span>Restore from Backup File (.json)</span>
+          <input id="input-import-json" type="file" accept=".json,application/json" class="hidden" />
+        </label>
+
+        <button id="btn-export-md" type="button" class="w-full btn-soft px-4 py-2.5 rounded-xl text-xs font-semibold flex items-center justify-center gap-2">
+          <i data-lucide="clipboard-list" class="w-4 h-4"></i>
+          <span>Copy This Week as Markdown</span>
+        </button>
+      </div>
+
+      <div class="pt-3 border-t border-theme flex items-center justify-between">
+        <span class="text-xs text-mut">Start fresh without sample items?</span>
+        <button id="btn-clear-all-data" type="button" class="text-xs font-semibold text-red-400 hover:underline">Clear All Data</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="hidden fixed bottom-20 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-full text-xs font-semibold shadow-lg" style="background: var(--text-primary); color: var(--bg-surface);"></div>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = 'planner_notes_calendar_v3';
+      const BACKUP_VAULT_KEY = 'planner_daily_backups_v1';
+      const BACKUP_RETENTION_DAYS = 65;
+
+      // Ordered palette for events & notes: Blush, Crimson, Peach, Lemon, Teal, Sky, Periwinkle, Lavender, Lilac, Berry, Silver, Storm, Charcoal
+      const EVENT_COLORS = [
+        { id: 'blush', name: 'Blush', hex: '#FF88C0' },
+        { id: 'crimson', name: 'Crimson', hex: '#FF3847' },
+        { id: 'peach', name: 'Peach', hex: '#FF7A48' },
+        { id: 'lemon', name: 'Lemon', hex: '#FFD601' },
+        { id: 'teal', name: 'Teal', hex: '#007490' },
+        { id: 'sky', name: 'Sky', hex: '#5EABFF' },
+        { id: 'periwinkle', name: 'Periwinkle', hex: '#6861D3' },
+        { id: 'lavender', name: 'Lavender', hex: '#B56CFF' },
+        { id: 'lilac', name: 'Lilac', hex: '#F480FF' },
+        { id: 'berry', name: 'Berry', hex: '#900782' },
+        { id: 'silver', name: 'Silver', hex: '#C9C9C9' },
+        { id: 'storm', name: 'Storm', hex: '#7E7E7E' },
+        { id: 'charcoal', name: 'Charcoal', hex: '#22201E' }
+      ];
+
+      // Ordered accent colors: Blush, Crimson, Peach, Lemon, Teal, Sky, Periwinkle, Lavender, Lilac, Berry, Silver, Storm, Charcoal
+      const ACCENT_PRESETS = [
+        { id: 'blush', hex: '#FF88C0', contrast: '#181716', name: 'Blush' },
+        { id: 'crimson', hex: '#FF3847', contrast: '#ffffff', name: 'Crimson' },
+        { id: 'peach', hex: '#FF7A48', contrast: '#181716', name: 'Peach' },
+        { id: 'lemon', hex: '#FFD601', contrast: '#181716', name: 'Lemon' },
+        { id: 'teal', hex: '#007490', contrast: '#ffffff', name: 'Teal' },
+        { id: 'sky', hex: '#5EABFF', contrast: '#181716', name: 'Sky' },
+        { id: 'periwinkle', hex: '#6861D3', contrast: '#ffffff', name: 'Periwinkle' },
+        { id: 'lavender', hex: '#B56CFF', contrast: '#181716', name: 'Lavender' },
+        { id: 'lilac', hex: '#F480FF', contrast: '#181716', name: 'Lilac' },
+        { id: 'berry', hex: '#900782', contrast: '#ffffff', name: 'Berry' },
+        { id: 'silver', hex: '#C9C9C9', contrast: '#181716', name: 'Silver' },
+        { id: 'storm', hex: '#7E7E7E', contrast: '#ffffff', name: 'Storm' },
+        { id: 'charcoal', hex: '#22201E', contrast: '#f4f1ec', name: 'Charcoal' }
+      ];
+
+      // Plum (#4F0247) replaces Cream and swaps slots with Paper
+      const SURFACE_THEMES = [
+        { id: 'charcoal', label: 'Charcoal', bg: '#22201e', fg: '#f4f1ec' },
+        { id: 'dark', label: 'Slate', bg: '#1c1f24', fg: '#f1f3f5' },
+        { id: 'midnight', label: 'Midnight', bg: '#090a0d', fg: '#f5f7fa' },
+        { id: 'navy', label: 'Deep Navy', bg: '#151e30', fg: '#eef2fa' },
+        { id: 'aubergine', label: 'Aubergine', bg: '#23192a', fg: '#f6effa' },
+        { id: 'plum', label: 'Plum', bg: '#31002C', fg: '#fdf4fc' },
+        { id: 'light', label: 'Paper', bg: '#f7f6f2', fg: '#1f1e1c' },
+        { id: 'blush', label: 'Blush', bg: '#fbf4f6', fg: '#2a1e23' },
+        { id: 'mist', label: 'Mist', bg: '#f2f5f9', fg: '#1a2230' }
+      ];
+
+      const DAY_SHORT = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+      const DAY_FULL = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+      const MONTH_SHORT = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+      const MONTH_FULL = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+
+      function uid() {
+        return 'id_' + Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);
+      }
+
+      function toDateKey(d) {
+        const y = d.getFullYear();
+        const m = String(d.getMonth() + 1).padStart(2, '0');
+        const day = String(d.getDate()).padStart(2, '0');
+        return `${y}-${m}-${day}`;
+      }
+
+      function fromDateKey(key) {
+        const [y, m, d] = key.split('-').map(Number);
+        return new Date(y, m - 1, d);
+      }
+
+      function addDays(d, n) {
+        const copy = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+        copy.setDate(copy.getDate() + n);
+        return copy;
+      }
+
+      function diffDaysUTC(keyA, keyB) {
+        const [ya, ma, da] = keyA.split('-').map(Number);
+        const [yb, mb, db] = keyB.split('-').map(Number);
+        return Math.round((Date.UTC(yb, mb - 1, db) - Date.UTC(ya, ma - 1, da)) / 86400000);
+      }
+
+      function getWeekStart(dateObj, startOnMonday) {
+        const d = new Date(dateObj.getFullYear(), dateObj.getMonth(), dateObj.getDate());
+        const day = d.getDay();
+        const diff = startOnMonday ? (day === 0 ? -6 : 1 - day) : -day;
+        d.setDate(d.getDate() + diff);
+        return d;
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function createDefaultStandaloneNotes() {
+        const n1 = uid();
+        const n2 = uid();
+        const n3 = uid();
+        return {
+          selectedStandaloneId: n1,
+          standaloneNotes: [
+            {
+              id: n1,
+              title: 'Shared Grocery List 🛒',
+              group: 'Home',
+              color: 'teal',
+              updatedAt: new Date().toISOString(),
+              blocks: [
+                { id: uid(), type: 'heading', text: 'Produce & Essentials' },
+                { id: uid(), type: 'checkbox', text: 'Avocados & cherry tomatoes', checked: false },
+                { id: uid(), type: 'checkbox', text: 'Oat milk & coffee beans ☕', checked: true },
+                { id: uid(), type: 'checkbox', text: 'Sourdough bread', checked: false },
+                { id: uid(), type: 'heading', text: 'Dinner Ideas' },
+                { id: uid(), type: 'text', text: 'Pasta with roasted garlic or homemade tacos this weekend.' }
+              ]
+            },
+            {
+              id: n2,
+              title: 'Weekend & Trip Ideas ✈️',
+              group: 'Travel',
+              color: 'sky',
+              updatedAt: new Date().toISOString(),
+              blocks: [
+                { id: uid(), type: 'heading', text: 'Places to Visit' },
+                { id: uid(), type: 'checkbox', text: 'Botanical garden morning walk', checked: false },
+                { id: uid(), type: 'checkbox', text: 'Try the new bakery downtown', checked: false },
+                { id: uid(), type: 'text', text: 'Keep ideas here that aren’t tied to a specific calendar date.' }
+              ]
+            },
+            {
+              id: n3,
+              title: 'Gift & Date Night Ideas 💛',
+              group: 'Personal',
+              color: 'blush',
+              updatedAt: new Date().toISOString(),
+              blocks: [
+                { id: uid(), type: 'checkbox', text: 'Pottery class together', checked: false },
+                { id: uid(), type: 'checkbox', text: 'Picnic at sunset', checked: false }
+              ]
+            }
+          ]
+        };
+      }
+
+      function createDefaultState() {
+        const today = new Date();
+        const todayKey = toDateKey(today);
+        const tomorrowKey = toDateKey(addDays(today, 1));
+        const plus2Key = toDateKey(addDays(today, 2));
+        const yesterdayKey = toDateKey(addDays(today, -1));
+        const todayDow = today.getDay();
+        const sa = createDefaultStandaloneNotes();
+
+        return {
+          activeView: 'calendar',
+          calendarMode: 'week',
+          selectedDate: todayKey,
+          viewYear: today.getFullYear(),
+          viewMonth: today.getMonth(),
+          routineFilterDay: todayDow,
+          settings: {
+            theme: 'charcoal', // Default theme: Charcoal
+            accent: 'sky',
+            font: 'sans',
+            size: 'comfortable',
+            startOnMonday: false,
+            autoBackupDaily: true,
+            autoDownloadDailyJson: false,
+            lastAutoDownloadDate: ''
+          },
+          dailyTemplates: [
+            {
+              id: 'dt_default',
+              name: 'Default Daily',
+              text: `# Top Priorities\n[ ] Main focus for today\n[ ] Quick win\n---\n# Daily Habits\n[ ] Drink water & stretch\n[ ] Review tomorrow's calendar\n---\n# Notes\n- `
+            },
+            {
+              id: 'dt_workday',
+              name: 'Workday',
+              text: `# Key Tasks\n[ ] Top priority deliverable\n[ ] Clear inbox\n---\n# Meetings & Notes\n- `
+            },
+            {
+              id: 'dt_weekend',
+              name: 'Weekend',
+              text: `# Plans & Errands\n[ ] Groceries\n[ ] House reset\n---\n# Ideas\n- `
+            }
+          ],
+          activeDailyTemplateId: 'dt_default',
+          weeklyTemplates: [
+            {
+              id: 'wt_standard',
+              name: 'Standard Week',
+              days: {
+                0: '# Sunday Reset\n[ ] Meal prep\n[ ] Plan upcoming week',
+                1: '# Monday\n[ ] Top 3 priorities for the week\n- ',
+                2: '# Tuesday\n[ ] Mid-week check-in\n- ',
+                3: '# Wednesday\n[ ] Water plants 🪴\n- ',
+                4: '# Thursday\n[ ] Take out trash & recycling\n- ',
+                5: '# Friday\n[ ] Wrap up loose ends\n---\n# Weekend Plans\n- ',
+                6: '# Saturday\n[ ] Laundry & errands\n- '
+              }
+            }
+          ],
+          activeWeeklyTemplateId: 'wt_standard',
+          eventItems: [
+            { id: uid(), title: 'Coffee & Planning ☕', time: '9:00 AM', color: 'teal', startDate: todayKey, recurrence: { type: 'weekly', days: [todayDow], endDate: '' } },
+            { id: uid(), title: 'Dinner Reservation', time: '7:00 PM', color: 'peach', startDate: todayKey, recurrence: { type: 'none', days: [], endDate: '' } },
+            { id: uid(), title: 'Dentist Checkup', time: '2:30 PM', color: 'sky', startDate: tomorrowKey, recurrence: { type: 'none', days: [], endDate: '' } },
+            { id: uid(), title: 'Movie Night 🎬', time: '8:00 PM', color: 'lavender', startDate: plus2Key, recurrence: { type: 'biweekly', days: [], endDate: '' } },
+            { id: uid(), title: 'Farmers Market', time: '10:30 AM', color: 'lemon', startDate: yesterdayKey, recurrence: { type: 'none', days: [], endDate: '' } }
+          ],
+          notes: {
+            [todayKey]: [
+              { id: uid(), type: 'heading', text: 'Today’s Focus' },
+              { id: uid(), type: 'checkbox', text: 'Sketch out app layout & color palette', checked: true },
+              { id: uid(), type: 'checkbox', text: 'Pick up groceries for dinner', checked: false },
+              { id: uid(), type: 'divider', text: '' },
+              { id: uid(), type: 'heading', text: 'Notes' },
+              { id: uid(), type: 'bullet', text: 'Coffee beans & oat milk on the grocery list' },
+              { id: uid(), type: 'bullet', text: 'Check weekend dinner spots' }
+            ],
+            [tomorrowKey]: [
+              { id: uid(), type: 'heading', text: 'Prep for Tomorrow' },
+              { id: uid(), type: 'checkbox', text: 'Confirm dentist appointment time', checked: false },
+              { id: uid(), type: 'checkbox', text: 'Pack gym bag tonight', checked: false }
+            ]
+          },
+          routines: [
+            { id: uid(), text: 'Review weekly calendar together', days: [todayDow, 0] },
+            { id: uid(), text: 'Water houseplants 🪴', days: [todayDow, 3] },
+            { id: uid(), text: 'Take out trash & recycling', days: [1, 4] },
+            { id: uid(), text: 'Grocery list & meal prep', days: [0, 6] },
+            { id: uid(), text: 'Laundry & fresh sheets', days: [6] },
+            { id: uid(), text: 'Quick 15-min tidy up', days: [1, 2, 3, 4, 5] }
+          ],
+          standaloneNotes: sa.standaloneNotes,
+          selectedStandaloneId: sa.selectedStandaloneId
+        };
+      }
+
+      function normalizeState(raw) {
+        const def = createDefaultState();
+        const s = Object.assign({}, def, raw);
+        s.settings = Object.assign({}, def.settings, raw.settings || {});
+        if (!Array.isArray(s.eventItems)) {
+          s.eventItems = [];
+          if (raw.events && typeof raw.events === 'object') {
+            Object.keys(raw.events).forEach(dateKey => {
+              (raw.events[dateKey] || []).forEach(ev => {
+                s.eventItems.push({
+                  id: ev.id || uid(),
+                  title: ev.title || 'Event',
+                  time: ev.time || '',
+                  color: ev.color || 'sky',
+                  startDate: dateKey,
+                  recurrence: ev.recurrence || { type: 'none', days: [], endDate: '' }
+                });
+              });
+            });
+          }
+        }
+        if (!Array.isArray(s.standaloneNotes)) {
+          const sa = createDefaultStandaloneNotes();
+          s.standaloneNotes = sa.standaloneNotes;
+          s.selectedStandaloneId = sa.selectedStandaloneId;
+        } else {
+          s.standaloneNotes = s.standaloneNotes.map(n => Object.assign({ group: 'General', color: 'none' }, n));
+        }
+        if (!s.viewYear || typeof s.viewMonth !== 'number') {
+          const d = fromDateKey(s.selectedDate || toDateKey(new Date()));
+          s.viewYear = d.getFullYear();
+          s.viewMonth = d.getMonth();
+        }
+        if (!Array.isArray(s.dailyTemplates) || s.dailyTemplates.length === 0) {
+          s.dailyTemplates = def.dailyTemplates;
+          if (raw.templateText) s.dailyTemplates[0].text = raw.templateText;
+          s.activeDailyTemplateId = s.dailyTemplates[0].id;
+        }
+        if (!Array.isArray(s.weeklyTemplates) || s.weeklyTemplates.length === 0) {
+          s.weeklyTemplates = def.weeklyTemplates;
+          s.activeWeeklyTemplateId = s.weeklyTemplates[0].id;
+        }
+        if (!s.calendarMode) s.calendarMode = 'week';
+        if (!s.activeView) s.activeView = 'calendar';
+        return s;
+      }
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && typeof parsed === 'object') return normalizeState(parsed);
+          }
+        } catch (e) {}
+        return createDefaultState();
+      }
+
+      let state = loadState();
+      let isEditingDailyNote = false;
+      let isEditingStandalone = false;
+      let editingEventId = null;
+      let editingEventDateKey = null;
+      let pendingRecurringAction = null;
+      let selectedEventColor = 'sky';
+      let eventCustomDays = [new Date().getDay()];
+      let standaloneSearchQuery = '';
+      let standaloneGroupFilter = 'all';
+      let standaloneColorFilter = 'all';
+      let calendarColorFilter = 'all';
+      let globalSearchScope = 'all';
+      let activeWeeklyTemplateDay = 1;
+      let toastTimer = null;
+
+      // Undo / Redo History Stack
+      const MAX_HISTORY = 50;
+      let undoStack = [];
+      let redoStack = [];
+      let typingDebounceTimer = null;
+
+      function getNotesSnapshot() {
+        return JSON.stringify({
+          notes: state.notes,
+          standaloneNotes: state.standaloneNotes
+        });
+      }
+
+      function recordUndoPoint() {
+        const snap = getNotesSnapshot();
+        if (undoStack.length === 0 || undoStack[undoStack.length - 1] !== snap) {
+          undoStack.push(snap);
+          if (undoStack.length > MAX_HISTORY) undoStack.shift();
+          redoStack = [];
+          updateUndoRedoBar();
+        }
+      }
+
+      function scheduleTypingUndoPoint() {
+        clearTimeout(typingDebounceTimer);
+        typingDebounceTimer = setTimeout(() => {
+          recordUndoPoint();
+        }, 450);
+      }
+
+      function performUndo() {
+        if (undoStack.length <= 1) return;
+        const current = undoStack.pop();
+        redoStack.push(current);
+        const prev = JSON.parse(undoStack[undoStack.length - 1]);
+        state.notes = prev.notes;
+        state.standaloneNotes = prev.standaloneNotes;
+        saveState();
+        renderAll();
+        updateUndoRedoBar();
+        showToast('Undid last edit');
+      }
+
+      function performRedo() {
+        if (redoStack.length === 0) return;
+        const nextSnap = redoStack.pop();
+        undoStack.push(nextSnap);
+        const next = JSON.parse(nextSnap);
+        state.notes = next.notes;
+        state.standaloneNotes = next.standaloneNotes;
+        saveState();
+        renderAll();
+        updateUndoRedoBar();
+        showToast('Redid edit');
+      }
+
+      function positionMobileUndoBar() {
+        const bar = document.getElementById('mobile-undo-bar');
+        const editingActive = isEditingDailyNote || isEditingStandalone;
+        if (!editingActive) {
+          bar.classList.add('hidden');
+          return;
+        }
+        bar.classList.remove('hidden');
+        if (window.visualViewport) {
+          const vv = window.visualViewport;
+          const keyboardHeight = Math.max(0, window.innerHeight - vv.height - vv.offsetTop);
+          bar.style.bottom = keyboardHeight > 60 ? `${keyboardHeight + 10}px` : '68px';
+        } else {
+          bar.style.bottom = '68px';
+        }
+      }
+
+      function updateUndoRedoBar() {
+        const undoBtn = document.getElementById('btn-undo');
+        const redoBtn = document.getElementById('btn-redo');
+        undoBtn.disabled = undoStack.length <= 1;
+        redoBtn.disabled = redoStack.length === 0;
+        positionMobileUndoBar();
+      }
+
+      if (window.visualViewport) {
+        window.visualViewport.addEventListener('resize', positionMobileUndoBar);
+        window.visualViewport.addEventListener('scroll', positionMobileUndoBar);
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+          const now = new Date();
+          const hh = now.getHours() % 12 || 12;
+          const mm = String(now.getMinutes()).padStart(2, '0');
+          const ampm = now.getHours() >= 12 ? 'PM' : 'AM';
+          const statusEl = document.getElementById('save-status');
+          if (statusEl) statusEl.textContent = `Saved ${hh}:${mm} ${ampm}`;
+        } catch (e) {
+          const statusEl = document.getElementById('save-status');
+          if (statusEl) statusEl.textContent = 'Session only';
+        }
+      }
+
+      function showToast(msg) {
+        const el = document.getElementById('toast');
+        el.textContent = msg;
+        el.classList.remove('hidden', 'toast-anim');
+        void el.offsetWidth;
+        el.classList.add('toast-anim');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          el.classList.add('hidden');
+        }, 2300);
+      }
+
+      function copyToClipboard(text, successMsg) {
+        const fallback = () => {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          try {
+            document.execCommand('copy');
+            showToast(successMsg);
+          } catch (e) {
+            showToast('Unable to copy automatically');
+          }
+          document.body.removeChild(ta);
+        };
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(() => showToast(successMsg)).catch(fallback);
+        } else {
+          fallback();
+        }
+      }
+
+      function applyAppearance() {
+        const s = state.settings;
+        document.documentElement.setAttribute('data-theme', s.theme || 'charcoal');
+        document.documentElement.setAttribute('data-font', s.font || 'sans');
+        document.documentElement.setAttribute('data-size', s.size || 'comfortable');
+        const accentObj = ACCENT_PRESETS.find(a => a.id === s.accent) || ACCENT_PRESETS.find(a => a.id === 'sky') || ACCENT_PRESETS[0];
+        document.documentElement.style.setProperty('--accent', accentObj.hex);
+        document.documentElement.style.setProperty('--accent-contrast', accentObj.contrast || '#ffffff');
+        const metaTheme = document.getElementById('meta-theme-color');
+        if (metaTheme) {
+          const bgApp = getComputedStyle(document.documentElement).getPropertyValue('--bg-app').trim();
+          if (bgApp) metaTheme.setAttribute('content', bgApp);
+        }
+      }
+
+      function getColorHex(colorId) {
+        const found = EVENT_COLORS.find(c => c.id === colorId);
+        return found ? found.hex : null;
+      }
+
+      function getColorName(colorId) {
+        const found = EVENT_COLORS.find(c => c.id === colorId);
+        return found ? found.name : 'No Color';
+      }
+
+      // Recurring Event Matching Engine
+      function eventOccursOnDate(ev, dateKey) {
+        if (!ev || !ev.startDate) return false;
+        if (dateKey < ev.startDate) return false;
+        if (Array.isArray(ev.excludedDates) && ev.excludedDates.includes(dateKey)) return false;
+        const rec = ev.recurrence || { type: 'none', days: [], endDate: '' };
+        if (rec.endDate && dateKey > rec.endDate) return false;
+
+        if (rec.type === 'none') return dateKey === ev.startDate;
+        if (rec.type === 'daily') return true;
+
+        const targetDate = fromDateKey(dateKey);
+        const startDate = fromDateKey(ev.startDate);
+
+        if (rec.type === 'weekly') return targetDate.getDay() === startDate.getDay();
+        if (rec.type === 'biweekly') {
+          const diff = diffDaysUTC(ev.startDate, dateKey);
+          return diff >= 0 && diff % 14 === 0;
+        }
+        if (rec.type === 'monthly') return targetDate.getDate() === startDate.getDate();
+        if (rec.type === 'yearly') {
+          return targetDate.getMonth() === startDate.getMonth() && targetDate.getDate() === startDate.getDate();
+        }
+        if (rec.type === 'custom_days') {
+          const days = Array.isArray(rec.days) ? rec.days : [];
+          return days.includes(targetDate.getDay());
+        }
+        return false;
+      }
+
+      function getEventsForDate(dateKey, applyColorFilter = false) {
+        return (state.eventItems || []).filter(ev => {
+          if (!eventOccursOnDate(ev, dateKey)) return false;
+          if (applyColorFilter && calendarColorFilter !== 'all' && ev.color !== calendarColorFilter) return false;
+          return true;
+        });
+      }
+
+      function describeRecurrence(rec) {
+        if (!rec || rec.type === 'none') return '';
+        if (rec.type === 'daily') return 'Daily';
+        if (rec.type === 'weekly') return 'Weekly';
+        if (rec.type === 'biweekly') return 'Every 2 wks';
+        if (rec.type === 'monthly') return 'Monthly';
+        if (rec.type === 'yearly') return 'Yearly';
+        if (rec.type === 'custom_days') {
+          const days = (rec.days || []).slice().sort((a, b) => a - b).map(d => DAY_SHORT[d]).join('/');
+          return days || 'Custom';
+        }
+        return '';
+      }
+
+      // Bottom Footer Navigation
+      function renderNav() {
+        const calBtn = document.getElementById('nav-calendar');
+        const npBtn = document.getElementById('nav-notepads');
+        const searchBtn = document.getElementById('nav-search');
+        const calView = document.getElementById('view-calendar');
+        const npView = document.getElementById('view-notepads');
+        const searchOpen = !document.getElementById('modal-search').classList.contains('hidden');
+
+        calBtn.classList.toggle('active', state.activeView === 'calendar' && !searchOpen);
+        npBtn.classList.toggle('active', state.activeView === 'notepads' && !searchOpen);
+        searchBtn.classList.toggle('active', searchOpen);
+
+        if (state.activeView === 'calendar') {
+          calView.classList.remove('hidden');
+          npView.classList.add('hidden');
+        } else {
+          npView.classList.remove('hidden');
+          calView.classList.add('hidden');
+        }
+        updateFooterColorFilterIndicator();
+      }
+
+      function updateFooterColorFilterIndicator() {
+        const calBtn = document.getElementById('btn-cal-color-filter');
+        const saBtn = document.getElementById('btn-sa-color-filter');
+        const calDot = document.getElementById('cal-color-filter-dot');
+        const saDot = document.getElementById('sa-color-filter-dot');
+        if (calDot) {
+          if (calendarColorFilter !== 'all') {
+            calDot.style.background = getColorHex(calendarColorFilter);
+            calDot.classList.remove('hidden');
+            if (calBtn) calBtn.title = 'Clear color filter';
+          } else {
+            calDot.classList.add('hidden');
+            if (calBtn) calBtn.title = 'Filter events by color';
+          }
+        }
+        if (saDot) {
+          if (standaloneColorFilter !== 'all') {
+            saDot.style.background = standaloneColorFilter === 'none' ? 'var(--border-color)' : getColorHex(standaloneColorFilter);
+            saDot.classList.remove('hidden');
+            if (saBtn) saBtn.title = 'Clear color filter';
+          } else {
+            saDot.classList.add('hidden');
+            if (saBtn) saBtn.title = 'Filter notepads by color';
+          }
+        }
+      }
+
+      // Calendar Helpers
+      function getWeekDatesAroundSelected() {
+        const sel = fromDateKey(state.selectedDate);
+        const start = getWeekStart(sel, !!state.settings.startOnMonday);
+        const days = [];
+        for (let i = 0; i < 7; i++) days.push(addDays(start, i));
+        return days;
+      }
+
+      function getMonthGridDates(year, month) {
+        const firstOfMonth = new Date(year, month, 1);
+        const gridStart = getWeekStart(firstOfMonth, !!state.settings.startOnMonday);
+        const lastOfMonth = new Date(year, month + 1, 0);
+        const lastDow = lastOfMonth.getDay();
+        const endOffset = state.settings.startOnMonday
+          ? (lastDow === 0 ? 0 : 7 - lastDow)
+          : (6 - lastDow);
+        const gridEnd = addDays(lastOfMonth, endOffset);
+
+        const days = [];
+        let cursor = new Date(gridStart.getFullYear(), gridStart.getMonth(), gridStart.getDate());
+        while (cursor <= gridEnd) {
+          days.push(new Date(cursor.getFullYear(), cursor.getMonth(), cursor.getDate()));
+          cursor = addDays(cursor, 1);
+        }
+        return days;
+      }
+
+      function shiftCalendarPeriod(delta) {
+        if (state.calendarMode === 'month') {
+          const next = new Date(state.viewYear, state.viewMonth + delta, 1);
+          state.viewYear = next.getFullYear();
+          state.viewMonth = next.getMonth();
+          const sel = fromDateKey(state.selectedDate);
+          const dayNum = Math.min(sel.getDate(), new Date(state.viewYear, state.viewMonth + 1, 0).getDate());
+          const newSel = new Date(state.viewYear, state.viewMonth, dayNum);
+          state.selectedDate = toDateKey(newSel);
+          isEditingDailyNote = false;
+        } else {
+          const nextSel = addDays(fromDateKey(state.selectedDate), delta * 7);
+          state.selectedDate = toDateKey(nextSel);
+          state.viewYear = nextSel.getFullYear();
+          state.viewMonth = nextSel.getMonth();
+          isEditingDailyNote = false;
+        }
+        saveState();
+        renderAll();
+      }
+
+      function setCalendarMode(mode) {
+        if (state.calendarMode === mode) return;
+        state.calendarMode = mode;
+        const sel = fromDateKey(state.selectedDate);
+        state.viewYear = sel.getFullYear();
+        state.viewMonth = sel.getMonth();
+        saveState();
+        renderCalendar();
+      }
+
+      function renderCalendar() {
+        const isMonth = state.calendarMode === 'month';
+        const todayKey = toDateKey(new Date());
+
+        document.getElementById('btn-mode-week').className =
+          `px-2 py-1 rounded-md text-xs font-semibold transition ${!isMonth ? 'btn-accent' : 'text-sec'}`;
+        document.getElementById('btn-mode-month').className =
+          `px-2 py-1 rounded-md text-xs font-semibold transition ${isMonth ? 'btn-accent' : 'text-sec'}`;
+
+
+
+        const weekdayHeaderEl = document.getElementById('month-weekday-headers');
+        const grid = document.getElementById('week-grid');
+        grid.innerHTML = '';
+
+        if (isMonth) {
+          weekdayHeaderEl.classList.remove('hidden');
+          weekdayHeaderEl.innerHTML = '';
+          const order = state.settings.startOnMonday ? [1, 2, 3, 4, 5, 6, 0] : [0, 1, 2, 3, 4, 5, 6];
+          order.forEach(dow => {
+            const h = document.createElement('div');
+            h.className = 'text-[11px] font-semibold uppercase tracking-wide text-mut py-0.5';
+            h.textContent = DAY_SHORT[dow];
+            weekdayHeaderEl.appendChild(h);
+          });
+
+          document.getElementById('week-range-label').textContent = `${MONTH_FULL[state.viewMonth]} ${state.viewYear}`;
+          const now = new Date();
+          document.getElementById('week-badge').textContent =
+            (state.viewYear === now.getFullYear() && state.viewMonth === now.getMonth()) ? 'This Month' : 'Month View';
+
+          const monthDates = getMonthGridDates(state.viewYear, state.viewMonth);
+          monthDates.forEach(d => {
+            const key = toDateKey(d);
+            const isSelected = key === state.selectedDate;
+            const isToday = key === todayKey;
+            const isOutside = d.getMonth() !== state.viewMonth;
+            const dayEvents = getEventsForDate(key, true);
+            const dayNotes = (state.notes[key] || []).filter(b => b.text.trim() !== '');
+
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = `day-cell rounded-xl py-1.5 px-1 flex flex-col items-center gap-0.5 cursor-pointer text-center ${isSelected ? 'selected' : ''} ${isOutside ? 'outside-month' : ''}`;
+
+            const numWrap = document.createElement('span');
+            numWrap.className = 'w-7 h-7 rounded-full flex items-center justify-center text-xs sm:text-sm font-bold';
+            if (isToday) {
+              numWrap.style.background = 'var(--accent)';
+              numWrap.style.color = '#ffffff';
+            } else {
+              numWrap.className += ' text-main';
+            }
+            numWrap.textContent = d.getDate();
+
+            const dotsRow = document.createElement('div');
+            dotsRow.className = 'flex items-center justify-center gap-0.5 min-h-[8px] flex-wrap';
+            dayEvents.slice(0, 3).forEach(ev => {
+              const dot = document.createElement('span');
+              dot.className = 'w-1.5 h-1.5 rounded-full';
+              dot.style.background = getColorHex(ev.color) || '#3b82f6';
+              dot.title = ev.title;
+              dotsRow.appendChild(dot);
+            });
+            if (dayEvents.length === 0 && dayNotes.length > 0) {
+              const noteDot = document.createElement('span');
+              noteDot.className = 'w-1.5 h-1.5 rounded-full opacity-40';
+              noteDot.style.background = 'var(--text-secondary)';
+              dotsRow.appendChild(noteDot);
+            }
+
+            btn.appendChild(numWrap);
+            btn.appendChild(dotsRow);
+            btn.addEventListener('click', () => {
+              state.selectedDate = key;
+              state.viewYear = d.getFullYear();
+              state.viewMonth = d.getMonth();
+              isEditingDailyNote = false;
+              saveState();
+              renderAll();
+            });
+            grid.appendChild(btn);
+          });
+        } else {
+          weekdayHeaderEl.classList.add('hidden');
+          const weekDates = getWeekDatesAroundSelected();
+          const first = weekDates[0];
+          const last = weekDates[6];
+
+          const rangeLabel = first.getMonth() === last.getMonth()
+            ? `${MONTH_FULL[first.getMonth()]} ${first.getFullYear()}`
+            : `${MONTH_SHORT[first.getMonth()]} – ${MONTH_SHORT[last.getMonth()]} ${last.getFullYear()}`;
+          document.getElementById('week-range-label').textContent = rangeLabel;
+
+          const todayWeekStart = toDateKey(getWeekStart(new Date(), !!state.settings.startOnMonday));
+          const thisWeekStart = toDateKey(first);
+          const diffWks = Math.round(diffDaysUTC(todayWeekStart, thisWeekStart) / 7);
+          const weekBadge = document.getElementById('week-badge');
+          if (diffWks === 0) weekBadge.textContent = 'This Week';
+          else if (diffWks === 1) weekBadge.textContent = 'Next Week';
+          else if (diffWks === -1) weekBadge.textContent = 'Last Week';
+          else weekBadge.textContent = `${MONTH_SHORT[first.getMonth()]} ${first.getDate()} – ${MONTH_SHORT[last.getMonth()]} ${last.getDate()}`;
+
+          weekDates.forEach(d => {
+            const key = toDateKey(d);
+            const isSelected = key === state.selectedDate;
+            const isToday = key === todayKey;
+            const dayEvents = getEventsForDate(key, true);
+            const dayNotes = (state.notes[key] || []).filter(b => b.text.trim() !== '');
+
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = `day-cell rounded-xl py-2 px-1 sm:px-2 flex flex-col items-center gap-1 cursor-pointer text-center ${isSelected ? 'selected' : ''}`;
+
+            const dowEl = document.createElement('span');
+            dowEl.className = `text-[11px] font-semibold uppercase tracking-wide ${isSelected ? '' : 'text-mut'}`;
+            if (isSelected) dowEl.style.color = 'var(--accent)';
+            dowEl.textContent = DAY_SHORT[d.getDay()];
+
+            const numWrap = document.createElement('span');
+            numWrap.className = 'w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold';
+            if (isToday) {
+              numWrap.style.background = 'var(--accent)';
+              numWrap.style.color = '#ffffff';
+            } else {
+              numWrap.className += ' text-main';
+            }
+            numWrap.textContent = d.getDate();
+
+            const dotsRow = document.createElement('div');
+            dotsRow.className = 'flex items-center justify-center gap-1 min-h-[10px] flex-wrap';
+            dayEvents.slice(0, 4).forEach(ev => {
+              const dot = document.createElement('span');
+              dot.className = 'w-2 h-2 rounded-full';
+              dot.style.background = getColorHex(ev.color) || '#3b82f6';
+              dot.title = ev.title;
+              dotsRow.appendChild(dot);
+            });
+            if (dayEvents.length === 0 && dayNotes.length > 0) {
+              const noteDot = document.createElement('span');
+              noteDot.className = 'w-1.5 h-1.5 rounded-full opacity-40';
+              noteDot.style.background = 'var(--text-secondary)';
+              dotsRow.appendChild(noteDot);
+            }
+
+            btn.appendChild(dowEl);
+            btn.appendChild(numWrap);
+            btn.appendChild(dotsRow);
+            btn.addEventListener('click', () => {
+              state.selectedDate = key;
+              state.viewYear = d.getFullYear();
+              state.viewMonth = d.getMonth();
+              isEditingDailyNote = false;
+              saveState();
+              renderAll();
+            });
+            grid.appendChild(btn);
+          });
+        }
+
+        renderSelectedDayEvents();
+      }
+
+      function renderSelectedDayEvents() {
+        const calChip = document.getElementById('calendar-color-filter-chip');
+        const calChipLabel = document.getElementById('calendar-color-filter-label');
+        if (calendarColorFilter !== 'all') {
+          const hex = getColorHex(calendarColorFilter);
+          const name = getColorName(calendarColorFilter);
+          calChip.classList.remove('hidden');
+          calChip.classList.add('flex');
+          calChipLabel.innerHTML = `<span class="w-2.5 h-2.5 rounded-full inline-block" style="background:${hex}"></span><span>Showing ${escapeHtml(name)} events</span>`;
+        } else {
+          calChip.classList.add('hidden');
+          calChip.classList.remove('flex');
+        }
+        updateFooterColorFilterIndicator();
+
+        const container = document.getElementById('selected-day-events');
+        container.innerHTML = '';
+        const list = getEventsForDate(state.selectedDate, true);
+
+        if (list.length === 0) {
+          const empty = document.createElement('span');
+          empty.className = 'text-xs text-mut italic';
+          empty.textContent = calendarColorFilter !== 'all'
+            ? `No ${getColorName(calendarColorFilter)} events for this date`
+            : 'No events marked for this date';
+          container.appendChild(empty);
+          return;
+        }
+
+        list.forEach(ev => {
+          const pill = document.createElement('button');
+          pill.type = 'button';
+          pill.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium transition hover:opacity-85';
+          const hex = getColorHex(ev.color) || '#3b82f6';
+          pill.style.background = hex + '24';
+          pill.style.color = hex;
+          pill.style.border = `1px solid ${hex}55`;
+
+          const dot = document.createElement('span');
+          dot.className = 'w-2 h-2 rounded-full shrink-0';
+          dot.style.background = hex;
+
+          const label = document.createElement('span');
+          label.className = 'truncate max-w-[200px]';
+          const recText = describeRecurrence(ev.recurrence);
+          const core = ev.time ? `${ev.time} · ${ev.title}` : ev.title;
+          label.textContent = recText ? `${core} (${recText})` : core;
+
+          pill.appendChild(dot);
+          if (recText) {
+            const repIcon = document.createElement('span');
+            repIcon.innerHTML = '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>';
+            pill.appendChild(repIcon);
+          }
+          pill.appendChild(label);
+          pill.title = 'Click to edit or delete event';
+          pill.addEventListener('click', () => openEventModal(ev, state.selectedDate));
+          container.appendChild(pill);
+        });
+      }
+
+      // Swipe Gesture Handler for Calendar
+      function attachCalendarSwipeGestures() {
+        const area = document.getElementById('calendar-swipe-area');
+        let startX = 0;
+        let startY = 0;
+        let tracking = false;
+
+        function onStart(x, y) { startX = x; startY = y; tracking = true; }
+        function onEnd(x, y) {
+          if (!tracking) return;
+          tracking = false;
+          const dx = x - startX;
+          const dy = y - startY;
+          const absX = Math.abs(dx);
+          const absY = Math.abs(dy);
+
+          if (absX > 46 && absX > absY * 1.15) {
+            shiftCalendarPeriod(dx < 0 ? 1 : -1);
+          } else if (absY > 38 && absY > absX * 1.15) {
+            if (dy < 0 && state.calendarMode === 'month') {
+              setCalendarMode('week');
+              showToast('Switched to week view');
+            } else if (dy > 0 && state.calendarMode === 'week') {
+              setCalendarMode('month');
+              showToast('Expanded to full month');
+            }
+          }
+        }
+
+        area.addEventListener('touchstart', (e) => {
+          if (e.touches.length === 1) onStart(e.touches[0].clientX, e.touches[0].clientY);
+        }, { passive: true });
+        area.addEventListener('touchend', (e) => {
+          if (e.changedTouches.length === 1) onEnd(e.changedTouches[0].clientX, e.changedTouches[0].clientY);
+        }, { passive: true });
+        area.addEventListener('pointerdown', (e) => {
+          if (e.pointerType === 'mouse' && e.button === 0) onStart(e.clientX, e.clientY);
+        });
+        area.addEventListener('pointerup', (e) => {
+          if (e.pointerType === 'mouse') onEnd(e.clientX, e.clientY);
+        });
+      }
+
+      function autoResizeTextarea(ta) {
+        ta.style.height = 'auto';
+        ta.style.height = ta.scrollHeight + 'px';
+      }
+
+      // Reusable Block List Renderer
+      function renderBlocksInto({ container, blocks, isEditing, onUnlockEdit, onChange, focusBlockId, emptyTemplateAction, emptyStartAction }) {
+        container.innerHTML = '';
+
+        if (blocks.length === 0) {
+          const emptyBox = document.createElement('div');
+          emptyBox.className = 'py-10 px-4 text-center space-y-3';
+          emptyBox.innerHTML = `
+            <p class="text-sm text-sec">This notepad is blank.</p>
+            <div class="flex items-center justify-center gap-2 flex-wrap">
+              ${emptyTemplateAction ? '<button type="button" data-empty-template class="btn-accent px-3.5 py-2 rounded-xl text-xs font-semibold">Insert Daily Template</button>' : ''}
+              <button type="button" data-empty-start class="btn-soft px-3.5 py-2 rounded-xl text-xs font-semibold">Start Writing</button>
+            </div>
+          `;
+          container.appendChild(emptyBox);
+          const tmplBtn = emptyBox.querySelector('[data-empty-template]');
+          if (tmplBtn && emptyTemplateAction) tmplBtn.addEventListener('click', emptyTemplateAction);
+          emptyBox.querySelector('[data-empty-start]').addEventListener('click', emptyStartAction);
+          return;
+        }
+
+        blocks.forEach((block, idx) => {
+          const row = document.createElement('div');
+          row.className = 'block-row group flex items-start gap-2.5 px-2 py-1.5 rounded-xl';
+
+          if (block.type === 'divider') {
+            row.className = 'block-row group flex items-center gap-2 px-2 py-2 rounded-xl';
+            const hr = document.createElement('hr');
+            hr.className = 'flex-1 border-t border-theme';
+            row.appendChild(hr);
+            if (!isEditing) {
+              row.addEventListener('dblclick', () => onUnlockEdit(null));
+              let lastTap = 0;
+              row.addEventListener('touchend', (e) => {
+                const now = Date.now();
+                if (now - lastTap < 320 && now - lastTap > 0) {
+                  e.preventDefault();
+                  onUnlockEdit(null);
+                }
+                lastTap = now;
+              });
+            } else {
+              const delBtn = document.createElement('button');
+              delBtn.type = 'button';
+              delBtn.className = 'btn-ghost p-1 rounded-md text-xs hover:text-red-400 shrink-0';
+              delBtn.title = 'Delete divider';
+              delBtn.innerHTML = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>';
+              delBtn.addEventListener('click', () => {
+                blocks.splice(idx, 1);
+                recordUndoPoint();
+                onChange();
+              });
+              row.appendChild(delBtn);
+            }
+            container.appendChild(row);
+            return;
+          }
+
+          if (block.type === 'checkbox') {
+            const cb = document.createElement('button');
+            cb.type = 'button';
+            cb.className = `check-box ${block.checked ? 'checked' : ''}`;
+            cb.setAttribute('aria-label', block.checked ? 'Mark incomplete' : 'Mark complete');
+            cb.innerHTML = block.checked
+              ? '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>'
+              : '';
+            cb.addEventListener('click', (e) => {
+              e.stopPropagation();
+              block.checked = !block.checked;
+              recordUndoPoint();
+              onChange();
+            });
+            row.appendChild(cb);
+          } else if (block.type === 'bullet') {
+            const dot = document.createElement('span');
+            dot.className = 'w-5 text-center font-bold select-none shrink-0 mt-0.5';
+            dot.style.color = 'var(--accent)';
+            dot.textContent = '•';
+            row.appendChild(dot);
+          } else if (block.type === 'heading') {
+            row.className += ' pt-2.5';
+          }
+
+          if (!isEditing) {
+            const viewEl = document.createElement('div');
+            viewEl.className = 'note-text-view' +
+              (block.type === 'checkbox' && block.checked ? ' checked-text' : '') +
+              (block.type === 'heading' ? ' heading-text' : '');
+            viewEl.textContent = block.text || (block.type === 'checkbox' ? '(empty item)' : '');
+            if (!block.text) viewEl.classList.add('text-mut', 'italic');
+
+            viewEl.addEventListener('dblclick', () => onUnlockEdit(block.id));
+
+            let lastTap = 0;
+            viewEl.addEventListener('touchend', (e) => {
+              const now = Date.now();
+              if (now - lastTap < 320 && now - lastTap > 0) {
+                e.preventDefault();
+                onUnlockEdit(block.id);
+              }
+              lastTap = now;
+            });
+
+            row.appendChild(viewEl);
+          } else {
+            const ta = document.createElement('textarea');
+            ta.rows = 1;
+            ta.value = block.text;
+            ta.placeholder =
+              block.type === 'checkbox' ? 'To-do item...' :
+              block.type === 'bullet' ? 'List item...' :
+              block.type === 'heading' ? 'Section heading...' : 'Write a note...';
+            ta.className = 'note-input' +
+              (block.type === 'checkbox' && block.checked ? ' checked-text' : '') +
+              (block.type === 'heading' ? ' heading-text' : '');
+
+            ta.addEventListener('focus', positionMobileUndoBar);
+
+            ta.addEventListener('input', () => {
+              if (block.type === 'text' && /^(\[\]\s|-\s*\[\s*\]\s)/.test(ta.value)) {
+                block.type = 'checkbox';
+                block.checked = false;
+                block.text = ta.value.replace(/^(\[\]\s|-\s*\[\s*\]\s)/, '');
+                recordUndoPoint();
+                onChange(block.id);
+                return;
+              }
+              if (block.type === 'text' && /^\*\s/.test(ta.value)) {
+                block.type = 'bullet';
+                block.text = ta.value.replace(/^\*\s/, '');
+                recordUndoPoint();
+                onChange(block.id);
+                return;
+              }
+              if (block.type === 'text' && ta.value.trim() === '---') {
+                block.type = 'divider';
+                block.text = '';
+                recordUndoPoint();
+                onChange();
+                return;
+              }
+              block.text = ta.value;
+              autoResizeTextarea(ta);
+              saveState();
+              scheduleTypingUndoPoint();
+            });
+
+            ta.addEventListener('keydown', (e) => {
+              if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                if ((block.type === 'checkbox' || block.type === 'bullet') && block.text.trim() === '') {
+                  block.type = 'text';
+                  recordUndoPoint();
+                  onChange(block.id);
+                } else {
+                  const nextType = (block.type === 'checkbox' || block.type === 'bullet') ? block.type : 'text';
+                  const newBlk = { id: uid(), type: nextType, text: '', checked: false };
+                  blocks.splice(idx + 1, 0, newBlk);
+                  recordUndoPoint();
+                  onChange(newBlk.id);
+                }
+              } else if (e.key === 'Backspace' && ta.value === '' && blocks.length > 1) {
+                e.preventDefault();
+                const prevId = idx > 0 ? blocks[idx - 1].id : null;
+                blocks.splice(idx, 1);
+                recordUndoPoint();
+                onChange(prevId);
+              } else if (e.key === 'Escape') {
+                finishAllEditing();
+              }
+            });
+
+            row.appendChild(ta);
+
+            const actions = document.createElement('div');
+            actions.className = 'block-actions flex items-center gap-0.5 shrink-0';
+
+            const toggleBtn = document.createElement('button');
+            toggleBtn.type = 'button';
+            toggleBtn.className = 'btn-ghost p-1 rounded-md text-xs';
+            toggleBtn.title = block.type === 'checkbox' ? 'Convert to plain text' : 'Convert to checkbox';
+            toggleBtn.innerHTML = block.type === 'checkbox'
+              ? '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="21" y1="6" x2="3" y2="6"/><line x1="15" y1="12" x2="3" y2="12"/><line x1="17" y1="18" x2="3" y2="18"/></svg>'
+              : '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>';
+            toggleBtn.addEventListener('click', () => {
+              block.type = block.type === 'checkbox' ? 'text' : 'checkbox';
+              block.checked = false;
+              recordUndoPoint();
+              onChange(block.id);
+            });
+
+            const delBtn = document.createElement('button');
+            delBtn.type = 'button';
+            delBtn.className = 'btn-ghost p-1 rounded-md text-xs hover:text-red-400';
+            delBtn.title = 'Delete line';
+            delBtn.innerHTML = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>';
+            delBtn.addEventListener('click', () => {
+              blocks.splice(idx, 1);
+              recordUndoPoint();
+              onChange();
+            });
+
+            actions.appendChild(toggleBtn);
+            actions.appendChild(delBtn);
+            row.appendChild(actions);
+
+            container.appendChild(row);
+            autoResizeTextarea(ta);
+
+            if (focusBlockId && block.id === focusBlockId) {
+              requestAnimationFrame(() => {
+                ta.focus();
+                ta.setSelectionRange(ta.value.length, ta.value.length);
+              });
+            }
+            return;
+          }
+
+          container.appendChild(row);
+        });
+      }
+
+      // Click outside note finishes & saves editing (ignoring clicks on the Undo/Redo bar!)
+      function finishAllEditing() {
+        let changed = false;
+        if (isEditingDailyNote) {
+          isEditingDailyNote = false;
+          changed = true;
+          recordUndoPoint();
+          saveState();
+          renderNotepad();
+        }
+        if (isEditingStandalone) {
+          isEditingStandalone = false;
+          changed = true;
+          recordUndoPoint();
+          saveState();
+          renderStandaloneView();
+        }
+        updateUndoRedoBar();
+        if (changed && window.lucide) lucide.createIcons();
+      }
+
+      document.addEventListener('pointerdown', (e) => {
+        const undoBar = document.getElementById('mobile-undo-bar');
+        if (undoBar && undoBar.contains(e.target)) return;
+
+        // Close color filter popover when clicking outside it
+        const colorPop = document.getElementById('sa-color-filter-popover');
+        const saColorBtn = document.getElementById('btn-sa-color-filter');
+        const calColorBtn = document.getElementById('btn-cal-color-filter');
+        if (
+          colorPop && !colorPop.classList.contains('hidden') &&
+          !colorPop.contains(e.target) &&
+          (!saColorBtn || !saColorBtn.contains(e.target)) &&
+          (!calColorBtn || !calColorBtn.contains(e.target))
+        ) {
+          colorPop.classList.add('hidden');
+        }
+
+        if (isEditingDailyNote) {
+          const card = document.getElementById('daily-notepad-card');
+          if (card && !card.contains(e.target)) {
+            isEditingDailyNote = false;
+            recordUndoPoint();
+            saveState();
+            renderCalendar();
+            renderNotepad();
+            updateUndoRedoBar();
+            if (window.lucide) lucide.createIcons();
+          }
+        }
+        if (isEditingStandalone) {
+          const card = document.getElementById('standalone-card');
+          if (card && !card.contains(e.target)) {
+            isEditingStandalone = false;
+            recordUndoPoint();
+            saveState();
+            renderStandaloneView();
+            updateUndoRedoBar();
+            if (window.lucide) lucide.createIcons();
+          }
+        }
+      });
+
+      // Keyboard shortcuts for Undo / Redo
+      document.addEventListener('keydown', (e) => {
+        if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'z') {
+          if (isEditingDailyNote || isEditingStandalone) {
+            e.preventDefault();
+            if (e.shiftKey) performRedo();
+            else performUndo();
+          }
+        } else if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'y') {
+          if (isEditingDailyNote || isEditingStandalone) {
+            e.preventDefault();
+            performRedo();
+          }
+        }
+      });
+
+      function ensureDayBlocks(key) {
+        if (!state.notes[key]) state.notes[key] = [];
+        return state.notes[key];
+      }
+
+      function renderNotepad(focusBlockId) {
+        const d = fromDateKey(state.selectedDate);
+        document.getElementById('notepad-date-title').textContent =
+          `${DAY_FULL[d.getDay()]}, ${MONTH_SHORT[d.getMonth()]} ${d.getDate()}`;
+
+        const blocks = ensureDayBlocks(state.selectedDate);
+        const checkedCount = blocks.filter(b => b.type === 'checkbox' && b.checked).length;
+        const clearDoneBtn = document.getElementById('btn-clear-done');
+        if (checkedCount > 0) clearDoneBtn.classList.remove('hidden');
+        else clearDoneBtn.classList.add('hidden');
+
+        const dow = d.getDay();
+
+        renderBlocksInto({
+          container: document.getElementById('notepad-blocks'),
+          blocks,
+          isEditing: isEditingDailyNote,
+          focusBlockId,
+          onUnlockEdit: (blkId) => {
+            isEditingDailyNote = true;
+            renderNotepad(blkId);
+            updateUndoRedoBar();
+            if (window.lucide) lucide.createIcons();
+          },
+          onChange: (nextFocusId) => {
+            saveState();
+            renderCalendar();
+            renderNotepad(nextFocusId);
+            updateUndoRedoBar();
+            if (window.lucide) lucide.createIcons();
+          },
+          emptyTemplateAction: applyDailyTemplate,
+          emptyStartAction: () => {
+            isEditingDailyNote = true;
+            addBlock('checkbox', '', true);
+          }
+        });
+        updateUndoRedoBar();
+      }
+
+      function addBlock(type, text, shouldFocus) {
+        const blocks = ensureDayBlocks(state.selectedDate);
+        const newBlock = { id: uid(), type, text: text || '', checked: false };
+        blocks.push(newBlock);
+        if (shouldFocus) isEditingDailyNote = true;
+        recordUndoPoint();
+        saveState();
+        renderCalendar();
+        renderNotepad(shouldFocus ? newBlock.id : null);
+        if (window.lucide) lucide.createIcons();
+      }
+
+      function parseTemplateToBlocks(templateStr) {
+        const lines = (templateStr || '').split('\n');
+        const out = [];
+        lines.forEach(line => {
+          const trimmed = line.trim();
+          if (!trimmed) return;
+          if (trimmed === '---') {
+            out.push({ id: uid(), type: 'divider', text: '' });
+          } else if (trimmed.startsWith('# ')) {
+            out.push({ id: uid(), type: 'heading', text: trimmed.slice(2).trim() });
+          } else if (/^\[[ xX]?\]\s*/.test(trimmed)) {
+            const isChecked = /^\[[xX]\]/.test(trimmed);
+            out.push({ id: uid(), type: 'checkbox', text: trimmed.replace(/^\[[ xX]?\]\s*/, ''), checked: isChecked });
+          } else if (/^[*•]\s/.test(trimmed)) {
+            out.push({ id: uid(), type: 'bullet', text: trimmed.replace(/^[*•]\s/, '') });
+          } else {
+            out.push({ id: uid(), type: 'text', text: trimmed });
+          }
+        });
+        return out;
+      }
+
+      function getActiveDailyTemplate() {
+        return state.dailyTemplates.find(t => t.id === state.activeDailyTemplateId) || state.dailyTemplates[0];
+      }
+
+      function renderDailyTemplatesModal() {
+        const tabs = document.getElementById('daily-template-tabs');
+        tabs.innerHTML = '';
+        const active = getActiveDailyTemplate();
+        state.dailyTemplates.forEach(t => {
+          const isAct = active && t.id === active.id;
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = `px-2.5 py-1 rounded-lg text-xs font-semibold transition ${isAct ? 'btn-accent' : 'btn-soft'}`;
+          btn.textContent = t.name || 'Untitled';
+          btn.addEventListener('click', () => {
+            saveActiveDailyTemplateFields();
+            state.activeDailyTemplateId = t.id;
+            saveState();
+            renderDailyTemplatesModal();
+          });
+          tabs.appendChild(btn);
+        });
+        if (active) {
+          document.getElementById('daily-template-name-input').value = active.name || '';
+          document.getElementById('template-editor').value = active.text || '';
+        }
+        document.getElementById('btn-delete-daily-template').classList.toggle('hidden', state.dailyTemplates.length <= 1);
+      }
+
+      function saveActiveDailyTemplateFields() {
+        const active = getActiveDailyTemplate();
+        if (!active) return;
+        active.name = document.getElementById('daily-template-name-input').value.trim() || 'Untitled';
+        active.text = document.getElementById('template-editor').value;
+      }
+
+      function applyDailyTemplate() {
+        const active = getActiveDailyTemplate();
+        if (!active) return;
+        const blocks = ensureDayBlocks(state.selectedDate);
+        const newBlocks = parseTemplateToBlocks(active.text);
+        if (newBlocks.length === 0) { showToast('Template is empty'); return; }
+        state.notes[state.selectedDate] = blocks.concat(newBlocks);
+        recordUndoPoint();
+        saveState();
+        renderCalendar();
+        renderNotepad();
+        if (window.lucide) lucide.createIcons();
+        showToast(`Inserted "${active.name}"`);
+      }
+
+      // Weekly Templates Manager
+      function getActiveWeeklyTemplate() {
+        return state.weeklyTemplates.find(t => t.id === state.activeWeeklyTemplateId) || state.weeklyTemplates[0];
+      }
+
+      function saveActiveWeeklyTemplateFields() {
+        const active = getActiveWeeklyTemplate();
+        if (!active) return;
+        active.name = document.getElementById('weekly-template-name-input').value.trim() || 'Untitled Week';
+        if (!active.days) active.days = {};
+        active.days[activeWeeklyTemplateDay] = document.getElementById('weekly-template-day-editor').value;
+      }
+
+      function renderWeeklyTemplatesModal() {
+        const tabs = document.getElementById('weekly-template-tabs');
+        tabs.innerHTML = '';
+        const active = getActiveWeeklyTemplate();
+        state.weeklyTemplates.forEach(t => {
+          const isAct = active && t.id === active.id;
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = `px-2.5 py-1 rounded-lg text-xs font-semibold transition ${isAct ? 'btn-accent' : 'btn-soft'}`;
+          btn.textContent = t.name || 'Untitled Week';
+          btn.addEventListener('click', () => {
+            saveActiveWeeklyTemplateFields();
+            state.activeWeeklyTemplateId = t.id;
+            saveState();
+            renderWeeklyTemplatesModal();
+          });
+          tabs.appendChild(btn);
+        });
+
+        const dayTabs = document.getElementById('weekly-template-day-tabs');
+        dayTabs.innerHTML = '';
+        DAY_SHORT.forEach((lbl, idx) => {
+          const isAct = activeWeeklyTemplateDay === idx;
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = `py-1.5 rounded-lg text-[11px] font-semibold transition ${isAct ? 'btn-accent' : 'btn-soft'}`;
+          btn.textContent = lbl;
+          btn.addEventListener('click', () => {
+            saveActiveWeeklyTemplateFields();
+            activeWeeklyTemplateDay = idx;
+            renderWeeklyTemplatesModal();
+          });
+          dayTabs.appendChild(btn);
+        });
+
+        if (active) {
+          document.getElementById('weekly-template-name-input').value = active.name || '';
+          document.getElementById('weekly-template-day-editor').value = (active.days && active.days[activeWeeklyTemplateDay]) || '';
+        }
+        document.getElementById('btn-delete-weekly-template').classList.toggle('hidden', state.weeklyTemplates.length <= 1);
+      }
+
+      function applyWeeklyTemplateToDisplayedWeek() {
+        saveActiveWeeklyTemplateFields();
+        const active = getActiveWeeklyTemplate();
+        if (!active || !active.days) return;
+        const weekDates = getWeekDatesAroundSelected();
+        let appliedDays = 0;
+        weekDates.forEach(d => {
+          const dow = d.getDay();
+          const dayText = active.days[dow] || '';
+          const newBlocks = parseTemplateToBlocks(dayText);
+          if (newBlocks.length > 0) {
+            const key = toDateKey(d);
+            const existing = ensureDayBlocks(key);
+            state.notes[key] = existing.concat(newBlocks);
+            appliedDays++;
+          }
+        });
+        recordUndoPoint();
+        saveState();
+        closeModal('modal-weekly-template');
+        renderAll();
+        showToast(`Applied "${active.name}" to ${appliedDays} days`);
+      }
+
+      function applyWeeklyTemplateToDisplayedMonth() {
+        saveActiveWeeklyTemplateFields();
+        const active = getActiveWeeklyTemplate();
+        if (!active || !active.days) return;
+        const sel = fromDateKey(state.selectedDate);
+        const targetYear = state.calendarViewMode === 'month' ? state.viewYear : sel.getFullYear();
+        const targetMonth = state.calendarViewMode === 'month' ? state.viewMonth : sel.getMonth();
+        const daysInMonth = new Date(targetYear, targetMonth + 1, 0).getDate();
+        let appliedDays = 0;
+        for (let day = 1; day <= daysInMonth; day++) {
+          const d = new Date(targetYear, targetMonth, day);
+          const dow = d.getDay();
+          const dayText = active.days[dow] || '';
+          const newBlocks = parseTemplateToBlocks(dayText);
+          if (newBlocks.length > 0) {
+            const key = toDateKey(d);
+            const existing = ensureDayBlocks(key);
+            state.notes[key] = existing.concat(newBlocks);
+            appliedDays++;
+          }
+        }
+        recordUndoPoint();
+        saveState();
+        closeModal('modal-weekly-template');
+        renderAll();
+        showToast(`Applied "${active.name}" to ${MONTH_FULL[targetMonth]} ${targetYear} (${appliedDays} days)`);
+      }
+
+      // STANDALONE NOTEPADS VIEW (Color Coding, Grouping & Footer Color Filter)
+      function getActiveStandaloneNote() {
+        return state.standaloneNotes.find(n => n.id === state.selectedStandaloneId) || null;
+      }
+
+      function getAllStandaloneGroups() {
+        const set = new Set();
+        state.standaloneNotes.forEach(n => {
+          const g = (n.group || '').trim() || 'Ungrouped';
+          set.add(g);
+        });
+        return Array.from(set).sort((a, b) => a.localeCompare(b));
+      }
+
+      function createStandaloneNote() {
+        const defaultGroup = standaloneGroupFilter !== 'all' ? standaloneGroupFilter : 'General';
+        const defaultColor = (standaloneColorFilter !== 'all' && standaloneColorFilter !== 'none') ? standaloneColorFilter : 'sky';
+        const note = {
+          id: uid(),
+          title: 'New Notepad',
+          group: defaultGroup,
+          color: defaultColor,
+          updatedAt: new Date().toISOString(),
+          blocks: [{ id: uid(), type: 'checkbox', text: '', checked: false }]
+        };
+        state.standaloneNotes.unshift(note);
+        state.selectedStandaloneId = note.id;
+        isEditingStandalone = true;
+        recordUndoPoint();
+        saveState();
+        renderStandaloneView(note.blocks[0].id);
+        if (window.lucide) lucide.createIcons();
+        showToast('Created new notepad');
+      }
+
+      function renderStandaloneColorPicker(activeNote) {
+        const currentDot = document.getElementById('sa-current-color-dot');
+        const currentName = document.getElementById('sa-current-color-name');
+        const curHex = getColorHex(activeNote.color);
+        currentDot.style.background = curHex || 'var(--border-color)';
+        currentName.textContent = curHex ? getColorName(activeNote.color) : 'Color';
+
+        const wrap = document.getElementById('standalone-color-picker');
+        wrap.innerHTML = '';
+        const options = [{ id: 'none', name: 'None', hex: 'var(--border-color)' }].concat(EVENT_COLORS);
+        options.forEach(c => {
+          const active = (activeNote.color || 'none') === c.id;
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'snap-start shrink-0 px-3 py-2 rounded-xl text-xs font-semibold inline-flex items-center gap-2 border-2 transition';
+          btn.style.background = active && c.id !== 'none' ? c.hex + '28' : 'var(--bg-subtle)';
+          btn.style.borderColor = active ? (c.id === 'none' ? 'var(--accent)' : c.hex) : 'var(--border-color)';
+          btn.style.color = active && c.id !== 'none' ? c.hex : 'var(--text-primary)';
+
+          const dot = document.createElement('span');
+          dot.className = 'w-4 h-4 rounded-full shrink-0 flex items-center justify-center';
+          dot.style.background = c.hex;
+          if (c.id === 'none') {
+            dot.innerHTML = '<span class="text-[10px] text-main font-bold leading-none">×</span>';
+          }
+
+          const lbl = document.createElement('span');
+          lbl.textContent = c.name;
+
+          btn.appendChild(dot);
+          btn.appendChild(lbl);
+          btn.addEventListener('click', () => {
+            activeNote.color = c.id;
+            activeNote.updatedAt = new Date().toISOString();
+            document.getElementById('standalone-color-tray').classList.add('hidden');
+            saveState();
+            renderStandaloneView();
+          });
+          wrap.appendChild(btn);
+        });
+      }
+
+      function renderColorFilterPopover() {
+        const isCalendar = state.activeView === 'calendar';
+        document.getElementById('color-filter-popover-title').textContent = isCalendar
+          ? 'Filter Calendar Events by Color'
+          : 'Filter Notepads by Color';
+        const grid = document.getElementById('sa-color-filter-grid');
+        grid.innerHTML = '';
+
+        const baseChoices = isCalendar
+          ? [{ id: 'all', name: 'All Colors', hex: null }]
+          : [
+              { id: 'all', name: 'All Colors', hex: null },
+              { id: 'none', name: 'No Color', hex: 'var(--border-color)' }
+            ];
+        const choices = baseChoices.concat(EVENT_COLORS);
+        const currentFilter = isCalendar ? calendarColorFilter : standaloneColorFilter;
+
+        choices.forEach(c => {
+          const active = currentFilter === c.id;
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = `px-2 py-1 rounded-lg text-[11px] font-semibold inline-flex items-center gap-1.5 border transition ${active ? 'btn-accent' : 'btn-soft'}`;
+          if (c.hex) {
+            const dot = document.createElement('span');
+            dot.className = 'w-2.5 h-2.5 rounded-full shrink-0';
+            dot.style.background = c.hex;
+            btn.appendChild(dot);
+          }
+          const lbl = document.createElement('span');
+          lbl.textContent = c.name;
+          btn.appendChild(lbl);
+
+          btn.addEventListener('click', () => {
+            if (isCalendar) {
+              calendarColorFilter = c.id;
+              document.getElementById('sa-color-filter-popover').classList.add('hidden');
+              renderCalendar();
+              renderNav();
+            } else {
+              standaloneColorFilter = c.id;
+              document.getElementById('sa-color-filter-popover').classList.add('hidden');
+              renderStandaloneView();
+              renderNav();
+            }
+          });
+          grid.appendChild(btn);
+        });
+      }
+
+      function renderStandaloneView(focusBlockId) {
+        const groups = getAllStandaloneGroups();
+        if (standaloneGroupFilter !== 'all' && !groups.includes(standaloneGroupFilter)) {
+          standaloneGroupFilter = 'all';
+        }
+
+        const dl = document.getElementById('standalone-groups-datalist');
+        dl.innerHTML = '';
+        groups.forEach(g => {
+          const opt = document.createElement('option');
+          opt.value = g;
+          dl.appendChild(opt);
+        });
+
+        const filterWrap = document.getElementById('standalone-group-filters');
+        filterWrap.innerHTML = '';
+        ['all'].concat(groups).forEach(g => {
+          const active = standaloneGroupFilter === g;
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = `px-2 py-0.5 rounded-lg text-[11px] font-semibold transition ${active ? 'btn-accent' : 'btn-ghost'}`;
+          btn.textContent = g === 'all' ? 'All' : g;
+          btn.addEventListener('click', () => {
+            standaloneGroupFilter = g;
+            renderStandaloneView();
+          });
+          filterWrap.appendChild(btn);
+        });
+
+        // Update Color Filter Indicator in Notepads sidebar & header button
+        const activeChip = document.getElementById('active-color-filter-chip');
+        const activeLabel = document.getElementById('active-color-filter-label');
+
+        if (standaloneColorFilter !== 'all') {
+          const hex = standaloneColorFilter === 'none' ? 'var(--border-color)' : getColorHex(standaloneColorFilter);
+          const name = standaloneColorFilter === 'none' ? 'No Color' : getColorName(standaloneColorFilter);
+          activeChip.classList.remove('hidden');
+          activeChip.classList.add('flex');
+          activeLabel.innerHTML = `<span class="w-2.5 h-2.5 rounded-full inline-block" style="background:${hex}"></span><span>Filtered: ${escapeHtml(name)}</span>`;
+        } else {
+          activeChip.classList.add('hidden');
+          activeChip.classList.remove('flex');
+        }
+        updateFooterColorFilterIndicator();
+        renderNav();
+
+        // Filter & Group Notepads
+        const listEl = document.getElementById('standalone-list');
+        listEl.innerHTML = '';
+        const q = standaloneSearchQuery.trim().toLowerCase();
+        const filtered = state.standaloneNotes.filter(n => {
+          const grp = (n.group || '').trim() || 'Ungrouped';
+          const col = n.color || 'none';
+          if (standaloneGroupFilter !== 'all' && grp !== standaloneGroupFilter) return false;
+          if (standaloneColorFilter !== 'all' && col !== standaloneColorFilter) return false;
+          if (!q) return true;
+          if ((n.title || '').toLowerCase().includes(q)) return true;
+          if (grp.toLowerCase().includes(q)) return true;
+          return (n.blocks || []).some(b => (b.text || '').toLowerCase().includes(q));
+        });
+
+        if (filtered.length === 0) {
+          const empty = document.createElement('p');
+          empty.className = 'text-xs text-mut text-center py-6';
+          empty.textContent = 'No notepads match the current filter.';
+          listEl.appendChild(empty);
+        } else {
+          const byGroup = {};
+          filtered.forEach(n => {
+            const grp = (n.group || '').trim() || 'Ungrouped';
+            if (!byGroup[grp]) byGroup[grp] = [];
+            byGroup[grp].push(n);
+          });
+
+          Object.keys(byGroup).sort((a, b) => a.localeCompare(b)).forEach(grpName => {
+            const section = document.createElement('div');
+            section.className = 'space-y-1';
+
+            const hdr = document.createElement('div');
+            hdr.className = 'px-2 flex items-center justify-between text-[11px] font-bold uppercase tracking-wider text-mut';
+            hdr.textContent = grpName;
+            section.appendChild(hdr);
+
+            byGroup[grpName].forEach(n => {
+              const active = n.id === state.selectedStandaloneId;
+              const hex = getColorHex(n.color);
+              const btn = document.createElement('button');
+              btn.type = 'button';
+              btn.className = `w-full text-left px-3 py-2 rounded-xl transition border flex items-center gap-2.5 ${active ? 'selected' : 'border-transparent hover:bg-white/5'}`;
+              if (active) {
+                btn.style.background = hex ? hex + '24' : 'color-mix(in srgb, var(--accent) 18%, transparent)';
+                btn.style.borderColor = hex || 'var(--accent)';
+              }
+
+              const swatch = document.createElement('span');
+              swatch.className = 'w-2.5 h-2.5 rounded-full shrink-0';
+              swatch.style.background = hex || 'var(--border-color)';
+
+              const body = document.createElement('div');
+              body.className = 'min-w-0 flex-1';
+
+              const title = document.createElement('p');
+              title.className = 'text-xs font-bold text-main truncate';
+              title.textContent = n.title || 'Untitled Notepad';
+
+              const count = (n.blocks || []).filter(b => b.text.trim()).length;
+              const meta = document.createElement('p');
+              meta.className = 'text-[11px] text-mut truncate';
+              meta.textContent = `${count} ${count === 1 ? 'line' : 'lines'}`;
+
+              body.appendChild(title);
+              body.appendChild(meta);
+              btn.appendChild(swatch);
+              btn.appendChild(body);
+
+              btn.addEventListener('click', () => {
+                state.selectedStandaloneId = n.id;
+                isEditingStandalone = false;
+                saveState();
+                renderStandaloneView();
+                if (window.lucide) lucide.createIcons();
+              });
+              section.appendChild(btn);
+            });
+
+            listEl.appendChild(section);
+          });
+        }
+
+        // Active Standalone Editor
+        const activeNote = getActiveStandaloneNote();
+        const emptyState = document.getElementById('standalone-empty-state');
+        const editorWrap = document.getElementById('standalone-editor-wrap');
+
+        if (!activeNote) {
+          emptyState.classList.remove('hidden');
+          editorWrap.classList.add('hidden');
+          updateUndoRedoBar();
+          return;
+        }
+        emptyState.classList.add('hidden');
+        editorWrap.classList.remove('hidden');
+
+        const barHex = getColorHex(activeNote.color);
+        document.getElementById('standalone-color-bar').style.background = barHex || 'transparent';
+
+        const titleInput = document.getElementById('standalone-title-input');
+        if (document.activeElement !== titleInput) titleInput.value = activeNote.title || '';
+        titleInput.readOnly = !isEditingStandalone;
+
+        const groupInput = document.getElementById('standalone-group-input');
+        if (document.activeElement !== groupInput) groupInput.value = activeNote.group || '';
+
+        renderStandaloneColorPicker(activeNote);
+
+        const checkedCount = (activeNote.blocks || []).filter(b => b.type === 'checkbox' && b.checked).length;
+        const saClearBtn = document.getElementById('btn-sa-clear-done');
+        if (checkedCount > 0) saClearBtn.classList.remove('hidden');
+        else saClearBtn.classList.add('hidden');
+
+        renderBlocksInto({
+          container: document.getElementById('standalone-blocks'),
+          blocks: activeNote.blocks,
+          isEditing: isEditingStandalone,
+          focusBlockId,
+          onUnlockEdit: (blkId) => {
+            isEditingStandalone = true;
+            renderStandaloneView(blkId);
+            updateUndoRedoBar();
+            if (window.lucide) lucide.createIcons();
+          },
+          onChange: (nextFocusId) => {
+            activeNote.updatedAt = new Date().toISOString();
+            saveState();
+            renderStandaloneView(nextFocusId);
+            updateUndoRedoBar();
+            if (window.lucide) lucide.createIcons();
+          },
+          emptyTemplateAction: null,
+          emptyStartAction: () => {
+            isEditingStandalone = true;
+            addStandaloneBlock('checkbox', '', true);
+          }
+        });
+        updateUndoRedoBar();
+      }
+
+      function addStandaloneBlock(type, text, shouldFocus) {
+        const activeNote = getActiveStandaloneNote();
+        if (!activeNote) return;
+        const newBlock = { id: uid(), type, text: text || '', checked: false };
+        activeNote.blocks.push(newBlock);
+        activeNote.updatedAt = new Date().toISOString();
+        if (shouldFocus) isEditingStandalone = true;
+        recordUndoPoint();
+        saveState();
+        renderStandaloneView(shouldFocus ? newBlock.id : null);
+        if (window.lucide) lucide.createIcons();
+      }
+
+      // GLOBAL SEARCH
+      function highlightMatch(text, query) {
+        const safe = escapeHtml(text);
+        if (!query) return safe;
+        const idx = text.toLowerCase().indexOf(query.toLowerCase());
+        if (idx === -1) return safe;
+        return `${escapeHtml(text.slice(0, idx))}<span class="search-hl">${escapeHtml(text.slice(idx, idx + query.length))}</span>${escapeHtml(text.slice(idx + query.length))}`;
+      }
+
+      function renderGlobalSearch() {
+        const scopeWrap = document.getElementById('search-scope-tabs');
+        scopeWrap.innerHTML = '';
+        [
+          { id: 'all', label: 'All' },
+          { id: 'daily', label: 'Daily Notes' },
+          { id: 'events', label: 'Events' },
+          { id: 'notepads', label: 'Notepads' }
+        ].forEach(sc => {
+          const active = globalSearchScope === sc.id;
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = `px-2.5 py-1 rounded-lg text-xs font-semibold shrink-0 transition ${active ? 'btn-accent' : 'btn-ghost'}`;
+          btn.textContent = sc.label;
+          btn.addEventListener('click', () => {
+            globalSearchScope = sc.id;
+            renderGlobalSearch();
+          });
+          scopeWrap.appendChild(btn);
+        });
+
+        const inputEl = document.getElementById('global-search-input');
+        const q = inputEl.value.trim();
+        document.getElementById('btn-clear-search').classList.toggle('hidden', q === '');
+
+        const resultsEl = document.getElementById('global-search-results');
+        resultsEl.innerHTML = '';
+
+        if (!q) {
+          resultsEl.innerHTML = `
+            <div class="py-10 text-center space-y-1.5">
+              <p class="text-xs font-semibold text-sec">Search across all dates, events, and notepads</p>
+              <p class="text-[11px] text-mut">Works with any word, phrase, or emoji like ☕, 🛒, or 🎬</p>
+            </div>
+          `;
+          return;
+        }
+
+        const qLower = q.toLowerCase();
+        const matches = [];
+
+        if (globalSearchScope === 'all' || globalSearchScope === 'daily') {
+          Object.keys(state.notes || {}).sort().reverse().forEach(dateKey => {
+            (state.notes[dateKey] || []).forEach(b => {
+              if (b.text && b.text.toLowerCase().includes(qLower)) {
+                const d = fromDateKey(dateKey);
+                matches.push({
+                  kind: 'Daily Note',
+                  title: `${DAY_SHORT[d.getDay()]}, ${MONTH_SHORT[d.getMonth()]} ${d.getDate()}, ${d.getFullYear()}`,
+                  snippet: b.text,
+                  color: null,
+                  action: () => {
+                    state.activeView = 'calendar';
+                    state.selectedDate = dateKey;
+                    state.viewYear = d.getFullYear();
+                    state.viewMonth = d.getMonth();
+                    isEditingDailyNote = false;
+                    closeModal('modal-search');
+                    saveState();
+                    renderAll();
+                  }
+                });
+              }
+            });
+          });
+        }
+
+        if (globalSearchScope === 'all' || globalSearchScope === 'events') {
+          (state.eventItems || []).forEach(ev => {
+            if (`${ev.title || ''} ${ev.time || ''}`.toLowerCase().includes(qLower)) {
+              const d = fromDateKey(ev.startDate);
+              const recLabel = describeRecurrence(ev.recurrence);
+              matches.push({
+                kind: recLabel ? `Event · ${recLabel}` : 'Event',
+                title: `${ev.time ? ev.time + ' · ' : ''}${ev.title}`,
+                snippet: `Starts ${MONTH_SHORT[d.getMonth()]} ${d.getDate()}, ${d.getFullYear()}`,
+                color: getColorHex(ev.color),
+                action: () => {
+                  state.activeView = 'calendar';
+                  state.selectedDate = ev.startDate;
+                  state.viewYear = d.getFullYear();
+                  state.viewMonth = d.getMonth();
+                  isEditingDailyNote = false;
+                  closeModal('modal-search');
+                  saveState();
+                  renderAll();
+                }
+              });
+            }
+          });
+        }
+
+        if (globalSearchScope === 'all' || globalSearchScope === 'notepads') {
+          (state.standaloneNotes || []).forEach(n => {
+            const titleHit = (n.title || '').toLowerCase().includes(qLower) || (n.group || '').toLowerCase().includes(qLower);
+            const blockHits = (n.blocks || []).filter(b => b.text && b.text.toLowerCase().includes(qLower));
+            if (titleHit || blockHits.length > 0) {
+              matches.push({
+                kind: `Notepad · ${(n.group || 'Ungrouped')}`,
+                title: n.title || 'Untitled Notepad',
+                snippet: blockHits.length > 0 ? blockHits[0].text : 'Matched notepad title or group',
+                color: getColorHex(n.color),
+                action: () => {
+                  state.activeView = 'notepads';
+                  state.selectedStandaloneId = n.id;
+                  isEditingStandalone = false;
+                  closeModal('modal-search');
+                  saveState();
+                  renderAll();
+                }
+              });
+            }
+          });
+        }
+
+        if (matches.length === 0) {
+          resultsEl.innerHTML = `<p class="text-xs text-mut text-center py-10">No matches found for "${escapeHtml(q)}".</p>`;
+          return;
+        }
+
+        matches.forEach(m => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'w-full text-left p-3 rounded-xl border border-theme subtle-bg hover:opacity-90 transition space-y-1';
+
+          const top = document.createElement('div');
+          top.className = 'flex items-center justify-between gap-2';
+
+          const titleEl = document.createElement('span');
+          titleEl.className = 'text-xs font-bold text-main truncate';
+          titleEl.innerHTML = highlightMatch(m.title, q);
+
+          const badge = document.createElement('span');
+          badge.className = 'text-[10px] font-semibold px-2 py-0.5 rounded-full shrink-0';
+          badge.style.background = m.color ? m.color + '24' : 'var(--bg-surface)';
+          badge.style.color = m.color || 'var(--text-secondary)';
+          badge.textContent = m.kind;
+
+          top.appendChild(titleEl);
+          top.appendChild(badge);
+
+          const snip = document.createElement('p');
+          snip.className = 'text-xs text-sec line-clamp-2';
+          snip.innerHTML = highlightMatch(m.snippet, q);
+
+          btn.appendChild(top);
+          btn.appendChild(snip);
+          btn.addEventListener('click', m.action);
+          resultsEl.appendChild(btn);
+        });
+      }
+
+      // Modals
+      function openModal(id) {
+        document.getElementById(id).classList.remove('hidden');
+        renderNav();
+      }
+      function closeModal(id) {
+        document.getElementById(id).classList.add('hidden');
+        renderNav();
+      }
+
+      function updateRecurrenceModalFields() {
+        const recType = document.getElementById('event-recurrence-select').value;
+        document.getElementById('event-custom-days-wrap').classList.toggle('hidden', recType !== 'custom_days');
+        document.getElementById('event-end-date-wrap').classList.toggle('hidden', recType === 'none');
+      }
+
+      function renderEventCustomDaysPicker() {
+        const wrap = document.getElementById('event-custom-days-picker');
+        wrap.innerHTML = '';
+        DAY_SHORT.forEach((lbl, idx) => {
+          const active = eventCustomDays.includes(idx);
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = `py-1.5 rounded-lg text-[11px] font-semibold transition ${active ? 'btn-accent' : 'btn-soft'}`;
+          btn.textContent = lbl;
+          btn.addEventListener('click', () => {
+            if (eventCustomDays.includes(idx)) {
+              if (eventCustomDays.length > 1) eventCustomDays = eventCustomDays.filter(d => d !== idx);
+            } else {
+              eventCustomDays.push(idx);
+            }
+            renderEventCustomDaysPicker();
+          });
+          wrap.appendChild(btn);
+        });
+      }
+
+      function openEventModal(existingEvent, occurrenceDateKey) {
+        editingEventId = existingEvent ? existingEvent.id : null;
+        editingEventDateKey = occurrenceDateKey || state.selectedDate;
+        pendingRecurringAction = null;
+        selectedEventColor = existingEvent ? existingEvent.color : (calendarColorFilter !== 'all' ? calendarColorFilter : 'sky');
+        const rec = existingEvent && existingEvent.recurrence ? existingEvent.recurrence : { type: 'none', days: [], endDate: '' };
+        const startDateKey = existingEvent ? existingEvent.startDate : state.selectedDate;
+        const startDateObj = fromDateKey(startDateKey);
+
+        document.getElementById('modal-event-title').textContent = existingEvent ? 'Edit Calendar Event' : 'Mark Event on Calendar';
+        document.getElementById('event-title-input').value = existingEvent ? existingEvent.title : '';
+        document.getElementById('event-time-input').value = existingEvent ? (existingEvent.time || '') : '';
+        document.getElementById('event-date-display').value = `${DAY_SHORT[startDateObj.getDay()]}, ${MONTH_SHORT[startDateObj.getMonth()]} ${startDateObj.getDate()}, ${startDateObj.getFullYear()}`;
+        document.getElementById('event-recurrence-select').value = rec.type || 'none';
+        document.getElementById('event-end-date-input').value = rec.endDate || '';
+
+        eventCustomDays = (rec.days && rec.days.length) ? rec.days.slice() : [startDateObj.getDay()];
+        renderEventCustomDaysPicker();
+        updateRecurrenceModalFields();
+
+        const delBtn = document.getElementById('btn-delete-event');
+        if (existingEvent) delBtn.classList.remove('hidden');
+        else delBtn.classList.add('hidden');
+
+        renderEventColorPicker();
+        openModal('modal-event');
+        setTimeout(() => document.getElementById('event-title-input').focus(), 40);
+      }
+
+      function renderEventColorPicker() {
+        const wrap = document.getElementById('event-color-picker');
+        wrap.innerHTML = '';
+        EVENT_COLORS.forEach(c => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'px-2 py-1 rounded-xl text-[11px] font-semibold flex items-center gap-1.5 border transition';
+          const active = selectedEventColor === c.id;
+          btn.style.borderColor = active ? c.hex : 'var(--border-color)';
+          btn.style.background = active ? c.hex + '24' : 'var(--bg-subtle)';
+          btn.style.color = active ? c.hex : 'var(--text-secondary)';
+          btn.innerHTML = `<span class="w-2.5 h-2.5 rounded-full" style="background:${c.hex}"></span><span>${c.name}</span>`;
+          btn.addEventListener('click', () => {
+            selectedEventColor = c.id;
+            renderEventColorPicker();
+          });
+          wrap.appendChild(btn);
+        });
+      }
+
+      function formatShortDateLabel(dateKey) {
+        const d = fromDateKey(dateKey);
+        return `${DAY_SHORT[d.getDay()]}, ${MONTH_SHORT[d.getMonth()]} ${d.getDate()}, ${d.getFullYear()}`;
+      }
+
+      function openRecurringScopeModal(mode, payload) {
+        pendingRecurringAction = { mode, payload };
+        const occKey = editingEventDateKey || state.selectedDate;
+        const dateLabel = formatShortDateLabel(occKey);
+        const isDelete = mode === 'delete';
+
+        document.getElementById('recurring-scope-title').textContent = isDelete ? 'Delete Repeating Event' : 'Edit Repeating Event';
+        const thisLabel = document.getElementById('scope-this-label');
+        const futureLabel = document.getElementById('scope-future-label');
+        thisLabel.textContent = isDelete ? 'Delete this event only' : 'This event only';
+        futureLabel.textContent = isDelete ? 'Delete this and future events' : 'This and future events';
+        thisLabel.className = isDelete ? 'text-sm font-semibold text-red-400' : 'text-sm font-semibold text-main';
+        futureLabel.className = isDelete ? 'text-sm font-semibold text-red-400' : 'text-sm font-semibold text-main';
+
+        document.getElementById('scope-this-sub').textContent = dateLabel;
+        document.getElementById('scope-future-sub').textContent = `${dateLabel} and all following`;
+
+        openModal('modal-recurring-scope');
+        if (window.lucide) lucide.createIcons();
+      }
+
+      function applyRecurringAction(scope) {
+        if (!pendingRecurringAction || !editingEventId) return;
+        const { mode, payload } = pendingRecurringAction;
+        const item = state.eventItems.find(e => e.id === editingEventId);
+        if (!item) {
+          closeModal('modal-recurring-scope');
+          closeModal('modal-event');
+          return;
+        }
+        const occKey = editingEventDateKey || state.selectedDate;
+        const prevDayKey = toDateKey(addDays(fromDateKey(occKey), -1));
+
+        if (mode === 'delete') {
+          if (scope === 'this') {
+            if (!Array.isArray(item.excludedDates)) item.excludedDates = [];
+            if (!item.excludedDates.includes(occKey)) item.excludedDates.push(occKey);
+            showToast('Removed this event');
+          } else {
+            if (occKey <= item.startDate) {
+              state.eventItems = state.eventItems.filter(e => e.id !== item.id);
+            } else {
+              item.recurrence = { ...(item.recurrence || { type: 'none', days: [], endDate: '' }), endDate: prevDayKey };
+              if (Array.isArray(item.excludedDates)) {
+                item.excludedDates = item.excludedDates.filter(d => d < occKey);
+              }
+            }
+            showToast('Removed this and future events');
+          }
+        } else if (mode === 'edit') {
+          const { title, time, color, recurrence } = payload;
+          if (scope === 'this') {
+            if (!Array.isArray(item.excludedDates)) item.excludedDates = [];
+            if (!item.excludedDates.includes(occKey)) item.excludedDates.push(occKey);
+            state.eventItems.push({
+              id: uid(),
+              title,
+              time,
+              color,
+              startDate: occKey,
+              recurrence: { type: 'none', days: [], endDate: '' },
+              excludedDates: []
+            });
+            showToast('Updated this event');
+          } else {
+            if (occKey <= item.startDate) {
+              item.title = title;
+              item.time = time;
+              item.color = color;
+              item.recurrence = recurrence;
+              if (recurrence.type === 'none') item.excludedDates = [];
+            } else {
+              const prevExcluded = Array.isArray(item.excludedDates) ? item.excludedDates : [];
+              const pastExcluded = prevExcluded.filter(d => d < occKey);
+              const futureExcluded = recurrence.type === 'none' ? [] : prevExcluded.filter(d => d > occKey);
+              item.recurrence = { ...(item.recurrence || { type: 'none', days: [], endDate: '' }), endDate: prevDayKey };
+              item.excludedDates = pastExcluded;
+              state.eventItems.push({
+                id: uid(),
+                title,
+                time,
+                color,
+                startDate: occKey,
+                recurrence,
+                excludedDates: futureExcluded
+              });
+            }
+            showToast('Updated this and future events');
+          }
+        }
+
+        pendingRecurringAction = null;
+        saveState();
+        closeModal('modal-recurring-scope');
+        closeModal('modal-event');
+        renderCalendar();
+      }
+
+      function saveEvent() {
+        const title = document.getElementById('event-title-input').value.trim();
+        const time = document.getElementById('event-time-input').value.trim();
+        const recType = document.getElementById('event-recurrence-select').value;
+        const endDate = document.getElementById('event-end-date-input').value;
+
+        if (!title) { showToast('Please enter an event title'); return; }
+        const recurrence = {
+          type: recType,
+          days: recType === 'custom_days' ? eventCustomDays.slice().sort((a, b) => a - b) : [],
+          endDate: recType === 'none' ? '' : (endDate || '')
+        };
+
+        if (editingEventId) {
+          const item = state.eventItems.find(e => e.id === editingEventId);
+          if (item && item.recurrence && item.recurrence.type !== 'none') {
+            openRecurringScopeModal('edit', { title, time, color: selectedEventColor, recurrence });
+            return;
+          }
+          if (item) {
+            item.title = title;
+            item.time = time;
+            item.color = selectedEventColor;
+            item.recurrence = recurrence;
+          }
+          showToast('Event updated');
+        } else {
+          state.eventItems.push({
+            id: uid(),
+            title,
+            time,
+            color: selectedEventColor,
+            startDate: state.selectedDate,
+            recurrence,
+            excludedDates: []
+          });
+          showToast(recType === 'none' ? 'Event marked on calendar' : 'Recurring event scheduled');
+        }
+        saveState();
+        closeModal('modal-event');
+        renderCalendar();
+      }
+
+      function deleteEvent() {
+        if (!editingEventId) return;
+        const item = state.eventItems.find(e => e.id === editingEventId);
+        if (item && item.recurrence && item.recurrence.type !== 'none') {
+          openRecurringScopeModal('delete', null);
+          return;
+        }
+        state.eventItems = state.eventItems.filter(e => e.id !== editingEventId);
+        saveState();
+        closeModal('modal-event');
+        renderCalendar();
+        showToast('Event removed');
+      }
+
+      function renderAppearanceModal() {
+        const s = state.settings;
+        const themeWrap = document.getElementById('theme-options');
+        themeWrap.innerHTML = '';
+        SURFACE_THEMES.forEach(t => {
+          const active = s.theme === t.id;
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'p-2.5 rounded-xl text-xs font-semibold border-2 transition text-center';
+          btn.style.background = t.bg;
+          btn.style.color = t.fg;
+          btn.style.borderColor = active ? 'var(--accent)' : 'var(--border-color)';
+          btn.textContent = t.label;
+          btn.addEventListener('click', () => {
+            s.theme = t.id;
+            applyAppearance();
+            saveState();
+            renderAppearanceModal();
+          });
+          themeWrap.appendChild(btn);
+        });
+
+        const accentWrap = document.getElementById('accent-options');
+        accentWrap.innerHTML = '';
+        ACCENT_PRESETS.forEach(a => {
+          const active = s.accent === a.id;
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'w-7 h-7 rounded-full flex items-center justify-center transition border border-white/25';
+          btn.style.background = a.hex;
+          btn.style.outline = active ? `2.5px solid ${a.id === 'charcoal' ? '#C9C9C9' : a.hex}` : 'none';
+          btn.style.outlineOffset = '2px';
+          btn.title = a.name;
+          btn.innerHTML = active ? `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="${a.contrast || '#fff'}" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>` : '';
+          btn.addEventListener('click', () => {
+            s.accent = a.id;
+            applyAppearance();
+            saveState();
+            renderAppearanceModal();
+            renderAll();
+          });
+          accentWrap.appendChild(btn);
+        });
+
+        const fontWrap = document.getElementById('font-options');
+        fontWrap.innerHTML = '';
+        [
+          { id: 'sans', label: 'Sans', fam: 'Inter, sans-serif' },
+          { id: 'serif', label: 'Serif', fam: 'Georgia, serif' },
+          { id: 'mono', label: 'Mono', fam: 'ui-monospace, monospace' }
+        ].forEach(f => {
+          const active = s.font === f.id;
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = `py-2 rounded-xl text-xs font-semibold transition ${active ? 'btn-accent' : 'btn-soft'}`;
+          btn.style.fontFamily = f.fam;
+          btn.textContent = f.label;
+          btn.addEventListener('click', () => {
+            s.font = f.id;
+            applyAppearance();
+            saveState();
+            renderAppearanceModal();
+          });
+          fontWrap.appendChild(btn);
+        });
+
+        const sizeWrap = document.getElementById('size-options');
+        sizeWrap.innerHTML = '';
+        [
+          { id: 'compact', label: 'Compact' },
+          { id: 'comfortable', label: 'Default' },
+          { id: 'large', label: 'Large' }
+        ].forEach(sz => {
+          const active = s.size === sz.id;
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = `py-2 rounded-xl text-xs font-semibold transition ${active ? 'btn-accent' : 'btn-soft'}`;
+          btn.textContent = sz.label;
+          btn.addEventListener('click', () => {
+            s.size = sz.id;
+            applyAppearance();
+            saveState();
+            renderAppearanceModal();
+          });
+          sizeWrap.appendChild(btn);
+        });
+
+        document.getElementById('btn-start-sun').className = `px-2.5 py-1 rounded-lg text-xs font-semibold ${!s.startOnMonday ? 'btn-accent' : 'text-sec'}`;
+        document.getElementById('btn-start-mon').className = `px-2.5 py-1 rounded-lg text-xs font-semibold ${s.startOnMonday ? 'btn-accent' : 'text-sec'}`;
+      }
+
+      // 65-Day Daily Auto-Backup Vault
+      function loadBackupVault() {
+        try {
+          const raw = localStorage.getItem(BACKUP_VAULT_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && typeof parsed === 'object') return parsed;
+          }
+        } catch (e) {}
+        return {};
+      }
+
+      function saveBackupVault(vault) {
+        try {
+          const todayKey = toDateKey(new Date());
+          Object.keys(vault).forEach(k => {
+            if (diffDaysUTC(k, todayKey) > BACKUP_RETENTION_DAYS) delete vault[k];
+          });
+          localStorage.setItem(BACKUP_VAULT_KEY, JSON.stringify(vault));
+        } catch (e) {}
+      }
+
+      function saveDailyAutoBackup(forceToast) {
+        const todayKey = toDateKey(new Date());
+        const vault = loadBackupVault();
+        const noteDays = Object.keys(state.notes || {}).filter(k => (state.notes[k] || []).some(b => b.text.trim())).length;
+        vault[todayKey] = {
+          date: todayKey,
+          savedAt: new Date().toISOString(),
+          summary: `${noteDays}d · ${(state.eventItems || []).length}e · ${(state.standaloneNotes || []).length}n`,
+          data: JSON.parse(JSON.stringify(state))
+        };
+        saveBackupVault(vault);
+        if (forceToast) showToast(`Saved backup for ${todayKey}`);
+      }
+
+      function maybeRunDailyAutoBackup(allowFileDownload) {
+        if (state.settings.autoBackupDaily !== false) {
+          saveDailyAutoBackup(false);
+        }
+        const todayKey = toDateKey(new Date());
+        if (allowFileDownload && state.settings.autoDownloadDailyJson && state.settings.lastAutoDownloadDate !== todayKey) {
+          state.settings.lastAutoDownloadDate = todayKey;
+          saveState();
+          exportJsonBackup(state, todayKey, true);
+        }
+      }
+
+      function exportJsonBackup(customData, customDateKey, silent) {
+        const dataObj = customData || state;
+        const dateTag = customDateKey || toDateKey(new Date());
+        const payload = JSON.stringify({ exportedAt: new Date().toISOString(), app: 'Planner', version: 5, data: dataObj }, null, 2);
+        const blob = new Blob([payload], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `planner-backup-${dateTag}.json`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        if (!silent) showToast('Backup file downloaded');
+      }
+
+      function renderBackupModal() {
+        const noteDays = Object.keys(state.notes).filter(k => (state.notes[k] || []).some(b => b.text.trim())).length;
+        const eventCount = state.eventItems.length;
+        const saCount = state.standaloneNotes.length;
+        const vault = loadBackupVault();
+        const keys = Object.keys(vault).sort().reverse();
+
+        document.getElementById('backup-stats').innerHTML = `
+          <span><strong>${noteDays}</strong> days · <strong>${eventCount}</strong> events · <strong>${saCount}</strong> notepads</span>
+          <span class="text-[11px] font-semibold" style="color: var(--accent);">${keys.length} daily ${keys.length === 1 ? 'backup' : 'backups'}</span>
+        `;
+
+        document.getElementById('toggle-auto-backup').checked = state.settings.autoBackupDaily !== false;
+        document.getElementById('toggle-auto-download').checked = !!state.settings.autoDownloadDailyJson;
+
+        const listEl = document.getElementById('daily-backups-list');
+        listEl.innerHTML = '';
+        if (keys.length === 0) {
+          listEl.innerHTML = '<p class="text-[11px] text-mut text-center py-3">No daily snapshots saved yet.</p>';
+          return;
+        }
+
+        keys.forEach(k => {
+          const entry = vault[k];
+          const d = fromDateKey(k);
+          const row = document.createElement('div');
+          row.className = 'p-2.5 rounded-xl subtle-bg border border-theme flex items-center justify-between gap-2';
+
+          const info = document.createElement('div');
+          info.className = 'min-w-0';
+          const title = document.createElement('p');
+          title.className = 'text-xs font-semibold text-main truncate';
+          title.textContent = `${MONTH_SHORT[d.getMonth()]} ${d.getDate()}, ${d.getFullYear()}`;
+          const sub = document.createElement('p');
+          sub.className = 'text-[10px] text-mut truncate';
+          const savedTime = entry.savedAt ? new Date(entry.savedAt).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) : '';
+          sub.textContent = `${savedTime}${entry.summary ? ' · ' + entry.summary : ''}`;
+          info.appendChild(title);
+          info.appendChild(sub);
+
+          const actions = document.createElement('div');
+          actions.className = 'flex items-center gap-1 shrink-0';
+
+          const restoreBtn = document.createElement('button');
+          restoreBtn.type = 'button';
+          restoreBtn.className = 'btn-soft px-2 py-1 rounded-lg text-[11px] font-semibold';
+          restoreBtn.textContent = 'Restore';
+          restoreBtn.addEventListener('click', () => {
+            if (!entry.data) return;
+            state = normalizeState(entry.data);
+            isEditingDailyNote = false;
+            isEditingStandalone = false;
+            undoStack = [getNotesSnapshot()];
+            redoStack = [];
+            saveState();
+            renderAll();
+            closeModal('modal-backup');
+            showToast(`Restored backup from ${MONTH_SHORT[d.getMonth()]} ${d.getDate()}`);
+          });
+
+          const dlBtn = document.createElement('button');
+          dlBtn.type = 'button';
+          dlBtn.className = 'btn-ghost p-1.5 rounded-lg';
+          dlBtn.title = 'Download .json';
+          dlBtn.innerHTML = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>';
+          dlBtn.addEventListener('click', () => exportJsonBackup(entry.data, k, false));
+
+          actions.appendChild(restoreBtn);
+          actions.appendChild(dlBtn);
+          row.appendChild(info);
+          row.appendChild(actions);
+          listEl.appendChild(row);
+        });
+      }
+
+      function importJsonBackup(file) {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          try {
+            const parsed = JSON.parse(e.target.result);
+            const incoming = parsed.data || parsed;
+            if (!incoming || typeof incoming !== 'object') { showToast('Invalid backup file format'); return; }
+            state = normalizeState(incoming);
+            isEditingDailyNote = false;
+            isEditingStandalone = false;
+            undoStack = [getNotesSnapshot()];
+            redoStack = [];
+            saveState();
+            renderAll();
+            closeModal('modal-backup');
+            showToast('Backup restored successfully');
+          } catch (err) {
+            showToast('Could not read backup JSON');
+          }
+        };
+        reader.readAsText(file);
+      }
+
+      function formatBlocksMarkdown(blocks) {
+        const lines = [];
+        (blocks || []).forEach(b => {
+          if (b.type === 'divider') { lines.push('---'); return; }
+          if (!b.text.trim()) return;
+          if (b.type === 'heading') lines.push(`### ${b.text}`);
+          else if (b.type === 'checkbox') lines.push(`- [${b.checked ? 'x' : ' '}] ${b.text}`);
+          else if (b.type === 'bullet') lines.push(`- ${b.text}`);
+          else lines.push(b.text);
+        });
+        return lines;
+      }
+
+      function formatDayMarkdown(key) {
+        const d = fromDateKey(key);
+        const lines = [`## ${DAY_FULL[d.getDay()]}, ${MONTH_SHORT[d.getMonth()]} ${d.getDate()}, ${d.getFullYear()}`];
+        const evs = getEventsForDate(key);
+        if (evs.length) {
+          lines.push('**Events:** ' + evs.map(e => (e.time ? `${e.time} ${e.title}` : e.title)).join(' · '));
+        }
+        return lines.concat(formatBlocksMarkdown(state.notes[key])).join('\n');
+      }
+
+      function copyWeekMarkdown() {
+        const weekDates = getWeekDatesAroundSelected();
+        copyToClipboard(weekDates.map(d => formatDayMarkdown(toDateKey(d))).join('\n\n'), 'Week copied as Markdown');
+      }
+
+      function renderAll() {
+        applyAppearance();
+        renderNav();
+        renderCalendar();
+        renderNotepad();
+        renderStandaloneView();
+        updateUndoRedoBar();
+        if (window.lucide) lucide.createIcons();
+      }
+
+      // Undo / Redo Bar Listeners
+      document.getElementById('btn-undo').addEventListener('click', performUndo);
+      document.getElementById('btn-redo').addEventListener('click', performRedo);
+
+      // Footer Navigation Events
+      document.getElementById('btn-clear-cal-color-filter').addEventListener('click', () => {
+        calendarColorFilter = 'all';
+        renderCalendar();
+        renderNav();
+      });
+
+      document.getElementById('nav-calendar').addEventListener('click', () => {
+        document.getElementById('sa-color-filter-popover').classList.add('hidden');
+        closeModal('modal-search');
+        state.activeView = 'calendar';
+        isEditingStandalone = false;
+        saveState();
+        renderNav();
+        updateUndoRedoBar();
+      });
+      document.getElementById('nav-notepads').addEventListener('click', () => {
+        document.getElementById('sa-color-filter-popover').classList.add('hidden');
+        closeModal('modal-search');
+        state.activeView = 'notepads';
+        isEditingDailyNote = false;
+        saveState();
+        renderNav();
+        renderStandaloneView();
+        updateUndoRedoBar();
+        if (window.lucide) lucide.createIcons();
+      });
+      document.getElementById('nav-search').addEventListener('click', () => {
+        openModal('modal-search');
+        renderGlobalSearch();
+        if (window.lucide) lucide.createIcons();
+        setTimeout(() => document.getElementById('global-search-input').focus(), 40);
+      });
+
+      // Global Search Input Listeners
+      document.getElementById('global-search-input').addEventListener('input', renderGlobalSearch);
+      document.getElementById('btn-clear-search').addEventListener('click', () => {
+        const inp = document.getElementById('global-search-input');
+        inp.value = '';
+        renderGlobalSearch();
+        inp.focus();
+      });
+
+      // Calendar Mode & Nav Events
+      document.getElementById('btn-mode-week').addEventListener('click', () => setCalendarMode('week'));
+      document.getElementById('btn-mode-month').addEventListener('click', () => setCalendarMode('month'));
+      document.getElementById('btn-calendar-handle').addEventListener('click', () => {
+        setCalendarMode(state.calendarMode === 'month' ? 'week' : 'month');
+      });
+      document.getElementById('btn-prev-week').addEventListener('click', () => shiftCalendarPeriod(-1));
+      document.getElementById('btn-next-week').addEventListener('click', () => shiftCalendarPeriod(1));
+      document.getElementById('btn-today').addEventListener('click', () => {
+        const today = new Date();
+        state.selectedDate = toDateKey(today);
+        state.viewYear = today.getFullYear();
+        state.viewMonth = today.getMonth();
+        isEditingDailyNote = false;
+        saveState();
+        renderAll();
+      });
+
+      // Events Modal Listeners
+      document.getElementById('btn-add-event').addEventListener('click', () => openEventModal(null));
+      document.getElementById('event-recurrence-select').addEventListener('change', updateRecurrenceModalFields);
+      document.getElementById('btn-save-event').addEventListener('click', saveEvent);
+      document.getElementById('btn-delete-event').addEventListener('click', deleteEvent);
+      document.getElementById('btn-scope-this').addEventListener('click', () => applyRecurringAction('this'));
+      document.getElementById('btn-scope-future').addEventListener('click', () => applyRecurringAction('future'));
+
+      // Daily Notepad & Multi-Template Listeners
+      document.getElementById('btn-apply-template').addEventListener('click', () => {
+        renderDailyTemplatesModal();
+        openModal('modal-template');
+        if (window.lucide) lucide.createIcons();
+      });
+      document.getElementById('btn-new-daily-template').addEventListener('click', () => {
+        saveActiveDailyTemplateFields();
+        const nt = { id: uid(), name: `Template ${state.dailyTemplates.length + 1}`, text: '# Heading\n[ ] Task\n- Note' };
+        state.dailyTemplates.push(nt);
+        state.activeDailyTemplateId = nt.id;
+        saveState();
+        renderDailyTemplatesModal();
+      });
+      document.getElementById('btn-delete-daily-template').addEventListener('click', () => {
+        if (state.dailyTemplates.length <= 1) return;
+        state.dailyTemplates = state.dailyTemplates.filter(t => t.id !== state.activeDailyTemplateId);
+        state.activeDailyTemplateId = state.dailyTemplates[0].id;
+        saveState();
+        renderDailyTemplatesModal();
+        showToast('Template deleted');
+      });
+      document.getElementById('btn-save-template').addEventListener('click', () => {
+        saveActiveDailyTemplateFields();
+        saveState();
+        renderDailyTemplatesModal();
+        showToast('Template saved');
+      });
+      document.getElementById('btn-insert-daily-template').addEventListener('click', () => {
+        saveActiveDailyTemplateFields();
+        saveState();
+        closeModal('modal-template');
+        applyDailyTemplate();
+      });
+
+      // Weekly Templates Listeners
+      document.getElementById('btn-weekly-template').addEventListener('click', () => {
+        activeWeeklyTemplateDay = fromDateKey(state.selectedDate).getDay();
+        renderWeeklyTemplatesModal();
+        openModal('modal-weekly-template');
+        if (window.lucide) lucide.createIcons();
+      });
+      document.getElementById('btn-new-weekly-template').addEventListener('click', () => {
+        saveActiveWeeklyTemplateFields();
+        const wt = { id: uid(), name: `Week ${state.weeklyTemplates.length + 1}`, days: { 0: '', 1: '', 2: '', 3: '', 4: '', 5: '', 6: '' } };
+        state.weeklyTemplates.push(wt);
+        state.activeWeeklyTemplateId = wt.id;
+        saveState();
+        renderWeeklyTemplatesModal();
+      });
+      document.getElementById('btn-delete-weekly-template').addEventListener('click', () => {
+        if (state.weeklyTemplates.length <= 1) return;
+        state.weeklyTemplates = state.weeklyTemplates.filter(t => t.id !== state.activeWeeklyTemplateId);
+        state.activeWeeklyTemplateId = state.weeklyTemplates[0].id;
+        saveState();
+        renderWeeklyTemplatesModal();
+        showToast('Weekly template deleted');
+      });
+      document.getElementById('btn-save-weekly-template').addEventListener('click', () => {
+        saveActiveWeeklyTemplateFields();
+        saveState();
+        renderWeeklyTemplatesModal();
+        showToast('Weekly template saved');
+      });
+      document.getElementById('btn-apply-weekly-template').addEventListener('click', applyWeeklyTemplateToDisplayedWeek);
+      document.getElementById('btn-apply-weekly-month').addEventListener('click', applyWeeklyTemplateToDisplayedMonth);
+
+      document.getElementById('btn-copy-day').addEventListener('click', () => {
+        copyToClipboard(formatDayMarkdown(state.selectedDate), 'Copied day’s note');
+      });
+      document.getElementById('btn-add-checkbox').addEventListener('click', () => addBlock('checkbox', '', true));
+      document.getElementById('btn-add-bullet').addEventListener('click', () => addBlock('bullet', '', true));
+      document.getElementById('btn-add-text').addEventListener('click', () => addBlock('text', '', true));
+      document.getElementById('btn-add-heading').addEventListener('click', () => addBlock('heading', '', true));
+      document.getElementById('btn-add-divider').addEventListener('click', () => addBlock('divider', '', false));
+      document.getElementById('btn-clear-done').addEventListener('click', () => {
+        const blocks = ensureDayBlocks(state.selectedDate);
+        state.notes[state.selectedDate] = blocks.filter(b => !(b.type === 'checkbox' && b.checked));
+        recordUndoPoint();
+        saveState();
+        renderCalendar();
+        renderNotepad();
+        showToast('Cleared checked items');
+      });
+
+      // Standalone Notepads Listeners
+      document.getElementById('btn-new-standalone').addEventListener('click', createStandaloneNote);
+      document.getElementById('btn-empty-new-standalone').addEventListener('click', createStandaloneNote);
+      document.getElementById('standalone-search').addEventListener('input', (e) => {
+        standaloneSearchQuery = e.target.value;
+        renderStandaloneView();
+      });
+      document.getElementById('standalone-title-input').addEventListener('input', (e) => {
+        const n = getActiveStandaloneNote();
+        if (!n) return;
+        n.title = e.target.value;
+        n.updatedAt = new Date().toISOString();
+        saveState();
+        scheduleTypingUndoPoint();
+        renderStandaloneView();
+      });
+      document.getElementById('standalone-title-input').addEventListener('dblclick', () => {
+        if (!isEditingStandalone) {
+          isEditingStandalone = true;
+          renderStandaloneView();
+          document.getElementById('standalone-title-input').focus();
+        }
+      });
+      document.getElementById('standalone-group-input').addEventListener('input', (e) => {
+        const n = getActiveStandaloneNote();
+        if (!n) return;
+        n.group = e.target.value;
+        n.updatedAt = new Date().toISOString();
+        saveState();
+        renderStandaloneView();
+      });
+      document.getElementById('btn-copy-standalone').addEventListener('click', () => {
+        const n = getActiveStandaloneNote();
+        if (!n) return;
+        const md = [`# ${n.title || 'Untitled Notepad'}`].concat(formatBlocksMarkdown(n.blocks)).join('\n');
+        copyToClipboard(md, 'Copied notepad');
+      });
+      document.getElementById('btn-delete-standalone').addEventListener('click', () => {
+        const n = getActiveStandaloneNote();
+        if (!n) return;
+        state.standaloneNotes = state.standaloneNotes.filter(item => item.id !== n.id);
+        state.selectedStandaloneId = state.standaloneNotes[0] ? state.standaloneNotes[0].id : null;
+        isEditingStandalone = false;
+        recordUndoPoint();
+        saveState();
+        renderStandaloneView();
+        if (window.lucide) lucide.createIcons();
+        showToast('Notepad deleted');
+      });
+      document.getElementById('btn-sa-add-checkbox').addEventListener('click', () => addStandaloneBlock('checkbox', '', true));
+      document.getElementById('btn-sa-add-bullet').addEventListener('click', () => addStandaloneBlock('bullet', '', true));
+      document.getElementById('btn-sa-add-text').addEventListener('click', () => addStandaloneBlock('text', '', true));
+      document.getElementById('btn-sa-add-heading').addEventListener('click', () => addStandaloneBlock('heading', '', true));
+      document.getElementById('btn-sa-add-divider').addEventListener('click', () => addStandaloneBlock('divider', '', false));
+      document.getElementById('btn-sa-clear-done').addEventListener('click', () => {
+        const n = getActiveStandaloneNote();
+        if (!n) return;
+        n.blocks = n.blocks.filter(b => !(b.type === 'checkbox' && b.checked));
+        recordUndoPoint();
+        saveState();
+        renderStandaloneView();
+        showToast('Cleared checked items');
+      });
+
+      // Expandable Swipeable Notepad Color Tray Toggle & Drag-Scroll
+      document.getElementById('btn-sa-color-toggle').addEventListener('click', () => {
+        document.getElementById('standalone-color-tray').classList.toggle('hidden');
+      });
+      (function attachColorTrayDrag() {
+        const tray = document.getElementById('standalone-color-picker');
+        let isDown = false, startX = 0, scrollLeft = 0;
+        tray.addEventListener('pointerdown', (e) => {
+          if (e.pointerType !== 'mouse') return;
+          isDown = true;
+          startX = e.pageX - tray.offsetLeft;
+          scrollLeft = tray.scrollLeft;
+        });
+        tray.addEventListener('pointerleave', () => { isDown = false; });
+        tray.addEventListener('pointerup', () => { isDown = false; });
+        tray.addEventListener('pointermove', (e) => {
+          if (!isDown) return;
+          const x = e.pageX - tray.offsetLeft;
+          tray.scrollLeft = scrollLeft - (x - startX) * 1.4;
+        });
+      })();
+
+      // Header Color Filter Buttons & Popover Listeners
+      function toggleColorFilterPopover(e) {
+        e.stopPropagation();
+        const pop = document.getElementById('sa-color-filter-popover');
+        if (state.activeView === 'calendar' && calendarColorFilter !== 'all') {
+          calendarColorFilter = 'all';
+          pop.classList.add('hidden');
+          renderCalendar();
+          renderNav();
+          showToast('Color filter cleared');
+          return;
+        }
+        if (state.activeView === 'notepads' && standaloneColorFilter !== 'all') {
+          standaloneColorFilter = 'all';
+          pop.classList.add('hidden');
+          renderStandaloneView();
+          renderNav();
+          showToast('Color filter cleared');
+          return;
+        }
+        if (pop.classList.contains('hidden')) {
+          closeModal('modal-search');
+          renderColorFilterPopover();
+          pop.classList.remove('hidden');
+          if (window.lucide) lucide.createIcons();
+        } else {
+          pop.classList.add('hidden');
+        }
+        renderNav();
+      }
+      document.getElementById('btn-cal-color-filter').addEventListener('click', toggleColorFilterPopover);
+      document.getElementById('btn-sa-color-filter').addEventListener('click', toggleColorFilterPopover);
+      document.getElementById('btn-close-color-popover').addEventListener('click', () => {
+        document.getElementById('sa-color-filter-popover').classList.add('hidden');
+        renderNav();
+      });
+      document.getElementById('btn-clear-color-filter').addEventListener('click', () => {
+        standaloneColorFilter = 'all';
+        renderStandaloneView();
+      });
+
+      // Appearance & Backup Listeners
+      document.getElementById('btn-appearance').addEventListener('click', () => {
+        renderAppearanceModal();
+        openModal('modal-appearance');
+      });
+      document.getElementById('btn-start-sun').addEventListener('click', () => {
+        state.settings.startOnMonday = false;
+        saveState();
+        renderAppearanceModal();
+        renderCalendar();
+      });
+      document.getElementById('btn-start-mon').addEventListener('click', () => {
+        state.settings.startOnMonday = true;
+        saveState();
+        renderAppearanceModal();
+        renderCalendar();
+      });
+      document.getElementById('btn-backup').addEventListener('click', () => {
+        renderBackupModal();
+        openModal('modal-backup');
+      });
+      document.getElementById('btn-export-json').addEventListener('click', () => exportJsonBackup());
+      document.getElementById('toggle-auto-backup').addEventListener('change', (e) => {
+        state.settings.autoBackupDaily = e.target.checked;
+        saveState();
+        if (e.target.checked) saveDailyAutoBackup(false);
+        renderBackupModal();
+      });
+      document.getElementById('toggle-auto-download').addEventListener('change', (e) => {
+        state.settings.autoDownloadDailyJson = e.target.checked;
+        saveState();
+        showToast(e.target.checked ? 'Daily .json file auto-download enabled' : 'Daily .json auto-download off');
+      });
+      document.getElementById('btn-save-snapshot-now').addEventListener('click', () => {
+        saveDailyAutoBackup(true);
+        renderBackupModal();
+      });
+      document.getElementById('input-import-json').addEventListener('change', (e) => {
+        if (e.target.files && e.target.files[0]) {
+          importJsonBackup(e.target.files[0]);
+          e.target.value = '';
+        }
+      });
+      document.getElementById('btn-export-md').addEventListener('click', copyWeekMarkdown);
+      document.getElementById('btn-clear-all-data').addEventListener('click', () => {
+        const today = new Date();
+        state.notes = {};
+        state.eventItems = [];
+        state.routines = [];
+        state.standaloneNotes = [];
+        state.selectedStandaloneId = null;
+        state.selectedDate = toDateKey(today);
+        state.viewYear = today.getFullYear();
+        state.viewMonth = today.getMonth();
+        isEditingDailyNote = false;
+        isEditingStandalone = false;
+        undoStack = [getNotesSnapshot()];
+        redoStack = [];
+        saveState();
+        closeModal('modal-backup');
+        renderAll();
+        showToast('Cleared all data');
+      });
+
+      document.querySelectorAll('[data-close-modal]').forEach(btn => {
+        btn.addEventListener('click', () => closeModal(btn.getAttribute('data-close-modal')));
+      });
+      ['modal-search', 'modal-event', 'modal-template', 'modal-weekly-template', 'modal-appearance', 'modal-backup'].forEach(id => {
+        document.getElementById(id).addEventListener('click', (e) => {
+          if (e.target.id === id) closeModal(id);
+        });
+      });
+
+      document.getElementById('event-title-input').addEventListener('keydown', (e) => { if (e.key === 'Enter') saveEvent(); });
+
+      // PWA Native Install Prompt Handling
+      let deferredInstallPrompt = null;
+      const installBtn = document.getElementById('btn-install-app');
+      window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault();
+        deferredInstallPrompt = e;
+        if (installBtn) installBtn.classList.remove('hidden');
+      });
+      if (installBtn) {
+        installBtn.addEventListener('click', async () => {
+          if (!deferredInstallPrompt) return;
+          deferredInstallPrompt.prompt();
+          try { await deferredInstallPrompt.userChoice; } catch (err) {}
+          deferredInstallPrompt = null;
+          installBtn.classList.add('hidden');
+        });
+      }
+      window.addEventListener('appinstalled', () => {
+        deferredInstallPrompt = null;
+        if (installBtn) installBtn.classList.add('hidden');
+        showToast('Planner installed');
+      });
+
+
+      if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+        window.addEventListener('load', () => {
+          navigator.serviceWorker.register('sw.js').catch(() => {});
+        });
+      }
+
+      // Seed initial history snapshot & run daily auto-backup check (65-day retention)
+      undoStack = [getNotesSnapshot()];
+      maybeRunDailyAutoBackup(true);
+      attachCalendarSwipeGestures();
+      renderAll();
+    })();
+  </script>
+</body>
+</html>
