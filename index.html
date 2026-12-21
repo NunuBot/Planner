@@ -1,9 +1,12 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="charcoal">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" id="meta-theme-color" content="#181716" />
+<html lang="en" data-theme="charcoal" data-font="sans" data-size="comfortable" style="--accent: #5EABFF; --accent-contrast: #181716;"><head>
+
+
+
+
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" id="meta-theme-color" content="#181716">
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -11,11 +14,11 @@
   <link rel="manifest" href="manifest.json" />
   <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
   <link rel="apple-touch-icon" href="icon-192.png" />
-  <meta name="mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="Planner" />
-  <title>Planner — Weekly &amp; Monthly Calendar + Notes</title>
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Planner">
+  <title>Planner</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
   <style>
@@ -177,7 +180,7 @@
     #notepad-blocks, #standalone-blocks, .note-input, .note-text-view {
       touch-action: pan-y;
     }
-    #calendar-swipe-area, #btn-calendar-handle {
+    #calendar-swipe-area {
       touch-action: none;
       overscroll-behavior: none;
     }
@@ -439,6 +442,10 @@
       font-weight: 600;
     }
 
+    [data-tips="off"] .tutorial-hint {
+      display: none !important;
+    }
+
     .search-hit-row {
       background: color-mix(in srgb, var(--accent) 18%, transparent);
       box-shadow: inset 3px 0 0 var(--accent);
@@ -454,7 +461,7 @@
       animation: toastIn 0.2s ease-out forwards;
     }
   </style>
-</head>
+<style>*, ::before, ::after{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }::backdrop{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }/* ! tailwindcss v3.4.17 | MIT License | https://tailwindcss.com */*,::after,::before{box-sizing:border-box;border-width:0;border-style:solid;border-color:#e5e7eb}::after,::before{--tw-content:''}:host,html{line-height:1.5;-webkit-text-size-adjust:100%;-moz-tab-size:4;tab-size:4;font-family:ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";font-feature-settings:normal;font-variation-settings:normal;-webkit-tap-highlight-color:transparent}body{margin:0;line-height:inherit}hr{height:0;color:inherit;border-top-width:1px}abbr:where([title]){-webkit-text-decoration:underline dotted;text-decoration:underline dotted}h1,h2,h3,h4,h5,h6{font-size:inherit;font-weight:inherit}a{color:inherit;text-decoration:inherit}b,strong{font-weight:bolder}code,kbd,pre,samp{font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;font-feature-settings:normal;font-variation-settings:normal;font-size:1em}small{font-size:80%}sub,sup{font-size:75%;line-height:0;position:relative;vertical-align:baseline}sub{bottom:-.25em}sup{top:-.5em}table{text-indent:0;border-color:inherit;border-collapse:collapse}button,input,optgroup,select,textarea{font-family:inherit;font-feature-settings:inherit;font-variation-settings:inherit;font-size:100%;font-weight:inherit;line-height:inherit;letter-spacing:inherit;color:inherit;margin:0;padding:0}button,select{text-transform:none}button,input:where([type=button]),input:where([type=reset]),input:where([type=submit]){-webkit-appearance:button;background-color:transparent;background-image:none}:-moz-focusring{outline:auto}:-moz-ui-invalid{box-shadow:none}progress{vertical-align:baseline}::-webkit-inner-spin-button,::-webkit-outer-spin-button{height:auto}[type=search]{-webkit-appearance:textfield;outline-offset:-2px}::-webkit-search-decoration{-webkit-appearance:none}::-webkit-file-upload-button{-webkit-appearance:button;font:inherit}summary{display:list-item}blockquote,dd,dl,figure,h1,h2,h3,h4,h5,h6,hr,p,pre{margin:0}fieldset{margin:0;padding:0}legend{padding:0}menu,ol,ul{list-style:none;margin:0;padding:0}dialog{padding:0}textarea{resize:vertical}input::placeholder,textarea::placeholder{opacity:1;color:#9ca3af}[role=button],button{cursor:pointer}:disabled{cursor:default}audio,canvas,embed,iframe,img,object,svg,video{display:block;vertical-align:middle}img,video{max-width:100%;height:auto}[hidden]:where(:not([hidden=until-found])){display:none}.fixed{position:fixed}.absolute{position:absolute}.relative{position:relative}.sticky{position:sticky}.inset-0{inset:0px}.inset-x-0{left:0px;right:0px}.-right-0\.5{right:-0.125rem}.-top-0\.5{top:-0.125rem}.bottom-0{bottom:0px}.bottom-20{bottom:5rem}.left-1\/2{left:50%}.top-0{top:0px}.top-20{top:5rem}.z-30{z-index:30}.z-40{z-index:40}.z-50{z-index:50}.z-\[60\]{z-index:60}.mx-auto{margin-left:auto;margin-right:auto}.-ml-1{margin-left:-0.25rem}.mb-1{margin-bottom:0.25rem}.mb-1\.5{margin-bottom:0.375rem}.mb-3{margin-bottom:0.75rem}.ml-auto{margin-left:auto}.mt-0\.5{margin-top:0.125rem}.mt-1\.5{margin-top:0.375rem}.mt-2{margin-top:0.5rem}.block{display:block}.flex{display:flex}.inline-flex{display:inline-flex}.grid{display:grid}.hidden{display:none}.h-1{height:0.25rem}.h-1\.5{height:0.375rem}.h-2\.5{height:0.625rem}.h-3{height:0.75rem}.h-3\.5{height:0.875rem}.h-4{height:1rem}.h-8{height:2rem}.h-2{height:0.5rem}.max-h-40{max-height:10rem}.max-h-44{max-height:11rem}.max-h-\[82vh\]{max-height:82vh}.max-h-\[90vh\]{max-height:90vh}.max-h-\[calc\(100vh-230px\)\]{max-height:calc(100vh - 230px)}.min-h-\[220px\]{min-height:220px}.min-h-\[260px\]{min-height:260px}.min-h-\[280px\]{min-height:280px}.min-h-\[440px\]{min-height:440px}.min-h-screen{min-height:100vh}.min-h-\[10px\]{min-height:10px}.min-h-\[120px\]{min-height:120px}.w-10{width:2.5rem}.w-2\.5{width:0.625rem}.w-28{width:7rem}.w-3{width:0.75rem}.w-3\.5{width:0.875rem}.w-4{width:1rem}.w-8{width:2rem}.w-\[min\(92vw\2c 360px\)\]{width:min(92vw,360px)}.w-full{width:100%}.w-px{width:1px}.w-2{width:0.5rem}.min-w-0{min-width:0px}.max-w-5xl{max-width:64rem}.max-w-\[155px\]{max-width:155px}.max-w-\[165px\]{max-width:165px}.max-w-lg{max-width:32rem}.max-w-md{max-width:28rem}.max-w-sm{max-width:24rem}.max-w-\[200px\]{max-width:200px}.flex-1{flex:1 1 0%}.shrink-0{flex-shrink:0}.-translate-x-1\/2{--tw-translate-x:-50%;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.cursor-default{cursor:default}.cursor-grab{cursor:grab}.cursor-pointer{cursor:pointer}.cursor-text{cursor:text}.select-none{-webkit-user-select:none;user-select:none}.snap-x{scroll-snap-type:x var(--tw-scroll-snap-strictness)}.snap-mandatory{--tw-scroll-snap-strictness:mandatory}.snap-start{scroll-snap-align:start}.list-decimal{list-style-type:decimal}.grid-cols-1{grid-template-columns:repeat(1, minmax(0, 1fr))}.grid-cols-2{grid-template-columns:repeat(2, minmax(0, 1fr))}.grid-cols-3{grid-template-columns:repeat(3, minmax(0, 1fr))}.grid-cols-7{grid-template-columns:repeat(7, minmax(0, 1fr))}.flex-col{flex-direction:column}.flex-wrap{flex-wrap:wrap}.items-start{align-items:flex-start}.items-end{align-items:flex-end}.items-center{align-items:center}.justify-end{justify-content:flex-end}.justify-center{justify-content:center}.justify-between{justify-content:space-between}.gap-0\.5{gap:0.125rem}.gap-1{gap:0.25rem}.gap-1\.5{gap:0.375rem}.gap-2{gap:0.5rem}.gap-2\.5{gap:0.625rem}.gap-3{gap:0.75rem}.gap-4{gap:1rem}.space-y-0\.5 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.125rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.125rem * var(--tw-space-y-reverse))}.space-y-1 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.25rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.25rem * var(--tw-space-y-reverse))}.space-y-1\.5 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.375rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.375rem * var(--tw-space-y-reverse))}.space-y-2 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.5rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.5rem * var(--tw-space-y-reverse))}.space-y-2\.5 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.625rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.625rem * var(--tw-space-y-reverse))}.space-y-3 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.75rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.75rem * var(--tw-space-y-reverse))}.space-y-3\.5 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.875rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.875rem * var(--tw-space-y-reverse))}.space-y-4 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1rem * var(--tw-space-y-reverse))}.overflow-hidden{overflow:hidden}.overflow-x-auto{overflow-x:auto}.overflow-y-auto{overflow-y:auto}.truncate{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.whitespace-nowrap{white-space:nowrap}.rounded{border-radius:0.25rem}.rounded-2xl{border-radius:1rem}.rounded-full{border-radius:9999px}.rounded-lg{border-radius:0.5rem}.rounded-md{border-radius:0.375rem}.rounded-xl{border-radius:0.75rem}.border{border-width:1px}.border-2{border-width:2px}.border-b{border-bottom-width:1px}.border-t{border-top-width:1px}.border-white\/20{border-color:rgb(255 255 255 / 0.2)}.border-transparent{border-color:transparent}.bg-transparent{background-color:transparent}.p-0\.5{padding:0.125rem}.p-1{padding:0.25rem}.p-1\.5{padding:0.375rem}.p-2\.5{padding:0.625rem}.p-3{padding:0.75rem}.p-3\.5{padding:0.875rem}.p-4{padding:1rem}.p-5{padding:1.25rem}.p-8{padding:2rem}.px-1{padding-left:0.25rem;padding-right:0.25rem}.px-1\.5{padding-left:0.375rem;padding-right:0.375rem}.px-2{padding-left:0.5rem;padding-right:0.5rem}.px-2\.5{padding-left:0.625rem;padding-right:0.625rem}.px-3{padding-left:0.75rem;padding-right:0.75rem}.px-3\.5{padding-left:0.875rem;padding-right:0.875rem}.px-4{padding-left:1rem;padding-right:1rem}.px-6{padding-left:1.5rem;padding-right:1.5rem}.py-0\.5{padding-top:0.125rem;padding-bottom:0.125rem}.py-1{padding-top:0.25rem;padding-bottom:0.25rem}.py-1\.5{padding-top:0.375rem;padding-bottom:0.375rem}.py-2{padding-top:0.5rem;padding-bottom:0.5rem}.py-2\.5{padding-top:0.625rem;padding-bottom:0.625rem}.py-3{padding-top:0.75rem;padding-bottom:0.75rem}.py-4{padding-top:1rem;padding-bottom:1rem}.pb-0\.5{padding-bottom:0.125rem}.pb-24{padding-bottom:6rem}.pl-4{padding-left:1rem}.pr-0\.5{padding-right:0.125rem}.pr-2{padding-right:0.5rem}.pt-1{padding-top:0.25rem}.pt-1\.5{padding-top:0.375rem}.pt-12{padding-top:3rem}.pt-2{padding-top:0.5rem}.pt-3{padding-top:0.75rem}.text-left{text-align:left}.text-center{text-align:center}.font-mono{font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace}.text-\[10px\]{font-size:10px}.text-\[11px\]{font-size:11px}.text-base{font-size:1rem;line-height:1.5rem}.text-sm{font-size:0.875rem;line-height:1.25rem}.text-xs{font-size:0.75rem;line-height:1rem}.font-bold{font-weight:700}.font-medium{font-weight:500}.font-semibold{font-weight:600}.uppercase{text-transform:uppercase}.leading-relaxed{line-height:1.625}.leading-tight{line-height:1.25}.leading-none{line-height:1}.tracking-tight{letter-spacing:-0.025em}.tracking-wide{letter-spacing:0.025em}.tracking-wider{letter-spacing:0.05em}.text-red-400{--tw-text-opacity:1;color:rgb(248 113 113 / var(--tw-text-opacity, 1))}.accent-current{accent-color:currentColor}.shadow-2xl{--tw-shadow:0 25px 50px -12px rgb(0 0 0 / 0.25);--tw-shadow-colored:0 25px 50px -12px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-lg{--tw-shadow:0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 10px 15px -3px var(--tw-shadow-color), 0 4px 6px -4px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-xl{--tw-shadow:0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 20px 25px -5px var(--tw-shadow-color), 0 8px 10px -6px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.outline-none{outline:2px solid transparent;outline-offset:2px}.ring-2{--tw-ring-offset-shadow:var(--tw-ring-inset) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color);--tw-ring-shadow:var(--tw-ring-inset) 0 0 0 calc(2px + var(--tw-ring-offset-width)) var(--tw-ring-color);box-shadow:var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow, 0 0 #0000)}.ring-black\/40{--tw-ring-color:rgb(0 0 0 / 0.4)}.transition{transition-property:color, background-color, border-color, fill, stroke, opacity, box-shadow, transform, filter, -webkit-text-decoration-color, -webkit-backdrop-filter;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter, backdrop-filter;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter, backdrop-filter, -webkit-text-decoration-color, -webkit-backdrop-filter;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.transition-colors{transition-property:color, background-color, border-color, fill, stroke, -webkit-text-decoration-color;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke, -webkit-text-decoration-color;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.hover\:bg-red-500\/10:hover{background-color:rgb(239 68 68 / 0.1)}.hover\:bg-white\/5:hover{background-color:rgb(255 255 255 / 0.05)}.hover\:text-red-300:hover{--tw-text-opacity:1;color:rgb(252 165 165 / var(--tw-text-opacity, 1))}.hover\:text-red-400:hover{--tw-text-opacity:1;color:rgb(248 113 113 / var(--tw-text-opacity, 1))}.hover\:text-red-500:hover{--tw-text-opacity:1;color:rgb(239 68 68 / var(--tw-text-opacity, 1))}.hover\:underline:hover{-webkit-text-decoration-line:underline;text-decoration-line:underline}.hover\:opacity-90:hover{opacity:0.9}.hover\:opacity-85:hover{opacity:0.85}.focus\:ring-1:focus{--tw-ring-offset-shadow:var(--tw-ring-inset) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color);--tw-ring-shadow:var(--tw-ring-inset) 0 0 0 calc(1px + var(--tw-ring-offset-width)) var(--tw-ring-color);box-shadow:var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow, 0 0 #0000)}.focus\:ring-2:focus{--tw-ring-offset-shadow:var(--tw-ring-inset) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color);--tw-ring-shadow:var(--tw-ring-inset) 0 0 0 calc(2px + var(--tw-ring-offset-width)) var(--tw-ring-color);box-shadow:var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow, 0 0 #0000)}.focus\:ring-\[var\(--accent\)\]:focus{--tw-ring-color:var(--accent)}.active\:cursor-grabbing:active{cursor:grabbing}@media (min-width: 640px){.sm\:inline-block{display:inline-block}.sm\:inline{display:inline}.sm\:w-36{width:9rem}.sm\:max-w-\[195px\]{max-width:195px}.sm\:max-w-\[240px\]{max-width:240px}.sm\:items-center{align-items:center}.sm\:gap-1\.5{gap:0.375rem}.sm\:gap-2{gap:0.5rem}.sm\:p-4{padding:1rem}.sm\:px-4{padding-left:1rem;padding-right:1rem}.sm\:px-5{padding-left:1.25rem;padding-right:1.25rem}.sm\:px-2{padding-left:0.5rem;padding-right:0.5rem}.sm\:pt-4{padding-top:1rem}.sm\:text-lg{font-size:1.125rem;line-height:1.75rem}}@media (min-width: 768px){.md\:col-span-4{grid-column:span 4 / span 4}.md\:col-span-8{grid-column:span 8 / span 8}.md\:flex{display:flex}.md\:hidden{display:none}.md\:max-h-\[540px\]{max-height:540px}.md\:grid-cols-12{grid-template-columns:repeat(12, minmax(0, 1fr))}}</style></head>
 <body class="min-h-screen flex flex-col pb-24">
 
   <!-- Top Header Bar -->
@@ -462,28 +469,28 @@
     <div class="max-w-5xl mx-auto px-3 sm:px-5 py-2.5 flex items-center justify-between gap-2">
       <div class="flex items-center gap-2.5 min-w-0">
         <div class="w-8 h-8 rounded-xl flex items-center justify-center shrink-0" style="background: var(--accent); color: #fff;">
-          <i data-lucide="calendar-days" class="w-4 h-4"></i>
+          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="calendar-days" class="lucide lucide-calendar-days w-4 h-4"><path d="M8 2v4"></path><path d="M16 2v4"></path><rect width="18" height="18" x="3" y="4" rx="2"></rect><path d="M3 10h18"></path><path d="M8 14h.01"></path><path d="M12 14h.01"></path><path d="M16 14h.01"></path><path d="M8 18h.01"></path><path d="M12 18h.01"></path><path d="M16 18h.01"></path></svg>
         </div>
         <div class="min-w-0">
           <div class="flex items-center gap-1.5 min-w-0">
-            <input id="app-title-input" type="text" value="Planner" maxlength="32" aria-label="App name" title="Tap to rename" class="bg-transparent font-bold text-base leading-tight tracking-tight text-main outline-none min-w-0 max-w-[155px] sm:max-w-[240px] truncate rounded px-1 -ml-1 focus:ring-1 focus:ring-[var(--accent)]" />
-            <span id="app-version-badge" class="text-[10px] font-semibold px-1.5 py-0.5 rounded-md subtle-bg text-mut border border-theme shrink-0 select-none">v1.13</span>
+            <input id="app-title-input" type="text" value="Planner" maxlength="32" aria-label="App name" title="Tap to rename" class="bg-transparent font-bold text-base leading-tight tracking-tight text-main outline-none min-w-0 max-w-[155px] sm:max-w-[240px] truncate rounded px-1 -ml-1 focus:ring-1 focus:ring-[var(--accent)]" style="width: 8ch;">
+            <span id="app-version-badge" class="text-[10px] font-semibold px-1.5 py-0.5 rounded-md subtle-bg text-mut border border-theme shrink-0 select-none">v1.15</span>
           </div>
-          <p id="save-status" class="text-xs text-mut leading-tight truncate">Saved locally</p>
+          <p id="save-status" class="text-xs text-mut leading-tight truncate">Saved 2:23 PM</p>
         </div>
       </div>
 
       <div class="flex items-center gap-1.5 shrink-0">
         <button id="btn-install-app" type="button" class="hidden btn-accent px-2.5 py-1.5 rounded-lg text-xs font-semibold inline-flex items-center gap-1.5" title="Install Planner App">
-          <i data-lucide="smartphone" class="w-3.5 h-3.5"></i>
+          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="smartphone" class="lucide lucide-smartphone w-3.5 h-3.5"><rect width="14" height="20" x="5" y="2" rx="2" ry="2"></rect><path d="M12 18h.01"></path></svg>
           <span>Install</span>
         </button>
         <button id="btn-backup" type="button" class="btn-soft px-2.5 py-1.5 rounded-lg text-xs font-medium inline-flex items-center gap-1.5" title="Backup &amp; Restore">
-          <i data-lucide="hard-drive-download" class="w-3.5 h-3.5"></i>
+          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="hard-drive-download" class="lucide lucide-hard-drive-download w-3.5 h-3.5"><path d="M12 2v8"></path><path d="m16 6-4 4-4-4"></path><rect width="20" height="8" x="2" y="14" rx="2"></rect><path d="M6 18h.01"></path><path d="M10 18h.01"></path></svg>
           <span class="hidden sm:inline">Backup</span>
         </button>
         <button id="btn-appearance" type="button" class="btn-soft px-2.5 py-1.5 rounded-lg text-xs font-medium inline-flex items-center gap-1.5" title="Appearance Customization">
-          <i data-lucide="palette" class="w-3.5 h-3.5"></i>
+          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="palette" class="lucide lucide-palette w-3.5 h-3.5"><circle cx="13.5" cy="6.5" r=".5" fill="currentColor"></circle><circle cx="17.5" cy="10.5" r=".5" fill="currentColor"></circle><circle cx="8.5" cy="7.5" r=".5" fill="currentColor"></circle><circle cx="6.5" cy="12.5" r=".5" fill="currentColor"></circle><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"></path></svg>
           <span class="hidden sm:inline">Theme</span>
         </button>
       </div>
@@ -498,33 +505,33 @@
       <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
         <div class="flex items-center gap-1.5 sm:gap-2 min-w-0">
           <h2 id="week-range-label" class="font-bold text-base sm:text-lg tracking-tight truncate">December 2026</h2>
-          <span id="week-badge" class="hidden sm:inline-block text-xs px-2 py-0.5 rounded-full subtle-bg text-sec font-medium"></span>
+          <span id="week-badge" class="hidden sm:inline-block text-xs px-2 py-0.5 rounded-full subtle-bg text-sec font-medium">This Week</span>
         </div>
 
         <div class="flex items-center gap-1.5 shrink-0">
           <button id="btn-cal-color-filter" type="button" class="btn-soft relative p-1.5 rounded-lg inline-flex items-center justify-center" aria-label="Filter calendar events by color" title="Filter events by color">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                <path d="M12 2.5C6.75 2.5 2.5 6.55 2.5 11.6c0 4.65 3.6 8.9 8.5 8.9 1.55 0 2.55-.85 2.55-2.05 0-.55-.22-1.02-.52-1.38-.28-.34-.43-.72-.43-1.12 0-.98.8-1.75 1.85-1.75h2.25c2.7 0 4.8-2.02 4.8-4.55 0-4.08-4.18-7.15-9.5-7.15Z" stroke="currentColor" stroke-width="1.8" fill="currentColor" fill-opacity="0.14"/>
-                <circle cx="7.4" cy="10.4" r="1.45" fill="#FF3847"/>
-                <circle cx="10.2" cy="6.8" r="1.45" fill="#FFD601"/>
-                <circle cx="14.7" cy="6.9" r="1.45" fill="#5EABFF"/>
-                <circle cx="17.4" cy="10.2" r="1.45" fill="#B56CFF"/>
-                <circle cx="8.4" cy="14.6" r="1.45" fill="#FF88C0"/>
-                <circle cx="15.4" cy="15.8" r="1.2" fill="var(--bg-surface)" stroke="currentColor" stroke-width="1.2"/>
+                <path d="M12 2.5C6.75 2.5 2.5 6.55 2.5 11.6c0 4.65 3.6 8.9 8.5 8.9 1.55 0 2.55-.85 2.55-2.05 0-.55-.22-1.02-.52-1.38-.28-.34-.43-.72-.43-1.12 0-.98.8-1.75 1.85-1.75h2.25c2.7 0 4.8-2.02 4.8-4.55 0-4.08-4.18-7.15-9.5-7.15Z" stroke="currentColor" stroke-width="1.8" fill="currentColor" fill-opacity="0.14"></path>
+                <circle cx="7.4" cy="10.4" r="1.45" fill="#FF3847"></circle>
+                <circle cx="10.2" cy="6.8" r="1.45" fill="#FFD601"></circle>
+                <circle cx="14.7" cy="6.9" r="1.45" fill="#5EABFF"></circle>
+                <circle cx="17.4" cy="10.2" r="1.45" fill="#B56CFF"></circle>
+                <circle cx="8.4" cy="14.6" r="1.45" fill="#FF88C0"></circle>
+                <circle cx="15.4" cy="15.8" r="1.2" fill="var(--bg-surface)" stroke="currentColor" stroke-width="1.2"></circle>
               </svg>
             <span id="cal-color-filter-dot" class="hidden absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full ring-2 ring-black/40"></span>
           </button>
           <div class="flex items-center p-0.5 rounded-lg subtle-bg border border-theme">
-            <button id="btn-mode-week" type="button" class="px-2 py-1 rounded-md text-xs font-semibold transition">Week</button>
-            <button id="btn-mode-month" type="button" class="px-2 py-1 rounded-md text-xs font-semibold transition">Month</button>
+            <button id="btn-mode-week" type="button" class="px-2 py-1 rounded-md text-xs font-semibold transition btn-accent">Week</button>
+            <button id="btn-mode-month" type="button" class="px-2 py-1 rounded-md text-xs font-semibold transition text-sec">Month</button>
           </div>
 
           <button id="btn-prev-week" type="button" class="btn-ghost p-1.5 rounded-lg" aria-label="Previous period" title="Previous">
-            <i data-lucide="chevron-left" class="w-4 h-4"></i>
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="chevron-left" class="lucide lucide-chevron-left w-4 h-4"><path d="m15 18-6-6 6-6"></path></svg>
           </button>
           <button id="btn-today" type="button" class="btn-soft px-2.5 py-1 rounded-lg text-xs font-semibold">Today</button>
           <button id="btn-next-week" type="button" class="btn-ghost p-1.5 rounded-lg" aria-label="Next period" title="Next">
-            <i data-lucide="chevron-right" class="w-4 h-4"></i>
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="chevron-right" class="lucide lucide-chevron-right w-4 h-4"><path d="m9 18 6-6-6-6"></path></svg>
           </button>
         </div>
       </div>
@@ -532,14 +539,7 @@
       <!-- Swipeable Calendar Container -->
       <div id="calendar-swipe-area" class="cursor-grab active:cursor-grabbing">
         <div id="month-weekday-headers" class="hidden grid grid-cols-7 gap-1 sm:gap-2 mb-1.5 text-center"></div>
-        <div id="week-grid" class="grid grid-cols-7 gap-1 sm:gap-1.5"></div>
-      </div>
-
-      <!-- Swipe Handle Bar -->
-      <div class="mt-2 flex justify-center">
-        <button id="btn-calendar-handle" type="button" class="group inline-flex items-center justify-center px-6 py-1.5 rounded-full hover:bg-white/5 transition" aria-label="Toggle week and month view">
-          <span class="w-10 h-1 rounded-full transition" style="background: var(--border-color);"></span>
-        </button>
+        <div id="week-grid" class="grid grid-cols-7 gap-1 sm:gap-1.5"><button type="button" class="day-cell rounded-xl py-2 px-1 sm:px-2 flex flex-col items-center gap-1 cursor-pointer text-center "><span class="text-[11px] font-semibold uppercase tracking-wide text-mut">Sun</span><span class="w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold text-main">20</span><div class="flex items-center justify-center gap-1 min-h-[10px] flex-wrap"><span class="w-2 h-2 rounded-full" title="Farmers Market" style="background: rgb(255, 214, 1);"></span></div></button><button type="button" class="day-cell rounded-xl py-2 px-1 sm:px-2 flex flex-col items-center gap-1 cursor-pointer text-center selected"><span class="text-[11px] font-semibold uppercase tracking-wide " style="color: var(--accent);">Mon</span><span class="w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold" style="background: var(--accent); color: rgb(255, 255, 255);">21</span><div class="flex items-center justify-center gap-1 min-h-[10px] flex-wrap"><span class="w-2 h-2 rounded-full" title="Coffee &amp; Planning ☕" style="background: rgb(0, 116, 144);"></span><span class="w-2 h-2 rounded-full" title="Dinner Reservation" style="background: rgb(255, 122, 72);"></span></div></button><button type="button" class="day-cell rounded-xl py-2 px-1 sm:px-2 flex flex-col items-center gap-1 cursor-pointer text-center "><span class="text-[11px] font-semibold uppercase tracking-wide text-mut">Tue</span><span class="w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold text-main">22</span><div class="flex items-center justify-center gap-1 min-h-[10px] flex-wrap"><span class="w-2 h-2 rounded-full" title="Dentist Checkup" style="background: rgb(94, 171, 255);"></span></div></button><button type="button" class="day-cell rounded-xl py-2 px-1 sm:px-2 flex flex-col items-center gap-1 cursor-pointer text-center "><span class="text-[11px] font-semibold uppercase tracking-wide text-mut">Wed</span><span class="w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold text-main">23</span><div class="flex items-center justify-center gap-1 min-h-[10px] flex-wrap"><span class="w-2 h-2 rounded-full" title="Movie Night 🎬" style="background: rgb(181, 108, 255);"></span></div></button><button type="button" class="day-cell rounded-xl py-2 px-1 sm:px-2 flex flex-col items-center gap-1 cursor-pointer text-center "><span class="text-[11px] font-semibold uppercase tracking-wide text-mut">Thu</span><span class="w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold text-main">24</span><div class="flex items-center justify-center gap-1 min-h-[10px] flex-wrap"></div></button><button type="button" class="day-cell rounded-xl py-2 px-1 sm:px-2 flex flex-col items-center gap-1 cursor-pointer text-center "><span class="text-[11px] font-semibold uppercase tracking-wide text-mut">Fri</span><span class="w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold text-main">25</span><div class="flex items-center justify-center gap-1 min-h-[10px] flex-wrap"></div></button><button type="button" class="day-cell rounded-xl py-2 px-1 sm:px-2 flex flex-col items-center gap-1 cursor-pointer text-center "><span class="text-[11px] font-semibold uppercase tracking-wide text-mut">Sat</span><span class="w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold text-main">26</span><div class="flex items-center justify-center gap-1 min-h-[10px] flex-wrap"></div></button></div>
       </div>
 
       <!-- Active Calendar Color Filter Chip -->
@@ -548,11 +548,15 @@
         <button id="btn-clear-cal-color-filter" type="button" class="text-mut hover:text-main font-semibold">Clear</button>
       </div>
 
+      <p class="tutorial-hint mt-2 px-2.5 py-1.5 rounded-xl subtle-bg border border-theme text-[11px] text-mut leading-snug">
+        Swipe left/right to change weeks or months · Swipe down/up to toggle full month · Tap the palette icon to filter events by color
+      </p>
+
       <!-- Selected Day Events Strip -->
       <div class="mt-2 pt-3 border-t border-theme flex flex-wrap items-center justify-between gap-2">
-        <div id="selected-day-events" class="flex flex-wrap items-center gap-1.5 min-w-0 flex-1"></div>
+        <div id="selected-day-events" class="flex flex-wrap items-center gap-1.5 min-w-0 flex-1"><button type="button" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium transition hover:opacity-85" title="Click to edit or delete event" style="background: rgba(0, 116, 144, 0.14); color: rgb(0, 116, 144); border: 1px solid rgba(0, 116, 144, 0.333);"><span class="w-2 h-2 rounded-full shrink-0" style="background: rgb(0, 116, 144);"></span><span><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="17 1 21 5 17 9"></polyline><path d="M3 11V9a4 4 0 0 1 4-4h14"></path><polyline points="7 23 3 19 7 15"></polyline><path d="M21 13v2a4 4 0 0 1-4 4H3"></path></svg></span><span class="truncate max-w-[200px]">9:00 AM · Coffee &amp; Planning ☕ (Weekly)</span></button><button type="button" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium transition hover:opacity-85" title="Click to edit or delete event" style="background: rgba(255, 122, 72, 0.14); color: rgb(255, 122, 72); border: 1px solid rgba(255, 122, 72, 0.333);"><span class="w-2 h-2 rounded-full shrink-0" style="background: rgb(255, 122, 72);"></span><span class="truncate max-w-[200px]">7:00 PM · Dinner Reservation</span></button></div>
         <button id="btn-add-event" type="button" class="btn-soft px-2.5 py-1.5 rounded-lg text-xs font-medium inline-flex items-center gap-1.5 shrink-0">
-          <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="plus" class="lucide lucide-plus w-3.5 h-3.5"><path d="M5 12h14"></path><path d="M12 5v14"></path></svg>
           <span>Make Event</span>
         </button>
       </div>
@@ -567,43 +571,47 @@
 
           <div class="flex items-center gap-1.5 flex-wrap">
             <button id="btn-apply-template" type="button" class="btn-accent px-3 py-1.5 rounded-lg text-xs font-semibold inline-flex items-center gap-1.5" title="Templates">
-              <i data-lucide="layout-template" class="w-3.5 h-3.5"></i>
+              <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="layout-template" class="lucide lucide-layout-template w-3.5 h-3.5"><rect width="18" height="7" x="3" y="3" rx="1"></rect><rect width="9" height="7" x="3" y="14" rx="1"></rect><rect width="5" height="7" x="16" y="14" rx="1"></rect></svg>
               <span>Templates</span>
             </button>
             <button id="btn-copy-day" type="button" class="btn-ghost p-1.5 rounded-lg" title="Copy note" aria-label="Copy note">
-              <i data-lucide="copy" class="w-4 h-4"></i>
+              <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="copy" class="lucide lucide-copy w-4 h-4"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"></rect><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path></svg>
             </button>
             <button id="btn-clear-day" type="button" class="btn-ghost p-1.5 rounded-lg hover:text-red-400" title="Clear note" aria-label="Clear note">
-              <i data-lucide="eraser" class="w-4 h-4"></i>
+              <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="eraser" class="lucide lucide-eraser w-4 h-4"><path d="m7 21-4.3-4.3c-1-1-1-2.5 0-3.4l9.6-9.6c1-1 2.5-1 3.4 0l5.6 5.6c1 1 1 2.5 0 3.4L13 21"></path><path d="M22 21H7"></path><path d="m5 11 9 9"></path></svg>
             </button>
           </div>
         </div>
 
+        <div class="tutorial-hint px-4 py-1.5 border-b border-theme subtle-bg text-[11px] text-mut leading-snug">
+          Double-tap to edit · Tap outside or press Back to save · Shortcuts: <code class="text-main">[] </code> checkbox · <code class="text-main">* </code> bullet · <code class="text-main"># </code> heading · <code class="text-main">--- </code> divider
+        </div>
+
         <!-- Daily Notepad Blocks Area -->
-        <div id="notepad-blocks" class="p-3 sm:p-4 space-y-0.5 min-h-[280px]"></div>
+        <div id="notepad-blocks" class="p-3 sm:p-4 space-y-0.5 min-h-[280px]"><div class="note-doc-editor" contenteditable="true" spellcheck="true" data-scope="daily"><div class="doc-line" data-type="heading" data-checked="false" data-block-id="id_bd5y19z9ddf3">Today’s Focus</div><div class="doc-line" data-type="checkbox" data-checked="true" data-block-id="id_tgyo362zddf3"><br></div></div></div>
 
         <!-- Notepad Bottom Formatting & Add Bar -->
         <div id="daily-edit-toolbar" class="px-3 sm:px-4 py-2.5 border-t border-theme subtle-bg flex flex-wrap items-center justify-between gap-2">
           <div class="flex items-center gap-1.5 flex-wrap">
-            <button id="btn-add-checkbox" type="button" class="btn-soft px-2.5 py-1.5 rounded-lg text-xs font-medium inline-flex items-center gap-1.5">
-              <i data-lucide="check-square" class="w-3.5 h-3.5" style="color: var(--accent);"></i>
+            <button id="btn-add-checkbox" type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-medium inline-flex items-center gap-1.5 btn-accent">
+              <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="check-square" class="lucide lucide-check-square w-3.5 h-3.5" style="color: var(--accent);"><path d="M21 10.5V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h12.5"></path><path d="m9 11 3 3L22 4"></path></svg>
               <span>Checkbox</span>
             </button>
-            <button id="btn-add-bullet" type="button" class="btn-soft px-2.5 py-1.5 rounded-lg text-xs font-medium inline-flex items-center gap-1.5">
-              <i data-lucide="list" class="w-3.5 h-3.5"></i>
+            <button id="btn-add-bullet" type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-medium inline-flex items-center gap-1.5 btn-soft">
+              <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="list" class="lucide lucide-list w-3.5 h-3.5"><path d="M3 12h.01"></path><path d="M3 18h.01"></path><path d="M3 6h.01"></path><path d="M8 12h13"></path><path d="M8 18h13"></path><path d="M8 6h13"></path></svg>
               <span>Bullet</span>
             </button>
-            <button id="btn-add-heading" type="button" class="btn-soft px-2.5 py-1.5 rounded-lg text-xs font-medium inline-flex items-center gap-1.5">
-              <i data-lucide="heading-2" class="w-3.5 h-3.5"></i>
+            <button id="btn-add-heading" type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-medium inline-flex items-center gap-1.5 btn-soft">
+              <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="heading-2" class="lucide lucide-heading-2 w-3.5 h-3.5"><path d="M4 12h8"></path><path d="M4 18V6"></path><path d="M12 18V6"></path><path d="M21 18h-4c0-4 4-3 4-6 0-1.5-2-2.5-4-1"></path></svg>
               <span>Heading</span>
             </button>
             <button id="btn-add-divider" type="button" class="btn-soft px-2.5 py-1.5 rounded-lg text-xs font-medium inline-flex items-center gap-1.5">
-              <i data-lucide="minus" class="w-3.5 h-3.5"></i>
+              <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="minus" class="lucide lucide-minus w-3.5 h-3.5"><path d="M5 12h14"></path></svg>
               <span>Divider</span>
             </button>
           </div>
 
-          <button id="btn-clear-done" type="button" class="btn-ghost px-2 py-1 rounded-lg text-xs font-medium hidden">Clear checked</button>
+          <button id="btn-clear-done" type="button" class="btn-ghost px-2 py-1 rounded-lg text-xs font-medium">Clear checked</button>
         </div>
       </section>
 
@@ -618,31 +626,31 @@
       <aside id="standalone-sidebar-card" class="md:col-span-4 surface rounded-2xl overflow-hidden flex flex-col">
         <div class="px-4 py-3 border-b border-theme flex items-center justify-between gap-2">
           <div class="flex items-center gap-2 min-w-0">
-            <i data-lucide="notebook-pen" class="w-4 h-4 shrink-0" style="color: var(--accent);"></i>
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="notebook-pen" class="lucide lucide-notebook-pen w-4 h-4 shrink-0" style="color: var(--accent);"><path d="M13.4 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7.4"></path><path d="M2 6h4"></path><path d="M2 10h4"></path><path d="M2 14h4"></path><path d="M2 18h4"></path><path d="M21.378 5.626a1 1 0 1 0-3.004-3.004l-5.01 5.012a2 2 0 0 0-.506.854l-.837 2.87a.5.5 0 0 0 .62.62l2.87-.837a2 2 0 0 0 .854-.506z"></path></svg>
             <h2 class="font-bold text-sm tracking-tight truncate">Notes</h2>
           </div>
           <div class="flex items-center gap-1.5 shrink-0">
             <button id="btn-sa-color-filter" type="button" class="btn-soft relative p-1.5 rounded-lg inline-flex items-center justify-center" aria-label="Filter notes by color" title="Filter notes by color">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                <path d="M12 2.5C6.75 2.5 2.5 6.55 2.5 11.6c0 4.65 3.6 8.9 8.5 8.9 1.55 0 2.55-.85 2.55-2.05 0-.55-.22-1.02-.52-1.38-.28-.34-.43-.72-.43-1.12 0-.98.8-1.75 1.85-1.75h2.25c2.7 0 4.8-2.02 4.8-4.55 0-4.08-4.18-7.15-9.5-7.15Z" stroke="currentColor" stroke-width="1.8" fill="currentColor" fill-opacity="0.14"/>
-                <circle cx="7.4" cy="10.4" r="1.45" fill="#FF3847"/>
-                <circle cx="10.2" cy="6.8" r="1.45" fill="#FFD601"/>
-                <circle cx="14.7" cy="6.9" r="1.45" fill="#5EABFF"/>
-                <circle cx="17.4" cy="10.2" r="1.45" fill="#B56CFF"/>
-                <circle cx="8.4" cy="14.6" r="1.45" fill="#FF88C0"/>
-                <circle cx="15.4" cy="15.8" r="1.2" fill="var(--bg-surface)" stroke="currentColor" stroke-width="1.2"/>
+                <path d="M12 2.5C6.75 2.5 2.5 6.55 2.5 11.6c0 4.65 3.6 8.9 8.5 8.9 1.55 0 2.55-.85 2.55-2.05 0-.55-.22-1.02-.52-1.38-.28-.34-.43-.72-.43-1.12 0-.98.8-1.75 1.85-1.75h2.25c2.7 0 4.8-2.02 4.8-4.55 0-4.08-4.18-7.15-9.5-7.15Z" stroke="currentColor" stroke-width="1.8" fill="currentColor" fill-opacity="0.14"></path>
+                <circle cx="7.4" cy="10.4" r="1.45" fill="#FF3847"></circle>
+                <circle cx="10.2" cy="6.8" r="1.45" fill="#FFD601"></circle>
+                <circle cx="14.7" cy="6.9" r="1.45" fill="#5EABFF"></circle>
+                <circle cx="17.4" cy="10.2" r="1.45" fill="#B56CFF"></circle>
+                <circle cx="8.4" cy="14.6" r="1.45" fill="#FF88C0"></circle>
+                <circle cx="15.4" cy="15.8" r="1.2" fill="var(--bg-surface)" stroke="currentColor" stroke-width="1.2"></circle>
               </svg>
               <span id="sa-color-filter-dot" class="hidden absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full ring-2 ring-black/40"></span>
             </button>
             <button id="btn-new-standalone" type="button" class="btn-accent px-2.5 py-1 rounded-lg text-xs font-semibold inline-flex items-center gap-1">
-              <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+              <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="plus" class="lucide lucide-plus w-3.5 h-3.5"><path d="M5 12h14"></path><path d="M12 5v14"></path></svg>
               <span>New</span>
             </button>
           </div>
         </div>
 
         <div class="p-2.5 border-b border-theme space-y-2">
-          <input id="standalone-search" type="text" placeholder="Filter notes..." class="w-full px-3 py-1.5 rounded-xl border border-theme subtle-bg text-main text-xs outline-none" />
+          <input id="standalone-search" type="text" placeholder="Filter notes..." class="w-full px-3 py-1.5 rounded-xl border border-theme subtle-bg text-main text-xs outline-none">
           <div class="flex items-center justify-between gap-1.5">
             <select id="standalone-sort-select" aria-label="Sort notes" class="flex-1 min-w-0 px-2.5 py-1 rounded-lg border border-theme subtle-bg text-main text-[11px] font-semibold outline-none cursor-pointer">
               <option value="default">Sort: Default</option>
@@ -650,11 +658,11 @@
               <option value="title">Sort: A–Z</option>
             </select>
             <button id="btn-sa-toggle-grouped" type="button" class="shrink-0 btn-soft px-2.5 py-1 rounded-lg text-[11px] font-semibold inline-flex items-center gap-1" aria-pressed="false" title="Toggle grouped or ungrouped view">
-              <span id="sa-grouped-icon-wrap" class="inline-flex items-center"><i data-lucide="layers" class="w-3 h-3"></i></span>
+              <span id="sa-grouped-icon-wrap" class="inline-flex items-center"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="layers" class="lucide lucide-layers w-3 h-3"><path d="m12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83Z"></path><path d="m22 17.65-9.17 4.16a2 2 0 0 1-1.66 0L2 17.65"></path><path d="m22 12.65-9.17 4.16a2 2 0 0 1-1.66 0L2 12.65"></path></svg></span>
               <span id="sa-grouped-label">Grouped</span>
             </button>
           </div>
-          <div id="standalone-group-filters" class="flex items-center gap-1 overflow-x-auto no-scrollbar pb-0.5"></div>
+          <div id="standalone-group-filters" class="flex items-center gap-1 overflow-x-auto no-scrollbar pb-0.5"><button type="button" class="shrink-0 px-2.5 py-1 rounded-lg text-[11px] font-semibold transition btn-accent">All</button><button type="button" class="shrink-0 px-2.5 py-1 rounded-lg text-[11px] font-semibold transition btn-ghost">Home</button><button type="button" class="shrink-0 px-2.5 py-1 rounded-lg text-[11px] font-semibold transition btn-ghost">Personal</button><button type="button" class="shrink-0 px-2.5 py-1 rounded-lg text-[11px] font-semibold transition btn-ghost">Travel</button></div>
           <!-- Active Color Filter Pill (shown when filtered by color) -->
           <div id="active-color-filter-chip" class="hidden items-center justify-between px-2.5 py-1 rounded-lg subtle-bg border border-theme text-[11px]">
             <span id="active-color-filter-label" class="inline-flex items-center gap-1.5 font-semibold text-main"></span>
@@ -662,41 +670,45 @@
           </div>
         </div>
 
-        <div id="standalone-list" class="p-2.5 space-y-3 max-h-[calc(100vh-230px)] md:max-h-[540px] overflow-y-auto"></div>
+        <div class="tutorial-hint px-3 py-1.5 border-b border-theme subtle-bg text-[11px] text-mut leading-snug">
+          Press &amp; hold any note (or right-click) to duplicate or delete · Tap the palette icon to filter by color
+        </div>
+
+        <div id="standalone-list" class="p-2.5 space-y-3 max-h-[calc(100vh-230px)] md:max-h-[540px] overflow-y-auto"><div class="space-y-1"><div class="px-2 flex items-center justify-between text-[11px] font-bold uppercase tracking-wider text-mut">Home</div><button type="button" class="w-full text-left px-3 py-2 rounded-xl transition border flex items-center gap-2.5 select-none selected" style="background: rgba(0, 116, 144, 0.14); border-color: rgb(0, 116, 144);"><span class="w-2.5 h-2.5 rounded-full shrink-0" style="background: rgb(0, 116, 144);"></span><div class="min-w-0 flex-1"><p class="text-xs font-bold text-main truncate">Shared Grocery List 🛒</p><p class="text-[11px] text-mut truncate">6 lines · 2:23 PM</p></div></button></div><div class="space-y-1"><div class="px-2 flex items-center justify-between text-[11px] font-bold uppercase tracking-wider text-mut">Personal</div><button type="button" class="w-full text-left px-3 py-2 rounded-xl transition border flex items-center gap-2.5 select-none border-transparent hover:bg-white/5"><span class="w-2.5 h-2.5 rounded-full shrink-0" style="background: rgb(255, 136, 192);"></span><div class="min-w-0 flex-1"><p class="text-xs font-bold text-main truncate">Gift &amp; Date Night Ideas 💛</p><p class="text-[11px] text-mut truncate">2 lines · 2:23 PM</p></div></button></div><div class="space-y-1"><div class="px-2 flex items-center justify-between text-[11px] font-bold uppercase tracking-wider text-mut">Travel</div><button type="button" class="w-full text-left px-3 py-2 rounded-xl transition border flex items-center gap-2.5 select-none border-transparent hover:bg-white/5"><span class="w-2.5 h-2.5 rounded-full shrink-0" style="background: rgb(94, 171, 255);"></span><div class="min-w-0 flex-1"><p class="text-xs font-bold text-main truncate">Weekend &amp; Trip Ideas ✈️</p><p class="text-[11px] text-mut truncate">4 lines · 2:23 PM</p></div></button></div></div>
       </aside>
 
       <!-- Right Main Area: Active Standalone Notepad Editor -->
-      <div id="standalone-card" class="md:col-span-8 surface rounded-2xl overflow-hidden flex flex-col min-h-[440px]">
+      <div id="standalone-card" class="md:col-span-8 surface rounded-2xl overflow-hidden flex flex-col min-h-[440px] hidden md:flex">
         <div id="standalone-empty-state" class="hidden flex-1 flex flex-col items-center justify-center p-8 text-center space-y-3">
-          <i data-lucide="notebook-pen" class="w-8 h-8 text-mut"></i>
+          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="notebook-pen" class="lucide lucide-notebook-pen w-8 h-8 text-mut"><path d="M13.4 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7.4"></path><path d="M2 6h4"></path><path d="M2 10h4"></path><path d="M2 14h4"></path><path d="M2 18h4"></path><path d="M21.378 5.626a1 1 0 1 0-3.004-3.004l-5.01 5.012a2 2 0 0 0-.506.854l-.837 2.87a.5.5 0 0 0 .62.62l2.87-.837a2 2 0 0 0 .854-.506z"></path></svg>
           <p class="text-sm text-sec">Create a standalone notepad for lists, ideas, or shared notes not tied to a date.</p>
           <button id="btn-empty-new-standalone" type="button" class="btn-accent px-4 py-2 rounded-xl text-xs font-semibold">Create First Notepad</button>
         </div>
 
         <div id="standalone-editor-wrap" class="flex-1 flex flex-col">
           <!-- Color Accent Strip -->
-          <div id="standalone-color-bar" class="h-1.5 w-full transition-colors"></div>
+          <div id="standalone-color-bar" class="h-1.5 w-full transition-colors" style="background: rgb(0, 116, 144);"></div>
 
           <!-- Standalone Header -->
           <div class="px-4 py-3 border-b border-theme space-y-2.5">
             <div class="flex items-center justify-between gap-2">
               <button id="btn-sa-mobile-back" type="button" class="md:hidden btn-soft px-2 py-1 rounded-lg text-xs font-semibold inline-flex items-center gap-1 shrink-0" aria-label="Back to notes list">
-                <i data-lucide="chevron-left" class="w-3.5 h-3.5"></i>
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="chevron-left" class="lucide lucide-chevron-left w-3.5 h-3.5"><path d="m15 18-6-6 6-6"></path></svg>
                 <span>Notes</span>
               </button>
               <div class="min-w-0 flex-1">
-                <input id="standalone-title-input" type="text" placeholder="Untitled Notepad" class="w-full bg-transparent font-bold text-base sm:text-lg tracking-tight outline-none text-main" />
+                <input id="standalone-title-input" type="text" placeholder="Untitled Notepad" class="w-full bg-transparent font-bold text-base sm:text-lg tracking-tight outline-none text-main" readonly="">
               </div>
 
               <div class="flex items-center gap-1 shrink-0">
                 <button id="btn-copy-standalone" type="button" class="btn-ghost p-1.5 rounded-lg" title="Copy note as Markdown" aria-label="Copy note">
-                  <i data-lucide="copy" class="w-4 h-4"></i>
+                  <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="copy" class="lucide lucide-copy w-4 h-4"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"></rect><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path></svg>
                 </button>
                 <button id="btn-clear-standalone" type="button" class="btn-ghost p-1.5 rounded-lg hover:text-red-400" title="Clear note contents" aria-label="Clear note contents">
-                  <i data-lucide="eraser" class="w-4 h-4"></i>
+                  <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="eraser" class="lucide lucide-eraser w-4 h-4"><path d="m7 21-4.3-4.3c-1-1-1-2.5 0-3.4l9.6-9.6c1-1 2.5-1 3.4 0l5.6 5.6c1 1 1 2.5 0 3.4L13 21"></path><path d="M22 21H7"></path><path d="m5 11 9 9"></path></svg>
                 </button>
                 <button id="btn-delete-standalone" type="button" class="btn-ghost p-1.5 rounded-lg hover:text-red-500" title="Delete notepad" aria-label="Delete notepad">
-                  <i data-lucide="trash-2" class="w-4 h-4"></i>
+                  <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="trash-2" class="lucide lucide-trash-2 w-4 h-4"><path d="M3 6h18"></path><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"></path><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"></path><line x1="10" x2="10" y1="11" y2="17"></line><line x1="14" x2="14" y1="11" y2="17"></line></svg>
                 </button>
               </div>
             </div>
@@ -704,54 +716,58 @@
             <!-- Group & Color Tag Bar -->
             <div class="flex flex-wrap items-center justify-between gap-2 pt-1.5 border-t border-theme">
               <div class="flex items-center gap-1.5 flex-wrap">
-                <i data-lucide="folder" class="w-3.5 h-3.5 text-mut shrink-0"></i>
-                <select id="standalone-group-select" aria-label="Notepad folder" class="px-2.5 py-1.5 rounded-lg border border-theme subtle-bg text-main text-xs font-medium outline-none max-w-[165px] sm:max-w-[195px] cursor-pointer"></select>
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="folder" class="lucide lucide-folder w-3.5 h-3.5 text-mut shrink-0"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"></path></svg>
+                <select id="standalone-group-select" aria-label="Notepad folder" class="px-2.5 py-1.5 rounded-lg border border-theme subtle-bg text-main text-xs font-medium outline-none max-w-[165px] sm:max-w-[195px] cursor-pointer"><option value="General">General</option><option value="Home">Home</option><option value="Personal">Personal</option><option value="Travel">Travel</option><option value="__new__">+ New folder...</option></select>
                 <div id="standalone-new-group-wrap" class="hidden items-center gap-1">
-                  <input id="standalone-new-group-input" type="text" placeholder="Folder name" class="px-2.5 py-1 rounded-lg border border-theme subtle-bg text-main text-xs outline-none w-28 sm:w-36" />
+                  <input id="standalone-new-group-input" type="text" placeholder="Folder name" class="px-2.5 py-1 rounded-lg border border-theme subtle-bg text-main text-xs outline-none w-28 sm:w-36">
                   <button id="btn-add-standalone-group" type="button" class="btn-accent px-2 py-1 rounded-lg text-xs font-semibold">Add</button>
                   <button id="btn-cancel-standalone-group" type="button" class="btn-ghost p-1 rounded-lg" aria-label="Cancel">
-                    <i data-lucide="x" class="w-3.5 h-3.5"></i>
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="x" class="lucide lucide-x w-3.5 h-3.5"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg>
                   </button>
                 </div>
               </div>
 
               <button id="btn-sa-color-toggle" type="button" class="btn-soft px-2.5 py-1.5 rounded-xl text-xs font-semibold inline-flex items-center gap-2 shrink-0" title="Choose notepad color">
-                <span id="sa-current-color-dot" class="w-3 h-3 rounded-full border border-white/20 shrink-0"></span>
-                <span id="sa-current-color-name">Color</span>
-                <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-mut"></i>
+                <span id="sa-current-color-dot" class="w-3 h-3 rounded-full border border-white/20 shrink-0" style="background: rgb(0, 116, 144);"></span>
+                <span id="sa-current-color-name">Teal</span>
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="chevron-down" class="lucide lucide-chevron-down w-3.5 h-3.5 text-mut"><path d="m6 9 6 6 6-6"></path></svg>
               </button>
             </div>
 
             <!-- Expandable Swipeable Notepad Color Tray -->
             <div id="standalone-color-tray" class="hidden pt-2 border-t border-theme">
-              <div id="standalone-color-picker" class="flex items-center gap-2 overflow-x-auto no-scrollbar snap-x snap-mandatory py-1 cursor-grab active:cursor-grabbing" style="-webkit-overflow-scrolling: touch;"></div>
+              <div id="standalone-color-picker" class="flex items-center gap-2 overflow-x-auto no-scrollbar snap-x snap-mandatory py-1 cursor-grab active:cursor-grabbing" style="-webkit-overflow-scrolling: touch;"><button type="button" class="snap-start shrink-0 px-3 py-2 rounded-xl text-xs font-semibold inline-flex items-center gap-2 border-2 transition" style="background: var(--bg-subtle); border-color: var(--border-color); color: var(--text-primary);"><span class="w-4 h-4 rounded-full shrink-0 flex items-center justify-center" style="background: var(--border-color);"><span class="text-[10px] text-main font-bold leading-none">×</span></span><span>None</span></button><button type="button" class="snap-start shrink-0 px-3 py-2 rounded-xl text-xs font-semibold inline-flex items-center gap-2 border-2 transition" style="background: var(--bg-subtle); border-color: var(--border-color); color: var(--text-primary);"><span class="w-4 h-4 rounded-full shrink-0 flex items-center justify-center" style="background: rgb(255, 136, 192);"></span><span>Blush</span></button><button type="button" class="snap-start shrink-0 px-3 py-2 rounded-xl text-xs font-semibold inline-flex items-center gap-2 border-2 transition" style="background: var(--bg-subtle); border-color: var(--border-color); color: var(--text-primary);"><span class="w-4 h-4 rounded-full shrink-0 flex items-center justify-center" style="background: rgb(255, 56, 71);"></span><span>Crimson</span></button><button type="button" class="snap-start shrink-0 px-3 py-2 rounded-xl text-xs font-semibold inline-flex items-center gap-2 border-2 transition" style="background: var(--bg-subtle); border-color: var(--border-color); color: var(--text-primary);"><span class="w-4 h-4 rounded-full shrink-0 flex items-center justify-center" style="background: rgb(255, 122, 72);"></span><span>Peach</span></button><button type="button" class="snap-start shrink-0 px-3 py-2 rounded-xl text-xs font-semibold inline-flex items-center gap-2 border-2 transition" style="background: var(--bg-subtle); border-color: var(--border-color); color: var(--text-primary);"><span class="w-4 h-4 rounded-full shrink-0 flex items-center justify-center" style="background: rgb(255, 214, 1);"></span><span>Lemon</span></button><button type="button" class="snap-start shrink-0 px-3 py-2 rounded-xl text-xs font-semibold inline-flex items-center gap-2 border-2 transition" style="background: rgba(0, 116, 144, 0.157); border-color: rgb(0, 116, 144); color: rgb(0, 116, 144);"><span class="w-4 h-4 rounded-full shrink-0 flex items-center justify-center" style="background: rgb(0, 116, 144);"></span><span>Teal</span></button><button type="button" class="snap-start shrink-0 px-3 py-2 rounded-xl text-xs font-semibold inline-flex items-center gap-2 border-2 transition" style="background: var(--bg-subtle); border-color: var(--border-color); color: var(--text-primary);"><span class="w-4 h-4 rounded-full shrink-0 flex items-center justify-center" style="background: rgb(94, 171, 255);"></span><span>Sky</span></button><button type="button" class="snap-start shrink-0 px-3 py-2 rounded-xl text-xs font-semibold inline-flex items-center gap-2 border-2 transition" style="background: var(--bg-subtle); border-color: var(--border-color); color: var(--text-primary);"><span class="w-4 h-4 rounded-full shrink-0 flex items-center justify-center" style="background: rgb(104, 97, 211);"></span><span>Periwinkle</span></button><button type="button" class="snap-start shrink-0 px-3 py-2 rounded-xl text-xs font-semibold inline-flex items-center gap-2 border-2 transition" style="background: var(--bg-subtle); border-color: var(--border-color); color: var(--text-primary);"><span class="w-4 h-4 rounded-full shrink-0 flex items-center justify-center" style="background: rgb(181, 108, 255);"></span><span>Lavender</span></button><button type="button" class="snap-start shrink-0 px-3 py-2 rounded-xl text-xs font-semibold inline-flex items-center gap-2 border-2 transition" style="background: var(--bg-subtle); border-color: var(--border-color); color: var(--text-primary);"><span class="w-4 h-4 rounded-full shrink-0 flex items-center justify-center" style="background: rgb(244, 128, 255);"></span><span>Lilac</span></button><button type="button" class="snap-start shrink-0 px-3 py-2 rounded-xl text-xs font-semibold inline-flex items-center gap-2 border-2 transition" style="background: var(--bg-subtle); border-color: var(--border-color); color: var(--text-primary);"><span class="w-4 h-4 rounded-full shrink-0 flex items-center justify-center" style="background: rgb(144, 7, 130);"></span><span>Berry</span></button><button type="button" class="snap-start shrink-0 px-3 py-2 rounded-xl text-xs font-semibold inline-flex items-center gap-2 border-2 transition" style="background: var(--bg-subtle); border-color: var(--border-color); color: var(--text-primary);"><span class="w-4 h-4 rounded-full shrink-0 flex items-center justify-center" style="background: rgb(201, 201, 201);"></span><span>Silver</span></button><button type="button" class="snap-start shrink-0 px-3 py-2 rounded-xl text-xs font-semibold inline-flex items-center gap-2 border-2 transition" style="background: var(--bg-subtle); border-color: var(--border-color); color: var(--text-primary);"><span class="w-4 h-4 rounded-full shrink-0 flex items-center justify-center" style="background: rgb(126, 126, 126);"></span><span>Storm</span></button><button type="button" class="snap-start shrink-0 px-3 py-2 rounded-xl text-xs font-semibold inline-flex items-center gap-2 border-2 transition" style="background: var(--bg-subtle); border-color: var(--border-color); color: var(--text-primary);"><span class="w-4 h-4 rounded-full shrink-0 flex items-center justify-center" style="background: rgb(34, 32, 30);"></span><span>Charcoal</span></button></div>
             </div>
           </div>
 
+          <div class="tutorial-hint px-4 py-1.5 border-b border-theme subtle-bg text-[11px] text-mut leading-snug">
+            Double-tap to edit · Shortcuts: <code class="text-main">[] </code> checkbox · <code class="text-main">* </code> bullet · <code class="text-main"># </code> heading · <code class="text-main">--- </code> divider · Tap the eraser to clear
+          </div>
+
           <!-- Standalone Blocks Container -->
-          <div id="standalone-blocks" class="p-3 sm:p-4 space-y-0.5 flex-1 min-h-[260px]"></div>
+          <div id="standalone-blocks" class="p-3 sm:p-4 space-y-0.5 flex-1 min-h-[260px]"><div class="flex items-start gap-2 px-1 py-0.5 rounded-lg pt-2"><div class="note-text-view heading-text">Produce &amp; Essentials</div></div><div class="flex items-start gap-2 px-1 py-0.5 rounded-lg"><button type="button" class="check-box " aria-label="Mark complete"></button><div class="note-text-view">Avocados &amp; cherry tomatoes</div></div><div class="flex items-start gap-2 px-1 py-0.5 rounded-lg"><button type="button" class="check-box checked" aria-label="Mark incomplete"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg></button><div class="note-text-view checked-text">Oat milk &amp; coffee beans ☕</div></div><div class="flex items-start gap-2 px-1 py-0.5 rounded-lg"><button type="button" class="check-box " aria-label="Mark complete"></button><div class="note-text-view">Sourdough bread</div></div><div class="flex items-start gap-2 px-1 py-0.5 rounded-lg pt-2"><div class="note-text-view heading-text">Dinner Ideas</div></div><div class="flex items-start gap-2 px-1 py-0.5 rounded-lg"><div class="note-text-view">Pasta with roasted garlic or homemade tacos this weekend.</div></div><div class="min-h-[120px] w-full rounded-xl cursor-text"></div></div>
 
           <!-- Standalone Bottom Toolbar -->
           <div class="px-3 sm:px-4 py-2.5 border-t border-theme subtle-bg flex flex-wrap items-center justify-between gap-2">
             <div class="flex items-center gap-1.5 flex-wrap">
               <button id="btn-sa-add-checkbox" type="button" class="btn-soft px-2.5 py-1.5 rounded-lg text-xs font-medium inline-flex items-center gap-1.5">
-                <i data-lucide="check-square" class="w-3.5 h-3.5" style="color: var(--accent);"></i>
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="check-square" class="lucide lucide-check-square w-3.5 h-3.5" style="color: var(--accent);"><path d="M21 10.5V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h12.5"></path><path d="m9 11 3 3L22 4"></path></svg>
                 <span>Checkbox</span>
               </button>
               <button id="btn-sa-add-bullet" type="button" class="btn-soft px-2.5 py-1.5 rounded-lg text-xs font-medium inline-flex items-center gap-1.5">
-                <i data-lucide="list" class="w-3.5 h-3.5"></i>
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="list" class="lucide lucide-list w-3.5 h-3.5"><path d="M3 12h.01"></path><path d="M3 18h.01"></path><path d="M3 6h.01"></path><path d="M8 12h13"></path><path d="M8 18h13"></path><path d="M8 6h13"></path></svg>
                 <span>Bullet</span>
               </button>
               <button id="btn-sa-add-heading" type="button" class="btn-soft px-2.5 py-1.5 rounded-lg text-xs font-medium inline-flex items-center gap-1.5">
-                <i data-lucide="heading-2" class="w-3.5 h-3.5"></i>
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="heading-2" class="lucide lucide-heading-2 w-3.5 h-3.5"><path d="M4 12h8"></path><path d="M4 18V6"></path><path d="M12 18V6"></path><path d="M21 18h-4c0-4 4-3 4-6 0-1.5-2-2.5-4-1"></path></svg>
                 <span>Heading</span>
               </button>
               <button id="btn-sa-add-divider" type="button" class="btn-soft px-2.5 py-1.5 rounded-lg text-xs font-medium inline-flex items-center gap-1.5">
-                <i data-lucide="minus" class="w-3.5 h-3.5"></i>
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="minus" class="lucide lucide-minus w-3.5 h-3.5"><path d="M5 12h14"></path></svg>
                 <span>Divider</span>
               </button>
             </div>
-            <button id="btn-sa-clear-done" type="button" class="btn-ghost px-2 py-1 rounded-lg text-xs font-medium hidden">Clear checked</button>
+            <button id="btn-sa-clear-done" type="button" class="btn-ghost px-2 py-1 rounded-lg text-xs font-medium">Clear checked</button>
           </div>
         </div>
       </div>
@@ -759,15 +775,15 @@
   </section>
 
   <!-- MOBILE KEYBOARD ACCESSORY BAR: CENTERED UNDO / REDO -->
-  <div id="mobile-undo-bar" class="hidden surface rounded-full px-2 py-1 shadow-xl flex items-center gap-1 border border-theme">
+  <div id="mobile-undo-bar" class="surface rounded-full px-2 py-1 shadow-xl flex items-center gap-1 border border-theme" style="bottom: 68px;">
     <button id="btn-undo" type="button" class="btn-ghost px-3 py-1.5 rounded-full text-xs font-semibold inline-flex items-center gap-1.5" title="Undo (Ctrl+Z)">
-      <i data-lucide="undo-2" class="w-3.5 h-3.5"></i>
+      <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="undo-2" class="lucide lucide-undo-2 w-3.5 h-3.5"><path d="M9 14 4 9l5-5"></path><path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5a5.5 5.5 0 0 1-5.5 5.5H11"></path></svg>
       <span>Undo</span>
     </button>
     <span class="w-px h-4" style="background: var(--border-color);"></span>
-    <button id="btn-redo" type="button" class="btn-ghost px-3 py-1.5 rounded-full text-xs font-semibold inline-flex items-center gap-1.5" title="Redo (Ctrl+Y)">
+    <button id="btn-redo" type="button" class="btn-ghost px-3 py-1.5 rounded-full text-xs font-semibold inline-flex items-center gap-1.5" title="Redo (Ctrl+Y)" disabled="">
       <span>Redo</span>
-      <i data-lucide="redo-2" class="w-3.5 h-3.5"></i>
+      <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="redo-2" class="lucide lucide-redo-2 w-3.5 h-3.5"><path d="m15 14 5-5-5-5"></path><path d="M20 9H9.5A5.5 5.5 0 0 0 4 14.5A5.5 5.5 0 0 0 9.5 20H13"></path></svg>
     </button>
   </div>
 
@@ -776,7 +792,7 @@
     <div class="flex items-center justify-between">
       <span id="color-filter-popover-title" class="text-xs font-bold text-main">Filter by Color</span>
       <button id="btn-close-color-popover" type="button" class="btn-ghost p-1 rounded-md" aria-label="Close color filter">
-        <i data-lucide="x" class="w-3.5 h-3.5"></i>
+        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="x" class="lucide lucide-x w-3.5 h-3.5"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg>
       </button>
     </div>
     <div id="sa-color-filter-grid" class="flex flex-wrap gap-1.5"></div>
@@ -785,16 +801,16 @@
   <!-- BOTTOM FOOTER NAVIGATION (CALENDAR, NOTEPADS, SEARCH) -->
   <footer class="fixed bottom-0 inset-x-0 z-30 border-t border-theme" style="background: var(--bg-surface);">
     <nav id="footer-nav" class="max-w-lg mx-auto px-3 py-1.5 grid grid-cols-3 gap-1.5" aria-label="Bottom navigation">
-      <button id="nav-calendar" type="button" class="footer-nav-btn rounded-xl py-1.5 px-2 flex flex-col items-center justify-center gap-0.5 text-[11px] font-semibold">
-        <i data-lucide="calendar" class="w-4 h-4"></i>
+      <button id="nav-calendar" type="button" class="footer-nav-btn rounded-xl py-1.5 px-2 flex flex-col items-center justify-center gap-0.5 text-[11px] font-semibold active">
+        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="calendar" class="lucide lucide-calendar w-4 h-4"><path d="M8 2v4"></path><path d="M16 2v4"></path><rect width="18" height="18" x="3" y="4" rx="2"></rect><path d="M3 10h18"></path></svg>
         <span>Calendar</span>
       </button>
       <button id="nav-notepads" type="button" class="footer-nav-btn rounded-xl py-1.5 px-2 flex flex-col items-center justify-center gap-0.5 text-[11px] font-semibold">
-        <i data-lucide="notebook-pen" class="w-4 h-4"></i>
+        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="notebook-pen" class="lucide lucide-notebook-pen w-4 h-4"><path d="M13.4 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7.4"></path><path d="M2 6h4"></path><path d="M2 10h4"></path><path d="M2 14h4"></path><path d="M2 18h4"></path><path d="M21.378 5.626a1 1 0 1 0-3.004-3.004l-5.01 5.012a2 2 0 0 0-.506.854l-.837 2.87a.5.5 0 0 0 .62.62l2.87-.837a2 2 0 0 0 .854-.506z"></path></svg>
         <span>Notes</span>
       </button>
       <button id="nav-search" type="button" class="footer-nav-btn rounded-xl py-1.5 px-2 flex flex-col items-center justify-center gap-0.5 text-[11px] font-semibold">
-        <i data-lucide="search" class="w-4 h-4"></i>
+        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="search" class="lucide lucide-search w-4 h-4"><circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.3-4.3"></path></svg>
         <span>Search</span>
       </button>
     </nav>
@@ -804,16 +820,19 @@
   <div id="modal-search" class="hidden fixed inset-0 z-50 modal-backdrop flex items-start sm:items-center justify-center p-3 sm:p-4 pt-12 sm:pt-4">
     <div class="surface rounded-2xl w-full max-w-lg max-h-[82vh] flex flex-col overflow-hidden">
       <div class="p-3.5 border-b border-theme flex items-center gap-2">
-        <i data-lucide="search" class="w-4 h-4 text-mut shrink-0"></i>
-        <input id="global-search-input" type="text" placeholder="Search" class="flex-1 bg-transparent text-main text-sm outline-none" />
+        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="search" class="lucide lucide-search w-4 h-4 text-mut shrink-0"><circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.3-4.3"></path></svg>
+        <input id="global-search-input" type="text" placeholder="Search" class="flex-1 bg-transparent text-main text-sm outline-none">
         <button id="btn-clear-search" type="button" class="hidden btn-ghost p-1 rounded-lg" aria-label="Clear search">
-          <i data-lucide="delete" class="w-3.5 h-3.5"></i>
+          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="delete" class="lucide lucide-delete w-3.5 h-3.5"><path d="M10 5a2 2 0 0 0-1.344.519l-6.328 5.74a1 1 0 0 0 0 1.481l6.328 5.741A2 2 0 0 0 10 19h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2z"></path><path d="m12 9 6 6"></path><path d="m18 9-6 6"></path></svg>
         </button>
         <button data-close-modal="modal-search" type="button" class="btn-ghost p-1.5 rounded-lg" aria-label="Close">
-          <i data-lucide="x" class="w-4 h-4"></i>
+          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="x" class="lucide lucide-x w-4 h-4"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg>
         </button>
       </div>
       <div id="search-scope-tabs" class="px-3.5 py-2 border-b border-theme subtle-bg flex items-center gap-1.5 overflow-x-auto"></div>
+      <div class="tutorial-hint px-4 py-1.5 border-b border-theme subtle-bg text-[11px] text-mut leading-snug">
+        Search across daily notes, events, and notes · Tap any result to jump right to it and highlight the match
+      </div>
       <div id="global-search-results" class="p-3 space-y-2 overflow-y-auto flex-1 min-h-[220px]"></div>
     </div>
   </div>
@@ -824,22 +843,22 @@
       <div class="flex items-center justify-between">
         <h3 id="modal-event-title" class="font-bold text-base">Make Event</h3>
         <button data-close-modal="modal-event" type="button" class="btn-ghost p-1.5 rounded-lg" aria-label="Close">
-          <i data-lucide="x" class="w-4 h-4"></i>
+          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="x" class="lucide lucide-x w-4 h-4"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg>
         </button>
       </div>
       <div class="space-y-3">
         <div>
           <label class="block text-xs font-semibold text-sec mb-1" for="event-title-input">Event or Appointment</label>
-          <input id="event-title-input" type="text" placeholder="e.g., Anniversary 💛, Dentist, Date night" class="w-full px-3 py-2 rounded-xl border border-theme subtle-bg text-main text-sm outline-none focus:ring-2" />
+          <input id="event-title-input" type="text" placeholder="e.g., Anniversary 💛, Dentist, Date night" class="w-full px-3 py-2 rounded-xl border border-theme subtle-bg text-main text-sm outline-none focus:ring-2">
         </div>
         <div class="grid grid-cols-2 gap-3">
           <div>
             <label class="block text-xs font-semibold text-sec mb-1" for="event-time-input">Time (optional)</label>
-            <input id="event-time-input" type="text" placeholder="e.g., 2:30 PM" class="w-full px-3 py-2 rounded-xl border border-theme subtle-bg text-main text-sm outline-none" />
+            <input id="event-time-input" type="text" placeholder="e.g., 2:30 PM" class="w-full px-3 py-2 rounded-xl border border-theme subtle-bg text-main text-sm outline-none">
           </div>
           <div>
             <label class="block text-xs font-semibold text-sec mb-1" for="event-date-display">Starts On</label>
-            <input id="event-date-display" type="text" readonly class="w-full px-3 py-2 rounded-xl border border-theme subtle-bg text-sec text-sm outline-none cursor-default" />
+            <input id="event-date-display" type="text" readonly="" class="w-full px-3 py-2 rounded-xl border border-theme subtle-bg text-sec text-sm outline-none cursor-default">
           </div>
         </div>
 
@@ -863,7 +882,7 @@
 
         <div id="event-end-date-wrap" class="hidden">
           <label class="block text-xs font-semibold text-sec mb-1" for="event-end-date-input">End Repeat (optional)</label>
-          <input id="event-end-date-input" type="date" class="w-full px-3 py-2 rounded-xl border border-theme subtle-bg text-main text-sm outline-none" />
+          <input id="event-end-date-input" type="date" class="w-full px-3 py-2 rounded-xl border border-theme subtle-bg text-main text-sm outline-none">
         </div>
 
         <div>
@@ -887,7 +906,7 @@
       <div class="flex items-center justify-between">
         <h3 id="recurring-scope-title" class="font-bold text-base">Edit Repeating Event</h3>
         <button data-close-modal="modal-recurring-scope" type="button" class="btn-ghost p-1.5 rounded-lg" aria-label="Close">
-          <i data-lucide="x" class="w-4 h-4"></i>
+          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="x" class="lucide lucide-x w-4 h-4"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg>
         </button>
       </div>
       <div class="space-y-2">
@@ -913,15 +932,15 @@
         <h3 class="font-bold text-base">Templates</h3>
         <div class="flex items-center gap-1.5">
           <button id="btn-new-daily-template" type="button" class="btn-soft px-2.5 py-1 rounded-lg text-xs font-semibold inline-flex items-center gap-1">
-            <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="plus" class="lucide lucide-plus w-3.5 h-3.5"><path d="M5 12h14"></path><path d="M12 5v14"></path></svg>
             <span>New</span>
           </button>
           <button id="btn-new-weekly-template" type="button" class="hidden btn-soft px-2.5 py-1 rounded-lg text-xs font-semibold inline-flex items-center gap-1">
-            <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="plus" class="lucide lucide-plus w-3.5 h-3.5"><path d="M5 12h14"></path><path d="M12 5v14"></path></svg>
             <span>New</span>
           </button>
           <button data-close-modal="modal-template" type="button" class="btn-ghost p-1.5 rounded-lg" aria-label="Close">
-            <i data-lucide="x" class="w-4 h-4"></i>
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="x" class="lucide lucide-x w-4 h-4"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg>
           </button>
         </div>
       </div>
@@ -936,8 +955,11 @@
       <div id="templates-daily-pane" class="space-y-3.5">
         <div id="daily-template-tabs" class="flex flex-wrap items-center gap-1.5"></div>
         <div class="space-y-2.5">
-          <input id="daily-template-name-input" type="text" placeholder="Template name" class="w-full px-3 py-2 rounded-xl border border-theme subtle-bg text-main text-sm font-semibold outline-none" />
-          <textarea id="template-editor" rows="8" placeholder="# Heading&#10;[ ] Checkbox&#10;* Bullet&#10;---" class="w-full p-3 rounded-xl border border-theme subtle-bg text-main text-sm font-mono outline-none leading-relaxed"></textarea>
+          <input id="daily-template-name-input" type="text" placeholder="Template name" class="w-full px-3 py-2 rounded-xl border border-theme subtle-bg text-main text-sm font-semibold outline-none">
+          <textarea id="template-editor" rows="8" placeholder="# Heading
+[ ] Checkbox
+* Bullet
+---" class="w-full p-3 rounded-xl border border-theme subtle-bg text-main text-sm font-mono outline-none leading-relaxed"></textarea>
         </div>
         <div class="flex items-center justify-between gap-2 pt-1">
           <button id="btn-delete-daily-template" type="button" class="text-xs font-semibold text-red-400 hover:underline">Delete</button>
@@ -952,9 +974,12 @@
       <div id="templates-weekly-pane" class="hidden space-y-3.5">
         <div id="weekly-template-tabs" class="flex flex-wrap items-center gap-1.5"></div>
         <div class="space-y-2.5">
-          <input id="weekly-template-name-input" type="text" placeholder="Weekly template name" class="w-full px-3 py-2 rounded-xl border border-theme subtle-bg text-main text-sm font-semibold outline-none" />
+          <input id="weekly-template-name-input" type="text" placeholder="Weekly template name" class="w-full px-3 py-2 rounded-xl border border-theme subtle-bg text-main text-sm font-semibold outline-none">
           <div id="weekly-template-day-tabs" class="grid grid-cols-7 gap-1"></div>
-          <textarea id="weekly-template-day-editor" rows="7" placeholder="# Heading&#10;[ ] Checkbox&#10;* Bullet&#10;---" class="w-full p-3 rounded-xl border border-theme subtle-bg text-main text-sm font-mono outline-none leading-relaxed"></textarea>
+          <textarea id="weekly-template-day-editor" rows="7" placeholder="# Heading
+[ ] Checkbox
+* Bullet
+---" class="w-full p-3 rounded-xl border border-theme subtle-bg text-main text-sm font-mono outline-none leading-relaxed"></textarea>
         </div>
         <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
           <button id="btn-delete-weekly-template" type="button" class="text-xs font-semibold text-red-400 hover:underline">Delete</button>
@@ -974,7 +999,7 @@
       <div class="flex items-center justify-between">
         <h3 class="font-bold text-base">Appearance Customization</h3>
         <button data-close-modal="modal-appearance" type="button" class="btn-ghost p-1.5 rounded-lg" aria-label="Close">
-          <i data-lucide="x" class="w-4 h-4"></i>
+          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="x" class="lucide lucide-x w-4 h-4"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg>
         </button>
       </div>
 
@@ -1005,6 +1030,16 @@
             <button id="btn-start-mon" type="button" class="px-2.5 py-1 rounded-lg text-xs font-semibold">Mon</button>
           </div>
         </div>
+        <div class="flex items-center justify-between pt-2 border-t border-theme">
+          <div>
+            <p class="text-xs font-semibold text-main">Tutorial &amp; Tips</p>
+            <p class="text-[11px] text-mut">Show shortcuts &amp; gesture guides</p>
+          </div>
+          <div class="flex items-center gap-1 subtle-bg p-1 rounded-xl border border-theme">
+            <button id="btn-tips-show" type="button" class="px-2.5 py-1 rounded-lg text-xs font-semibold">Show</button>
+            <button id="btn-tips-hide" type="button" class="px-2.5 py-1 rounded-lg text-xs font-semibold">Hide</button>
+          </div>
+        </div>
       </div>
 
       <div class="flex justify-end pt-1">
@@ -1022,7 +1057,7 @@
           <p class="text-xs text-sec">Daily auto-backups kept for 65 days (over 2 months).</p>
         </div>
         <button data-close-modal="modal-backup" type="button" class="btn-ghost p-1.5 rounded-lg" aria-label="Close">
-          <i data-lucide="x" class="w-4 h-4"></i>
+          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="x" class="lucide lucide-x w-4 h-4"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg>
         </button>
       </div>
 
@@ -1032,7 +1067,7 @@
       <div class="p-3 rounded-xl subtle-bg border border-theme space-y-2.5">
         <div class="flex items-center justify-between gap-2">
           <div class="flex items-center gap-2 min-w-0">
-            <i data-lucide="cloud" class="w-4 h-4 shrink-0" style="color: var(--accent);"></i>
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="cloud" class="lucide lucide-cloud w-4 h-4 shrink-0" style="color: var(--accent);"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"></path></svg>
             <div class="min-w-0">
               <p class="text-xs font-bold text-main">Google Drive Backup</p>
               <p id="gdrive-status-text" class="text-[11px] text-mut truncate">Not connected</p>
@@ -1042,7 +1077,7 @@
         </div>
 
         <div class="flex items-center gap-1.5">
-          <input id="gdrive-client-id-input" type="text" placeholder="Paste Google OAuth Client ID..." class="flex-1 min-w-0 px-2.5 py-1.5 rounded-lg border border-theme text-main text-[11px] font-mono outline-none" style="background: var(--bg-surface);" />
+          <input id="gdrive-client-id-input" type="text" placeholder="Paste Google OAuth Client ID..." class="flex-1 min-w-0 px-2.5 py-1.5 rounded-lg border border-theme text-main text-[11px] font-mono outline-none" style="background: var(--bg-surface);">
           <button id="btn-save-gdrive-client-id" type="button" class="btn-soft px-2.5 py-1.5 rounded-lg text-[11px] font-semibold shrink-0">Save ID</button>
         </div>
 
@@ -1061,16 +1096,16 @@
             <p class="text-xs font-semibold text-main">Auto-Backup to Drive Daily</p>
             <p class="text-[11px] text-mut">Saves a daily .json into your "Planner Backups" folder</p>
           </div>
-          <input id="toggle-gdrive-auto" type="checkbox" class="w-4 h-4 accent-current cursor-pointer" />
+          <input id="toggle-gdrive-auto" type="checkbox" class="w-4 h-4 accent-current cursor-pointer">
         </div>
 
         <div class="grid grid-cols-2 gap-1.5 pt-1">
           <button id="btn-gdrive-backup" type="button" class="btn-soft px-2.5 py-2 rounded-xl text-[11px] font-semibold inline-flex items-center justify-center gap-1.5">
-            <i data-lucide="cloud-upload" class="w-3.5 h-3.5"></i>
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="cloud-upload" class="lucide lucide-cloud-upload w-3.5 h-3.5"><path d="M12 13v8"></path><path d="M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242"></path><path d="m8 17 4-4 4 4"></path></svg>
             <span>Backup Now</span>
           </button>
           <button id="btn-gdrive-list" type="button" class="btn-soft px-2.5 py-2 rounded-xl text-[11px] font-semibold inline-flex items-center justify-center gap-1.5">
-            <i data-lucide="cloud-download" class="w-3.5 h-3.5"></i>
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="cloud-download" class="lucide lucide-cloud-download w-3.5 h-3.5"><path d="M12 13v8l-4-4"></path><path d="m12 21 4-4"></path><path d="M4.393 15.269A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.436 8.284"></path></svg>
             <span>Drive Backups</span>
           </button>
         </div>
@@ -1085,14 +1120,14 @@
             <p class="text-xs font-semibold text-main">Daily Auto-Backup (65 Days)</p>
             <p class="text-[11px] text-mut">Automatically saves a daily snapshot you can restore anytime</p>
           </div>
-          <input id="toggle-auto-backup" type="checkbox" class="w-4 h-4 accent-current cursor-pointer" />
+          <input id="toggle-auto-backup" type="checkbox" class="w-4 h-4 accent-current cursor-pointer">
         </div>
         <div class="flex items-center justify-between gap-2 pt-2 border-t border-theme">
           <div>
             <p class="text-xs font-semibold text-main">Auto-Save .json File Daily</p>
             <p class="text-[11px] text-mut">Downloads a daily .json copy on your device once per day</p>
           </div>
-          <input id="toggle-auto-download" type="checkbox" class="w-4 h-4 accent-current cursor-pointer" />
+          <input id="toggle-auto-download" type="checkbox" class="w-4 h-4 accent-current cursor-pointer">
         </div>
       </div>
 
@@ -1107,18 +1142,18 @@
 
       <div class="space-y-2 pt-1 border-t border-theme">
         <button id="btn-export-json" type="button" class="w-full btn-accent px-4 py-2.5 rounded-xl text-xs font-semibold flex items-center justify-center gap-2">
-          <i data-lucide="download" class="w-4 h-4"></i>
+          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="download" class="lucide lucide-download w-4 h-4"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" x2="12" y1="15" y2="3"></line></svg>
           <span>Download Full Backup (.json)</span>
         </button>
 
         <label class="w-full btn-soft px-4 py-2.5 rounded-xl text-xs font-semibold flex items-center justify-center gap-2 cursor-pointer">
-          <i data-lucide="upload" class="w-4 h-4"></i>
+          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="upload" class="lucide lucide-upload w-4 h-4"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" x2="12" y1="3" y2="15"></line></svg>
           <span>Restore from Backup File (.json)</span>
-          <input id="input-import-json" type="file" accept=".json,application/json" class="hidden" />
+          <input id="input-import-json" type="file" accept=".json,application/json" class="hidden">
         </label>
 
         <button id="btn-export-md" type="button" class="w-full btn-soft px-4 py-2.5 rounded-xl text-xs font-semibold flex items-center justify-center gap-2">
-          <i data-lucide="clipboard-list" class="w-4 h-4"></i>
+          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="clipboard-list" class="lucide lucide-clipboard-list w-4 h-4"><rect width="8" height="4" x="8" y="2" rx="1" ry="1"></rect><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path><path d="M12 11h4"></path><path d="M12 16h4"></path><path d="M8 11h.01"></path><path d="M8 16h.01"></path></svg>
           <span>Copy This Week as Markdown</span>
         </button>
       </div>
@@ -1136,16 +1171,16 @@
       <div class="flex items-center justify-between gap-2">
         <h3 id="notepad-actions-title" class="font-bold text-sm truncate text-main">Notepad</h3>
         <button data-close-modal="modal-notepad-actions" type="button" class="btn-ghost p-1 rounded-lg" aria-label="Close">
-          <i data-lucide="x" class="w-4 h-4"></i>
+          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="x" class="lucide lucide-x w-4 h-4"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg>
         </button>
       </div>
       <div class="space-y-2">
         <button id="btn-action-duplicate-notepad" type="button" class="w-full btn-soft px-3.5 py-2.5 rounded-xl text-xs font-semibold flex items-center gap-2.5">
-          <i data-lucide="copy" class="w-4 h-4" style="color: var(--accent);"></i>
+          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="copy" class="lucide lucide-copy w-4 h-4" style="color: var(--accent);"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"></rect><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path></svg>
           <span>Duplicate Notepad</span>
         </button>
         <button id="btn-action-delete-notepad" type="button" class="w-full btn-soft px-3.5 py-2.5 rounded-xl text-xs font-semibold flex items-center gap-2.5 text-red-400">
-          <i data-lucide="trash-2" class="w-4 h-4"></i>
+          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="trash-2" class="lucide lucide-trash-2 w-4 h-4"><path d="M3 6h18"></path><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"></path><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"></path><line x1="10" x2="10" y1="11" y2="17"></line><line x1="14" x2="14" y1="11" y2="17"></line></svg>
           <span>Delete Notepad</span>
         </button>
       </div>
@@ -1341,7 +1376,8 @@
             lastAutoDownloadDate: '',
             standaloneSortBy: 'default',
             standaloneUngrouped: false,
-            appName: 'Planner'
+            appName: 'Planner',
+            showTips: true
           },
           dailyTemplates: [
             {
@@ -1611,7 +1647,7 @@
         }
       }
 
-      let appBackGuardActive = false;
+      let appBackGuardDepth = 0;
       let suppressNextPopstate = false;
       const BACK_MODAL_PRIORITY = [
         'modal-recurring-scope',
@@ -1643,28 +1679,33 @@
         return tag === 'INPUT' || tag === 'TEXTAREA' || ae.isContentEditable;
       }
 
-      function needsAppBackGuard() {
-        if (getTopOpenModalId()) return true;
-        if (isColorPopoverOpen()) return true;
-        if (isEditingDailyNote || isEditingStandalone) return true;
-        if (hasFocusedTextField()) return true;
-        if (state && state.activeView && state.activeView !== 'calendar') return true;
-        return false;
+      function getDesiredBackGuardDepth() {
+        let depth = 0;
+        if (state && state.activeView && state.activeView !== 'calendar') depth += 1;
+        if (state && state.activeView === 'notepads' && mobileNotepadsPane === 'editor' && window.innerWidth < 768) depth += 1;
+        if (isEditingDailyNote || isEditingStandalone || hasFocusedTextField()) depth += 1;
+        if (isColorPopoverOpen()) depth += 1;
+        if (getTopOpenModalId()) depth += 1;
+        return depth;
       }
 
-      function syncAppBackGuard() {
-        const needed = needsAppBackGuard();
-        if (needed && !appBackGuardActive) {
-          try {
-            history.pushState({ plannerBackGuard: true }, '');
-            appBackGuardActive = true;
-          } catch (e) {}
-        } else if (!needed && appBackGuardActive) {
-          appBackGuardActive = false;
+      function syncAppBackGuard(allowPopToZero) {
+        const desired = getDesiredBackGuardDepth();
+        if (desired > appBackGuardDepth) {
+          const toPush = desired - appBackGuardDepth;
+          for (let i = 0; i < toPush; i++) {
+            appBackGuardDepth += 1;
+            try {
+              history.pushState({ plannerBackGuard: true, depth: appBackGuardDepth }, '');
+            } catch (e) {}
+          }
+        } else if (desired === 0 && appBackGuardDepth > 0 && allowPopToZero) {
+          const steps = appBackGuardDepth;
+          appBackGuardDepth = 0;
           try {
             if (history.state && history.state.plannerBackGuard) {
               suppressNextPopstate = true;
-              history.back();
+              history.go(-steps);
             }
           } catch (e) {
             suppressNextPopstate = false;
@@ -1677,7 +1718,7 @@
           suppressNextPopstate = false;
           return;
         }
-        appBackGuardActive = false;
+        appBackGuardDepth = Math.max(0, appBackGuardDepth - 1);
 
         // 1. Close topmost open modal (Search, Event, Templates, Appearance, Backup, etc.)
         const openModalId = getTopOpenModalId();
@@ -1686,7 +1727,7 @@
             document.activeElement.blur();
           }
           closeModal(openModalId);
-          syncAppBackGuard();
+          syncAppBackGuard(false);
           return;
         }
 
@@ -1694,7 +1735,7 @@
         if (isColorPopoverOpen()) {
           document.getElementById('sa-color-filter-popover').classList.add('hidden');
           renderNav();
-          syncAppBackGuard();
+          syncAppBackGuard(false);
           return;
         }
 
@@ -1704,7 +1745,7 @@
             document.activeElement.blur();
           }
           finishAllEditing();
-          syncAppBackGuard();
+          syncAppBackGuard(false);
           return;
         }
 
@@ -1712,7 +1753,7 @@
         if (state.activeView === 'notepads' && mobileNotepadsPane === 'editor' && window.innerWidth < 768) {
           mobileNotepadsPane = 'list';
           updateNotepadsMobilePane();
-          syncAppBackGuard();
+          syncAppBackGuard(false);
           return;
         }
 
@@ -1721,13 +1762,15 @@
           state.activeView = 'calendar';
           saveState();
           renderAll();
-          syncAppBackGuard();
+          syncAppBackGuard(false);
           return;
         }
       });
 
-      document.addEventListener('focusin', () => syncAppBackGuard());
-      document.addEventListener('focusout', () => setTimeout(syncAppBackGuard, 0));
+      // Re-arm guard depth during genuine user gestures so Chrome Android never marks entries skippable
+      document.addEventListener('pointerdown', () => syncAppBackGuard(false), { passive: true });
+      document.addEventListener('touchstart', () => syncAppBackGuard(false), { passive: true });
+      document.addEventListener('focusin', () => syncAppBackGuard(false));
 
       function updateUndoRedoBar() {
         const undoBtn = document.getElementById('btn-undo');
@@ -1798,6 +1841,7 @@
         document.documentElement.setAttribute('data-theme', s.theme || 'charcoal');
         document.documentElement.setAttribute('data-font', s.font || 'sans');
         document.documentElement.setAttribute('data-size', s.size || 'comfortable');
+        document.documentElement.setAttribute('data-tips', s.showTips === false ? 'off' : 'on');
         const accentObj = ACCENT_PRESETS.find(a => a.id === s.accent) || ACCENT_PRESETS.find(a => a.id === 'sky') || ACCENT_PRESETS[0];
         document.documentElement.style.setProperty('--accent', accentObj.hex);
         document.documentElement.style.setProperty('--accent-contrast', accentObj.contrast || '#ffffff');
@@ -2206,8 +2250,7 @@
       // Swipe Gesture Handler for Calendar (blocks mobile pull-to-refresh on swipe down)
       function attachCalendarSwipeGestures() {
         const targets = [
-          document.getElementById('calendar-swipe-area'),
-          document.getElementById('btn-calendar-handle')
+          document.getElementById('calendar-swipe-area')
         ].filter(Boolean);
         let startX = 0;
         let startY = 0;
@@ -2821,7 +2864,14 @@
                 else curLine.innerHTML = '<br>';
                 setCaretInLine(curLine, 0);
                 recordUndoPoint();
-              } else if (txt.trim() === '---') {
+              } else if (/^#\s/.test(txt)) {
+                const rest = txt.replace(/^#\s/, '');
+                curLine.dataset.type = 'heading';
+                if (rest) curLine.textContent = rest;
+                else curLine.innerHTML = '<br>';
+                setCaretInLine(curLine, 0);
+                recordUndoPoint();
+              } else if (/^---\s$/.test(txt)) {
                 curLine.dataset.type = 'divider';
                 curLine.innerHTML = '<br>';
                 const nextTxt = createDocLineEl('text', '', false, uid());
@@ -3274,7 +3324,7 @@
         const defaultColor = (standaloneColorFilter !== 'all' && standaloneColorFilter !== 'none') ? standaloneColorFilter : 'sky';
         const note = {
           id: uid(),
-          title: 'New Notepad',
+          title: 'New Note',
           group: defaultGroup,
           color: defaultColor,
           updatedAt: new Date().toISOString(),
@@ -3287,8 +3337,9 @@
         recordUndoPoint();
         saveState();
         renderStandaloneView(note.blocks[0].id);
+        syncAppBackGuard(false);
         if (window.lucide) lucide.createIcons();
-        showToast('Created new notepad');
+        showToast('Created new note');
       }
 
       function renderStandaloneColorPicker(activeNote) {
@@ -4324,6 +4375,11 @@
 
         document.getElementById('btn-start-sun').className = `px-2.5 py-1 rounded-lg text-xs font-semibold ${!s.startOnMonday ? 'btn-accent' : 'text-sec'}`;
         document.getElementById('btn-start-mon').className = `px-2.5 py-1 rounded-lg text-xs font-semibold ${s.startOnMonday ? 'btn-accent' : 'text-sec'}`;
+        const tipsOn = s.showTips !== false;
+        const tipsShowBtn = document.getElementById('btn-tips-show');
+        const tipsHideBtn = document.getElementById('btn-tips-hide');
+        if (tipsShowBtn) tipsShowBtn.className = `px-2.5 py-1 rounded-lg text-xs font-semibold ${tipsOn ? 'btn-accent' : 'text-sec'}`;
+        if (tipsHideBtn) tipsHideBtn.className = `px-2.5 py-1 rounded-lg text-xs font-semibold ${!tipsOn ? 'btn-accent' : 'text-sec'}`;
       }
 
       // 65-Day Daily Auto-Backup Vault
@@ -4905,9 +4961,6 @@ ${payload}
       // Calendar Mode & Nav Events
       document.getElementById('btn-mode-week').addEventListener('click', () => setCalendarMode('week'));
       document.getElementById('btn-mode-month').addEventListener('click', () => setCalendarMode('month'));
-      document.getElementById('btn-calendar-handle').addEventListener('click', () => {
-        setCalendarMode(state.calendarMode === 'month' ? 'week' : 'month');
-      });
       document.getElementById('btn-prev-week').addEventListener('click', () => shiftCalendarPeriod(-1));
       document.getElementById('btn-next-week').addEventListener('click', () => shiftCalendarPeriod(1));
       document.getElementById('btn-today').addEventListener('click', () => {
@@ -5286,6 +5339,18 @@ ${payload}
         renderAppearanceModal();
         renderCalendar();
       });
+      document.getElementById('btn-tips-show').addEventListener('click', () => {
+        state.settings.showTips = true;
+        applyAppearance();
+        saveState();
+        renderAppearanceModal();
+      });
+      document.getElementById('btn-tips-hide').addEventListener('click', () => {
+        state.settings.showTips = false;
+        applyAppearance();
+        saveState();
+        renderAppearanceModal();
+      });
       document.getElementById('btn-backup').addEventListener('click', () => {
         renderBackupModal();
         openModal('modal-backup');
@@ -5411,5 +5476,5 @@ ${payload}
       renderAll();
     })();
   </script>
-</body>
-</html>
+
+</body></html>
