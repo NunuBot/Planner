@@ -379,7 +379,10 @@
           <i data-lucide="calendar-days" class="w-4 h-4"></i>
         </div>
         <div class="min-w-0">
-          <h1 class="font-bold text-base leading-tight tracking-tight truncate">Planner</h1>
+          <div class="flex items-center gap-1.5 min-w-0">
+            <input id="app-title-input" type="text" value="Planner" maxlength="32" aria-label="App name" title="Tap to rename" class="bg-transparent font-bold text-base leading-tight tracking-tight text-main outline-none min-w-0 max-w-[155px] sm:max-w-[240px] truncate rounded px-1 -ml-1 focus:ring-1 focus:ring-[var(--accent)]" />
+            <span id="app-version-badge" class="text-[10px] font-semibold px-1.5 py-0.5 rounded-md subtle-bg text-mut border border-theme shrink-0 select-none">v1.10</span>
+          </div>
           <p id="save-status" class="text-xs text-mut leading-tight truncate">Saved locally</p>
         </div>
       </div>
@@ -1245,7 +1248,8 @@
             autoDownloadDailyJson: false,
             lastAutoDownloadDate: '',
             standaloneSortBy: 'default',
-            standaloneUngrouped: false
+            standaloneUngrouped: false,
+            appName: 'Planner'
           },
           dailyTemplates: [
             {
@@ -2302,7 +2306,7 @@
             row.appendChild(cb);
           } else if (block.type === 'bullet') {
             const dot = document.createElement('span');
-            dot.className = 'w-4 text-center font-bold select-none shrink-0 mt-0.5';
+            dot.className = 'bullet-dot w-4 text-center font-bold select-none shrink-0 mt-0.5';
             dot.style.color = 'var(--accent)';
             dot.textContent = '•';
             row.appendChild(dot);
@@ -2354,6 +2358,41 @@
             ta.addEventListener('click', syncCaret);
             ta.addEventListener('keyup', syncCaret);
             ta.addEventListener('select', syncCaret);
+
+            function convertBlockToTextInPlace() {
+              block.type = 'text';
+              block.checked = false;
+              const prefixEl = row.querySelector('.check-box, .bullet-dot');
+              if (prefixEl) prefixEl.remove();
+              row.classList.remove('pt-2');
+              ta.classList.remove('checked-text', 'heading-text');
+              ta.placeholder = (blocks.length === 1 && idx === 0 ? 'Write a note...' : '');
+              autoResizeTextarea(ta);
+              updateFormatToolbarHighlight(scope, 'text');
+              const checkedCount = blocks.filter(b => b.type === 'checkbox' && b.checked).length;
+              const clearBtn = document.getElementById(scope === 'standalone' ? 'btn-sa-clear-done' : 'btn-clear-done');
+              if (clearBtn) {
+                if (checkedCount > 0) clearBtn.classList.remove('hidden');
+                else clearBtn.classList.add('hidden');
+              }
+              if (scope === 'standalone') {
+                const activeSa = getActiveStandaloneNote();
+                if (activeSa) activeSa.updatedAt = new Date().toISOString();
+              }
+              recordUndoPoint();
+              saveState();
+            }
+
+            ta.addEventListener('beforeinput', (e) => {
+              if (e.inputType === 'deleteContentBackward' && block.type !== 'text') {
+                const s = typeof ta.selectionStart === 'number' ? ta.selectionStart : 0;
+                const en = typeof ta.selectionEnd === 'number' ? ta.selectionEnd : 0;
+                if (s === 0 && en === 0) {
+                  e.preventDefault();
+                  convertBlockToTextInPlace();
+                }
+              }
+            });
 
             ta.addEventListener('input', () => {
               syncCaret();
@@ -2447,13 +2486,9 @@
                 }
               } else if (e.key === 'Backspace' && selStart === 0 && selEnd === 0) {
                 if (block.type !== 'text') {
-                  // Strip formatting back to plain text first (like Apple Notes / Docs)
+                  // Convert to plain text IN PLACE without re-rendering DOM so mobile keyboard stays open
                   e.preventDefault();
-                  block.type = 'text';
-                  block.checked = false;
-                  pendingFocusCaretPos = 0;
-                  recordUndoPoint();
-                  onChange(block.id);
+                  convertBlockToTextInPlace();
                 } else if (idx > 0) {
                   const prev = blocks[idx - 1];
                   if (prev.type === 'divider') {
@@ -4470,7 +4505,20 @@ ${payload}
         copyToClipboard(weekDates.map(d => formatDayMarkdown(toDateKey(d))).join('\n\n'), 'Week copied as Markdown');
       }
 
+      function renderAppTitle() {
+        const input = document.getElementById('app-title-input');
+        const name = (state.settings && state.settings.appName && state.settings.appName.trim()) ? state.settings.appName : 'Planner';
+        if (input && document.activeElement !== input) {
+          input.value = name;
+        }
+        if (input) {
+          input.style.width = Math.max(4, (input.value || 'Planner').length + 1) + 'ch';
+        }
+        document.title = name;
+      }
+
       function renderAll() {
+        renderAppTitle();
         applyAppearance();
         renderNav();
         renderCalendar();
@@ -4478,6 +4526,32 @@ ${payload}
         renderStandaloneView();
         updateUndoRedoBar();
         if (window.lucide) lucide.createIcons();
+      }
+
+      // Editable App Title Listeners
+      const appTitleInput = document.getElementById('app-title-input');
+      if (appTitleInput) {
+        appTitleInput.addEventListener('input', (e) => {
+          const val = e.target.value;
+          state.settings.appName = val;
+          appTitleInput.style.width = Math.max(4, (val || 'Planner').length + 1) + 'ch';
+          document.title = val.trim() || 'Planner';
+          saveState();
+        });
+        appTitleInput.addEventListener('blur', () => {
+          const clean = (appTitleInput.value || '').trim() || 'Planner';
+          state.settings.appName = clean;
+          appTitleInput.value = clean;
+          appTitleInput.style.width = Math.max(4, clean.length + 1) + 'ch';
+          document.title = clean;
+          saveState();
+        });
+        appTitleInput.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === 'Escape') {
+            e.preventDefault();
+            appTitleInput.blur();
+          }
+        });
       }
 
       // Undo / Redo Bar Listeners
