@@ -359,6 +359,12 @@
       font-weight: 600;
     }
 
+    .search-hit-row {
+      background: color-mix(in srgb, var(--accent) 18%, transparent);
+      box-shadow: inset 3px 0 0 var(--accent);
+      transition: background 0.2s ease, box-shadow 0.2s ease;
+    }
+
     /* Toast */
     @keyframes toastIn {
       from { opacity: 0; transform: translate(-50%, 12px); }
@@ -381,7 +387,7 @@
         <div class="min-w-0">
           <div class="flex items-center gap-1.5 min-w-0">
             <input id="app-title-input" type="text" value="Planner" maxlength="32" aria-label="App name" title="Tap to rename" class="bg-transparent font-bold text-base leading-tight tracking-tight text-main outline-none min-w-0 max-w-[155px] sm:max-w-[240px] truncate rounded px-1 -ml-1 focus:ring-1 focus:ring-[var(--accent)]" />
-            <span id="app-version-badge" class="text-[10px] font-semibold px-1.5 py-0.5 rounded-md subtle-bg text-mut border border-theme shrink-0 select-none">v1.10</span>
+            <span id="app-version-badge" class="text-[10px] font-semibold px-1.5 py-0.5 rounded-md subtle-bg text-mut border border-theme shrink-0 select-none">v1.12</span>
           </div>
           <p id="save-status" class="text-xs text-mut leading-tight truncate">Saved locally</p>
         </div>
@@ -486,6 +492,9 @@
             </button>
             <button id="btn-copy-day" type="button" class="btn-ghost p-1.5 rounded-lg" title="Copy note" aria-label="Copy note">
               <i data-lucide="copy" class="w-4 h-4"></i>
+            </button>
+            <button id="btn-clear-day" type="button" class="btn-ghost p-1.5 rounded-lg hover:text-red-400" title="Clear note" aria-label="Clear note">
+              <i data-lucide="eraser" class="w-4 h-4"></i>
             </button>
           </div>
         </div>
@@ -600,8 +609,11 @@
               </div>
 
               <div class="flex items-center gap-1 shrink-0">
-                <button id="btn-copy-standalone" type="button" class="btn-ghost p-1.5 rounded-lg" title="Copy notepad as Markdown" aria-label="Copy notepad">
+                <button id="btn-copy-standalone" type="button" class="btn-ghost p-1.5 rounded-lg" title="Copy note as Markdown" aria-label="Copy note">
                   <i data-lucide="copy" class="w-4 h-4"></i>
+                </button>
+                <button id="btn-clear-standalone" type="button" class="btn-ghost p-1.5 rounded-lg hover:text-red-400" title="Clear note contents" aria-label="Clear note contents">
+                  <i data-lucide="eraser" class="w-4 h-4"></i>
                 </button>
                 <button id="btn-delete-standalone" type="button" class="btn-ghost p-1.5 rounded-lg hover:text-red-500" title="Delete notepad" aria-label="Delete notepad">
                   <i data-lucide="trash-2" class="w-4 h-4"></i>
@@ -1395,6 +1407,7 @@
       let actionSheetNotepadId = null;
       let calendarColorFilter = 'all';
       let globalSearchScope = 'all';
+      let activeSearchHighlight = null; // { scope: 'daily'|'standalone', targetId, blockId, query }
       let activeWeeklyTemplateDay = 1;
       let toastTimer = null;
       let activeTemplatesTab = 'daily';
@@ -2211,6 +2224,21 @@
       }
 
       let pendingFocusCaretPos = null;
+      let allBlocksSelectedScope = null;
+
+      function setAllBlocksSelectedVisual(scope) {
+        allBlocksSelectedScope = scope;
+        const containerId = scope === 'standalone' ? 'standalone-blocks' : 'notepad-blocks';
+        document.querySelectorAll('#notepad-blocks > div, #standalone-blocks > div').forEach(el => {
+          el.classList.remove('search-hit-row');
+        });
+        if (!scope) return;
+        const cont = document.getElementById(containerId);
+        if (!cont) return;
+        Array.from(cont.children).forEach((el, idx, arr) => {
+          if (idx < arr.length - 1) el.classList.add('search-hit-row');
+        });
+      }
 
       function updateFormatToolbarHighlight(scope, activeType) {
         const prefix = scope === 'standalone' ? 'btn-sa-add-' : 'btn-add-';
@@ -2236,7 +2264,7 @@
       }
 
       // Reusable Organic Document Renderer (seamless text, checkboxes, bullets, headings & dividers)
-      function renderBlocksInto({ container, blocks, isEditing, scope, onUnlockEdit, onChange, focusBlockId, emptyTemplateAction, emptyStartAction }) {
+      function renderBlocksInto({ container, blocks, isEditing, scope, targetId, onUnlockEdit, onChange, focusBlockId, emptyTemplateAction, emptyStartAction }) {
         container.innerHTML = '';
 
         if (!isEditing) {
@@ -2319,12 +2347,41 @@
             viewEl.className = 'note-text-view' +
               (block.type === 'checkbox' && block.checked ? ' checked-text' : '') +
               (block.type === 'heading' ? ' heading-text' : '');
-            viewEl.textContent = block.text || '';
-            if (!block.text && block.type === 'checkbox') {
-              viewEl.innerHTML = '&nbsp;';
+
+            const isSearchHit = !!(
+              activeSearchHighlight &&
+              activeSearchHighlight.scope === scope &&
+              activeSearchHighlight.targetId === targetId &&
+              activeSearchHighlight.query &&
+              block.text &&
+              (
+                activeSearchHighlight.blockId === block.id ||
+                block.text.toLowerCase().includes(activeSearchHighlight.query.toLowerCase())
+              )
+            );
+
+            if (isSearchHit) {
+              viewEl.innerHTML = highlightAllMatches(block.text, activeSearchHighlight.query);
+              row.classList.add('search-hit-row', 'cursor-pointer');
+              row.dataset.searchHit = activeSearchHighlight.blockId === block.id ? 'primary' : 'match';
+              row.addEventListener('click', () => {
+                if (activeSearchHighlight) {
+                  activeSearchHighlight = null;
+                  if (scope === 'standalone') renderStandaloneView();
+                  else renderNotepad();
+                }
+              });
+            } else {
+              viewEl.textContent = block.text || '';
+              if (!block.text && block.type === 'checkbox') {
+                viewEl.innerHTML = '&nbsp;';
+              }
             }
 
-            attachDoubleTap(viewEl, () => onUnlockEdit(block.id));
+            attachDoubleTap(viewEl, () => {
+              activeSearchHighlight = null;
+              onUnlockEdit(block.id);
+            });
 
             row.appendChild(viewEl);
           } else {
@@ -2536,8 +2593,21 @@
                     try { nextTa.setSelectionRange(0, 0); } catch (err) {}
                   }
                 }
+              } else if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'a') {
+                const alreadyFull = (selStart === 0 && selEnd === ta.value.length) || ta.value.length === 0;
+                if (alreadyFull && blocks.length > 1) {
+                  e.preventDefault();
+                  setAllBlocksSelectedVisual(scope);
+                }
+              } else if (allBlocksSelectedScope === scope && (e.key === 'Backspace' || e.key === 'Delete')) {
+                e.preventDefault();
+                if (scope === 'standalone') clearStandaloneNoteContents();
+                else clearDailyNote();
               } else if (e.key === 'Escape') {
+                if (allBlocksSelectedScope) setAllBlocksSelectedVisual(null);
                 finishAllEditing();
+              } else if (allBlocksSelectedScope && !e.metaKey && !e.ctrlKey && !e.altKey && !e.shiftKey) {
+                setAllBlocksSelectedVisual(null);
               }
             });
 
@@ -2703,6 +2773,7 @@
           blocks,
           isEditing: isEditingDailyNote,
           scope: 'daily',
+          targetId: state.selectedDate,
           focusBlockId,
           onUnlockEdit: (blkId) => {
             isEditingDailyNote = true;
@@ -2870,16 +2941,26 @@
       function applyDailyTemplate() {
         const active = getActiveDailyTemplate();
         if (!active) return;
-        const blocks = ensureDayBlocks(state.selectedDate);
+        const key = state.selectedDate;
+        const blocks = ensureDayBlocks(key);
+        const prevBackup = JSON.parse(JSON.stringify(blocks));
         const newBlocks = parseTemplateToBlocks(active.text);
         if (newBlocks.length === 0) { showToast('Template is empty'); return; }
-        state.notes[state.selectedDate] = blocks.concat(newBlocks);
+        state.notes[key] = blocks.concat(newBlocks);
         recordUndoPoint();
         saveState();
         renderCalendar();
         renderNotepad();
         if (window.lucide) lucide.createIcons();
-        showToast(`Inserted "${active.name}"`);
+        showDeleteUndoBar(`Applied "${active.name}"`, () => {
+          state.notes[key] = prevBackup;
+          recordUndoPoint();
+          saveState();
+          renderCalendar();
+          renderNotepad();
+          if (window.lucide) lucide.createIcons();
+          showToast('Template undone');
+        });
       }
 
       // Weekly Templates Manager
@@ -3489,6 +3570,7 @@
           blocks: activeNote.blocks,
           isEditing: isEditingStandalone,
           scope: 'standalone',
+          targetId: activeNote.id,
           focusBlockId,
           onUnlockEdit: (blkId) => {
             isEditingStandalone = true;
@@ -3539,6 +3621,24 @@
         const idx = text.toLowerCase().indexOf(query.toLowerCase());
         if (idx === -1) return safe;
         return `${escapeHtml(text.slice(0, idx))}<span class="search-hl">${escapeHtml(text.slice(idx, idx + query.length))}</span>${escapeHtml(text.slice(idx + query.length))}`;
+      }
+
+      function highlightAllMatches(text, query) {
+        if (!query || !text) return escapeHtml(text || '');
+        const lower = text.toLowerCase();
+        const qLower = query.toLowerCase();
+        let out = '';
+        let pos = 0;
+        let idx = lower.indexOf(qLower, pos);
+        if (idx === -1) return escapeHtml(text);
+        while (idx !== -1) {
+          out += escapeHtml(text.slice(pos, idx));
+          out += `<span class="search-hl">${escapeHtml(text.slice(idx, idx + query.length))}</span>`;
+          pos = idx + query.length;
+          idx = lower.indexOf(qLower, pos);
+        }
+        out += escapeHtml(text.slice(pos));
+        return out;
       }
 
       function renderGlobalSearch() {
@@ -3592,9 +3692,14 @@
                     state.viewYear = d.getFullYear();
                     state.viewMonth = d.getMonth();
                     isEditingDailyNote = false;
+                    activeSearchHighlight = { scope: 'daily', targetId: dateKey, blockId: b.id, query: q };
                     closeModal('modal-search');
                     saveState();
                     renderAll();
+                    requestAnimationFrame(() => {
+                      const hit = document.querySelector('#notepad-blocks [data-search-hit="primary"], #notepad-blocks [data-search-hit="match"]');
+                      if (hit) hit.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    });
                   }
                 });
               }
@@ -3633,17 +3738,25 @@
             const blockHits = (n.blocks || []).filter(b => b.text && b.text.toLowerCase().includes(qLower));
             if (titleHit || blockHits.length > 0) {
               matches.push({
-                kind: `Notepad · ${(n.group || 'Ungrouped')}`,
-                title: n.title || 'Untitled Notepad',
-                snippet: blockHits.length > 0 ? blockHits[0].text : 'Matched notepad title or group',
+                kind: `Note · ${(n.group || 'Ungrouped')}`,
+                title: n.title || 'Untitled Note',
+                snippet: blockHits.length > 0 ? blockHits[0].text : 'Matched note title or folder',
                 color: getColorHex(n.color),
                 action: () => {
                   state.activeView = 'notepads';
                   state.selectedStandaloneId = n.id;
+                  mobileNotepadsPane = 'editor';
                   isEditingStandalone = false;
+                  activeSearchHighlight = blockHits.length > 0
+                    ? { scope: 'standalone', targetId: n.id, blockId: blockHits[0].id, query: q }
+                    : null;
                   closeModal('modal-search');
                   saveState();
                   renderAll();
+                  requestAnimationFrame(() => {
+                    const hit = document.querySelector('#standalone-blocks [data-search-hit="primary"], #standalone-blocks [data-search-hit="match"]');
+                    if (hit) hit.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                  });
                 }
               });
             }
@@ -4691,9 +4804,65 @@ ${payload}
       document.getElementById('btn-apply-weekly-template').addEventListener('click', applyWeeklyTemplateToDisplayedWeek);
       document.getElementById('btn-apply-weekly-month').addEventListener('click', applyWeeklyTemplateToDisplayedMonth);
 
+      function clearDailyNote() {
+        const key = state.selectedDate;
+        const blocks = ensureDayBlocks(key);
+        if (!blocks || blocks.length === 0) return;
+        const backup = JSON.parse(JSON.stringify(blocks));
+        state.notes[key] = [];
+        isEditingDailyNote = false;
+        activeSearchHighlight = null;
+        allBlocksSelectedScope = null;
+        recordUndoPoint();
+        saveState();
+        renderCalendar();
+        renderNotepad();
+        updateUndoRedoBar();
+        if (window.lucide) lucide.createIcons();
+        showDeleteUndoBar('Note cleared', () => {
+          state.notes[key] = backup;
+          recordUndoPoint();
+          saveState();
+          renderCalendar();
+          renderNotepad();
+          if (window.lucide) lucide.createIcons();
+          showToast('Note restored');
+        });
+      }
+
+      function clearStandaloneNoteContents() {
+        const activeNote = getActiveStandaloneNote();
+        if (!activeNote || !activeNote.blocks || activeNote.blocks.length === 0) return;
+        const targetNoteId = activeNote.id;
+        const backup = JSON.parse(JSON.stringify(activeNote.blocks));
+        activeNote.blocks = [];
+        activeNote.updatedAt = new Date().toISOString();
+        isEditingStandalone = false;
+        activeSearchHighlight = null;
+        allBlocksSelectedScope = null;
+        recordUndoPoint();
+        saveState();
+        renderStandaloneView();
+        updateUndoRedoBar();
+        if (window.lucide) lucide.createIcons();
+        showDeleteUndoBar('Note cleared', () => {
+          const target = state.standaloneNotes.find(n => n.id === targetNoteId);
+          if (!target) return;
+          target.blocks = backup;
+          target.updatedAt = new Date().toISOString();
+          recordUndoPoint();
+          saveState();
+          renderStandaloneView();
+          if (window.lucide) lucide.createIcons();
+          showToast('Note restored');
+        });
+      }
+
       document.getElementById('btn-copy-day').addEventListener('click', () => {
         copyToClipboard(formatDayMarkdown(state.selectedDate), 'Copied day’s note');
       });
+      document.getElementById('btn-clear-day').addEventListener('click', clearDailyNote);
+      document.getElementById('btn-clear-standalone').addEventListener('click', clearStandaloneNoteContents);
       [
         ['btn-add-checkbox', 'checkbox', true],
         ['btn-add-bullet', 'bullet', true],

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'planner-pwa-v10';
+const CACHE_NAME = 'planner-pwa-v12';
 const APP_SHELL = [
   './',
   './index.html',
