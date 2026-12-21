@@ -15,7 +15,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Planner" />
-  <title>Planner — Weekly &amp; Monthly Calendar + Notepads</title>
+  <title>Planner — Weekly &amp; Monthly Calendar + Notes</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
   <style>
@@ -527,10 +527,10 @@
         <div class="px-4 py-3 border-b border-theme flex items-center justify-between gap-2">
           <div class="flex items-center gap-2 min-w-0">
             <i data-lucide="notebook-pen" class="w-4 h-4 shrink-0" style="color: var(--accent);"></i>
-            <h2 class="font-bold text-sm tracking-tight truncate">Notepads</h2>
+            <h2 class="font-bold text-sm tracking-tight truncate">Notes</h2>
           </div>
           <div class="flex items-center gap-1.5 shrink-0">
-            <button id="btn-sa-color-filter" type="button" class="btn-soft relative p-1.5 rounded-lg inline-flex items-center justify-center" aria-label="Filter notepads by color" title="Filter notepads by color">
+            <button id="btn-sa-color-filter" type="button" class="btn-soft relative p-1.5 rounded-lg inline-flex items-center justify-center" aria-label="Filter notes by color" title="Filter notes by color">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
                 <path d="M12 2.5C6.75 2.5 2.5 6.55 2.5 11.6c0 4.65 3.6 8.9 8.5 8.9 1.55 0 2.55-.85 2.55-2.05 0-.55-.22-1.02-.52-1.38-.28-.34-.43-.72-.43-1.12 0-.98.8-1.75 1.85-1.75h2.25c2.7 0 4.8-2.02 4.8-4.55 0-4.08-4.18-7.15-9.5-7.15Z" stroke="currentColor" stroke-width="1.8" fill="currentColor" fill-opacity="0.14"/>
                 <circle cx="7.4" cy="10.4" r="1.45" fill="#FF3847"/>
@@ -550,9 +550,9 @@
         </div>
 
         <div class="p-2.5 border-b border-theme space-y-2">
-          <input id="standalone-search" type="text" placeholder="Filter notepads..." class="w-full px-3 py-1.5 rounded-xl border border-theme subtle-bg text-main text-xs outline-none" />
+          <input id="standalone-search" type="text" placeholder="Filter notes..." class="w-full px-3 py-1.5 rounded-xl border border-theme subtle-bg text-main text-xs outline-none" />
           <div class="flex items-center justify-between gap-1.5">
-            <select id="standalone-sort-select" aria-label="Sort notepads" class="flex-1 min-w-0 px-2.5 py-1 rounded-lg border border-theme subtle-bg text-main text-[11px] font-semibold outline-none cursor-pointer">
+            <select id="standalone-sort-select" aria-label="Sort notes" class="flex-1 min-w-0 px-2.5 py-1 rounded-lg border border-theme subtle-bg text-main text-[11px] font-semibold outline-none cursor-pointer">
               <option value="default">Sort: Default</option>
               <option value="recent">Sort: Last Edited</option>
               <option value="title">Sort: A–Z</option>
@@ -588,7 +588,7 @@
           <!-- Standalone Header -->
           <div class="px-4 py-3 border-b border-theme space-y-2.5">
             <div class="flex items-center justify-between gap-2">
-              <button id="btn-sa-mobile-back" type="button" class="md:hidden btn-soft px-2 py-1 rounded-lg text-xs font-semibold inline-flex items-center gap-1 shrink-0" aria-label="Back to notepads list">
+              <button id="btn-sa-mobile-back" type="button" class="md:hidden btn-soft px-2 py-1 rounded-lg text-xs font-semibold inline-flex items-center gap-1 shrink-0" aria-label="Back to notes list">
                 <i data-lucide="chevron-left" class="w-3.5 h-3.5"></i>
                 <span>Notes</span>
               </button>
@@ -696,7 +696,7 @@
       </button>
       <button id="nav-notepads" type="button" class="footer-nav-btn rounded-xl py-1.5 px-2 flex flex-col items-center justify-center gap-0.5 text-[11px] font-semibold">
         <i data-lucide="notebook-pen" class="w-4 h-4"></i>
-        <span>Notepads</span>
+        <span>Notes</span>
       </button>
       <button id="nav-search" type="button" class="footer-nav-btn rounded-xl py-1.5 px-2 flex flex-col items-center justify-center gap-0.5 text-[11px] font-semibold">
         <i data-lucide="search" class="w-4 h-4"></i>
@@ -1514,34 +1514,123 @@
         }
       }
 
-      let editBackGuardActive = false;
+      let appBackGuardActive = false;
+      let suppressNextPopstate = false;
+      const BACK_MODAL_PRIORITY = [
+        'modal-recurring-scope',
+        'modal-notepad-actions',
+        'modal-event',
+        'modal-template',
+        'modal-appearance',
+        'modal-backup',
+        'modal-search'
+      ];
 
-      function syncEditBackGuard() {
-        const editingNow = isEditingDailyNote || isEditingStandalone;
-        if (editingNow && !editBackGuardActive) {
+      function getTopOpenModalId() {
+        for (let i = 0; i < BACK_MODAL_PRIORITY.length; i++) {
+          const el = document.getElementById(BACK_MODAL_PRIORITY[i]);
+          if (el && !el.classList.contains('hidden')) return BACK_MODAL_PRIORITY[i];
+        }
+        return null;
+      }
+
+      function isColorPopoverOpen() {
+        const pop = document.getElementById('sa-color-filter-popover');
+        return !!(pop && !pop.classList.contains('hidden'));
+      }
+
+      function hasFocusedTextField() {
+        const ae = document.activeElement;
+        if (!ae) return false;
+        const tag = (ae.tagName || '').toUpperCase();
+        return tag === 'INPUT' || tag === 'TEXTAREA' || ae.isContentEditable;
+      }
+
+      function needsAppBackGuard() {
+        if (getTopOpenModalId()) return true;
+        if (isColorPopoverOpen()) return true;
+        if (isEditingDailyNote || isEditingStandalone) return true;
+        if (hasFocusedTextField()) return true;
+        if (state && state.activeView && state.activeView !== 'calendar') return true;
+        return false;
+      }
+
+      function syncAppBackGuard() {
+        const needed = needsAppBackGuard();
+        if (needed && !appBackGuardActive) {
           try {
-            history.pushState({ plannerEditGuard: true }, '');
-            editBackGuardActive = true;
+            history.pushState({ plannerBackGuard: true }, '');
+            appBackGuardActive = true;
           } catch (e) {}
-        } else if (!editingNow && editBackGuardActive) {
-          editBackGuardActive = false;
+        } else if (!needed && appBackGuardActive) {
+          appBackGuardActive = false;
           try {
-            if (history.state && history.state.plannerEditGuard) {
+            if (history.state && history.state.plannerBackGuard) {
+              suppressNextPopstate = true;
               history.back();
             }
-          } catch (e) {}
+          } catch (e) {
+            suppressNextPopstate = false;
+          }
         }
       }
 
       window.addEventListener('popstate', () => {
-        if (isEditingDailyNote || isEditingStandalone) {
-          editBackGuardActive = false;
+        if (suppressNextPopstate) {
+          suppressNextPopstate = false;
+          return;
+        }
+        appBackGuardActive = false;
+
+        // 1. Close topmost open modal (Search, Event, Templates, Appearance, Backup, etc.)
+        const openModalId = getTopOpenModalId();
+        if (openModalId) {
+          if (document.activeElement && typeof document.activeElement.blur === 'function') {
+            document.activeElement.blur();
+          }
+          closeModal(openModalId);
+          syncAppBackGuard();
+          return;
+        }
+
+        // 2. Close color filter popover
+        if (isColorPopoverOpen()) {
+          document.getElementById('sa-color-filter-popover').classList.add('hidden');
+          renderNav();
+          syncAppBackGuard();
+          return;
+        }
+
+        // 3. Finish note editing / blur active text field
+        if (isEditingDailyNote || isEditingStandalone || hasFocusedTextField()) {
           if (document.activeElement && typeof document.activeElement.blur === 'function') {
             document.activeElement.blur();
           }
           finishAllEditing();
+          syncAppBackGuard();
+          return;
+        }
+
+        // 4. On mobile Notes editor, go back to Notes list
+        if (state.activeView === 'notepads' && mobileNotepadsPane === 'editor' && window.innerWidth < 768) {
+          mobileNotepadsPane = 'list';
+          updateNotepadsMobilePane();
+          syncAppBackGuard();
+          return;
+        }
+
+        // 5. On Notes tab, go back to Calendar tab
+        if (state.activeView !== 'calendar') {
+          state.activeView = 'calendar';
+          saveState();
+          renderAll();
+          syncAppBackGuard();
+          return;
         }
       });
+
+      document.addEventListener('focusin', () => syncAppBackGuard());
+      document.addEventListener('focusout', () => setTimeout(syncAppBackGuard, 0));
 
       function updateUndoRedoBar() {
         const undoBtn = document.getElementById('btn-undo');
@@ -1549,7 +1638,7 @@
         undoBtn.disabled = undoStack.length <= 1;
         redoBtn.disabled = redoStack.length === 0;
         positionMobileUndoBar();
-        syncEditBackGuard();
+        syncAppBackGuard();
       }
 
       if (window.visualViewport) {
@@ -1705,6 +1794,7 @@
           calView.classList.add('hidden');
         }
         updateFooterColorFilterIndicator();
+        syncAppBackGuard();
       }
 
       function updateFooterColorFilterIndicator() {
@@ -1729,7 +1819,7 @@
             if (saBtn) saBtn.title = 'Clear color filter';
           } else {
             saDot.classList.add('hidden');
-            if (saBtn) saBtn.title = 'Filter notepads by color';
+            if (saBtn) saBtn.title = 'Filter notes by color';
           }
         }
       }
@@ -2857,7 +2947,7 @@
         const isCalendar = state.activeView === 'calendar';
         document.getElementById('color-filter-popover-title').textContent = isCalendar
           ? 'Filter Calendar Events by Color'
-          : 'Filter Notepads by Color';
+          : 'Filter Notes by Color';
         const grid = document.getElementById('sa-color-filter-grid');
         grid.innerHTML = '';
 
@@ -3183,7 +3273,7 @@
         if (filtered.length === 0) {
           const empty = document.createElement('p');
           empty.className = 'text-xs text-mut text-center py-6';
-          empty.textContent = 'No notepads match the current filter.';
+          empty.textContent = 'No notes match the current filter.';
           listEl.appendChild(empty);
         } else if (isUngrouped) {
           const section = document.createElement('div');
@@ -3334,7 +3424,7 @@
           { id: 'all', label: 'All' },
           { id: 'daily', label: 'Daily Notes' },
           { id: 'events', label: 'Events' },
-          { id: 'notepads', label: 'Notepads' }
+          { id: 'notepads', label: 'Notes' }
         ].forEach(sc => {
           const active = globalSearchScope === sc.id;
           const btn = document.createElement('button');
@@ -3477,10 +3567,12 @@
       function openModal(id) {
         document.getElementById(id).classList.remove('hidden');
         renderNav();
+        syncAppBackGuard();
       }
       function closeModal(id) {
         document.getElementById(id).classList.add('hidden');
         renderNav();
+        syncAppBackGuard();
       }
 
       function updateRecurrenceModalFields() {
@@ -4170,7 +4262,7 @@ ${payload}
         const keys = Object.keys(vault).sort().reverse();
 
         document.getElementById('backup-stats').innerHTML = `
-          <span><strong>${noteDays}</strong> days · <strong>${eventCount}</strong> events · <strong>${saCount}</strong> notepads</span>
+          <span><strong>${noteDays}</strong> days · <strong>${eventCount}</strong> events · <strong>${saCount}</strong> notes</span>
           <span class="text-[11px] font-semibold" style="color: var(--accent);">${keys.length} daily ${keys.length === 1 ? 'backup' : 'backups'}</span>
         `;
 
