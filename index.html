@@ -483,7 +483,7 @@
         <div class="min-w-0">
           <div class="flex items-center gap-1.5 min-w-0">
             <input id="app-title-input" type="text" value="Planner" maxlength="32" aria-label="App name" title="Tap to rename" class="bg-transparent font-bold text-base leading-tight tracking-tight text-main outline-none min-w-0 max-w-[155px] sm:max-w-[240px] truncate rounded px-1 -ml-1 focus:ring-1 focus:ring-[var(--accent)]" style="width: 8ch;">
-            <span id="app-version-badge" class="text-[10px] font-semibold px-1.5 py-0.5 rounded-md subtle-bg text-mut border border-theme shrink-0 select-none">v1.21</span>
+            <span id="app-version-badge" class="text-[10px] font-semibold px-1.5 py-0.5 rounded-md subtle-bg text-mut border border-theme shrink-0 select-none">v1.23</span>
           </div>
           <p id="save-status" class="text-xs text-mut leading-tight truncate">Saved 2:51 PM</p>
         </div>
@@ -650,6 +650,26 @@
           </div>
         </div>
 
+        <!-- Multi-Select Action Bar (shown when holding a note to select multiple) -->
+        <div id="standalone-select-bar" class="hidden px-2.5 py-2 border-b border-theme subtle-bg flex items-center justify-between gap-1.5">
+          <div class="flex items-center gap-1.5 min-w-0">
+            <button id="btn-sa-cancel-select" type="button" class="btn-ghost p-1 rounded-lg shrink-0" title="Cancel selection" aria-label="Cancel selection">
+              <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="x" class="lucide lucide-x w-3.5 h-3.5"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg>
+            </button>
+            <span id="sa-select-count" class="text-xs font-bold text-main truncate">0 selected</span>
+          </div>
+          <div class="flex items-center gap-1 shrink-0">
+            <button id="btn-sa-select-all" type="button" class="btn-soft px-2 py-1 rounded-lg text-[11px] font-semibold">All</button>
+            <button id="btn-sa-bulk-duplicate" type="button" class="btn-soft px-2 py-1 rounded-lg text-[11px] font-semibold inline-flex items-center gap-1" title="Duplicate selected note">
+              <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="copy" class="lucide lucide-copy w-3 h-3"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"></rect><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path></svg>
+            </button>
+            <button id="btn-sa-bulk-delete" type="button" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold inline-flex items-center gap-1 bg-red-500/20 text-red-400 hover:bg-red-500/30 border border-red-500/30">
+              <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="trash-2" class="lucide lucide-trash-2 w-3 h-3"><path d="M3 6h18"></path><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"></path><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"></path><line x1="10" x2="10" y1="11" y2="17"></line><line x1="14" x2="14" y1="11" y2="17"></line></svg>
+              <span>Delete</span>
+            </button>
+          </div>
+        </div>
+
         <div class="p-2.5 border-b border-theme space-y-2">
           <select id="standalone-sort-select" aria-label="Sort notes" class="w-full px-2.5 py-1.5 rounded-lg border border-theme subtle-bg text-main text-[11px] font-semibold outline-none cursor-pointer">
             <option value="recent">Sort: Last Modified</option>
@@ -672,7 +692,7 @@
         </div>
 
         <div class="tutorial-hint px-3 py-1.5 border-b border-theme subtle-bg text-[11px] text-mut leading-snug">
-          Press &amp; hold any note (or right-click) to duplicate or delete · Tap the palette icon to filter by color
+          Press &amp; hold any note to select multiple, duplicate, or mass delete · Tap the palette icon to filter by color
         </div>
 
         <div id="standalone-list" class="p-2.5 space-y-3 max-h-[calc(100vh-230px)] md:max-h-[540px] overflow-y-auto"><div class="space-y-1"><div class="px-2 flex items-center justify-between text-[11px] font-bold uppercase tracking-wider text-mut">Personal</div><button type="button" class="w-full text-left px-3 py-2 rounded-xl transition border flex items-center gap-2.5 select-none border-transparent hover:bg-white/5"><span class="w-2.5 h-2.5 rounded-full shrink-0" style="background: rgb(255, 136, 192);"></span><div class="min-w-0 flex-1"><p class="text-xs font-bold text-main truncate">Gift &amp; Date Night Ideas 💛</p><p class="text-[11px] text-mut truncate">2 lines · 2:50 PM</p></div></button></div></div>
@@ -934,17 +954,19 @@
     </div>
   </div>
 
-  <!-- MODAL: Unified Templates (Daily & Weekly) -->
+  <!-- MODAL: Templates (Apply to Day / Week / Month) -->
   <div id="modal-template" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4">
     <div class="surface rounded-2xl w-full max-w-lg p-5 space-y-4 max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between gap-2">
         <h3 class="font-bold text-base">Templates</h3>
-        <div class="flex items-center gap-1.5">
-          <button id="btn-new-daily-template" type="button" class="btn-soft px-2.5 py-1 rounded-lg text-xs font-semibold inline-flex items-center gap-1">
-            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="plus" class="lucide lucide-plus w-3.5 h-3.5"><path d="M5 12h14"></path><path d="M12 5v14"></path></svg>
-            <span>New</span>
+        <div class="flex items-center gap-1">
+          <button id="btn-tpl-undo" type="button" class="btn-ghost p-1.5 rounded-lg disabled:opacity-35 disabled:pointer-events-none" title="Undo template edit" aria-label="Undo template edit" disabled>
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="undo-2" class="lucide lucide-undo-2 w-4 h-4"><path d="M9 14 4 9l5-5"></path><path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5a5.5 5.5 0 0 1-5.5 5.5H11"></path></svg>
           </button>
-          <button id="btn-new-weekly-template" type="button" class="hidden btn-soft px-2.5 py-1 rounded-lg text-xs font-semibold inline-flex items-center gap-1">
+          <button id="btn-tpl-redo" type="button" class="btn-ghost p-1.5 rounded-lg disabled:opacity-35 disabled:pointer-events-none" title="Redo template edit" aria-label="Redo template edit" disabled>
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="redo-2" class="lucide lucide-redo-2 w-4 h-4"><path d="m15 14 5-5-5-5"></path><path d="M20 9H9.5A5.5 5.5 0 0 0 4 14.5A5.5 5.5 0 0 0 9.5 20H13"></path></svg>
+          </button>
+          <button id="btn-new-weekly-template" type="button" class="btn-soft px-2.5 py-1 rounded-lg text-xs font-semibold inline-flex items-center gap-1">
             <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="plus" class="lucide lucide-plus w-3.5 h-3.5"><path d="M5 12h14"></path><path d="M12 5v14"></path></svg>
             <span>New</span>
           </button>
@@ -954,52 +976,27 @@
         </div>
       </div>
 
-      <!-- Daily / Weekly Switcher -->
-      <div class="grid grid-cols-2 gap-1 p-1 rounded-xl subtle-bg border border-theme">
-        <button id="tab-templates-daily" type="button" class="py-1.5 rounded-lg text-xs font-semibold transition btn-accent">Daily</button>
-        <button id="tab-templates-weekly" type="button" class="py-1.5 rounded-lg text-xs font-semibold transition btn-ghost">Weekly</button>
-      </div>
-
-      <!-- Daily Templates Pane -->
-      <div id="templates-daily-pane" class="space-y-3.5">
-        <div id="daily-template-tabs" class="flex flex-wrap items-center gap-1.5"></div>
-        <div class="space-y-2.5">
-          <input id="daily-template-name-input" type="text" placeholder="Template name" class="w-full px-3 py-2 rounded-xl border border-theme subtle-bg text-main text-sm font-semibold outline-none">
-          <textarea id="template-editor" rows="8" placeholder="# Heading
-[ ] Checkbox
-* Bullet
----" class="w-full p-3 rounded-xl border border-theme subtle-bg text-main text-sm font-mono outline-none leading-relaxed"></textarea>
-        </div>
-        <div id="daily-template-pos-wrap" class="flex items-center justify-between gap-2 pt-1 border-t border-theme">
-          <label for="daily-template-insert-pos" class="text-xs font-semibold text-sec shrink-0">Insert at</label>
-          <select id="daily-template-insert-pos" aria-label="Template insert position" class="flex-1 min-w-0 max-w-[260px] px-2.5 py-1.5 rounded-lg border border-theme subtle-bg text-main text-xs font-medium outline-none cursor-pointer"></select>
-        </div>
-        <div class="flex items-center justify-between gap-2 pt-1">
-          <button id="btn-delete-daily-template" type="button" class="text-xs font-semibold text-red-400 hover:underline">Delete</button>
-          <div class="flex items-center gap-2">
-            <button id="btn-save-template" type="button" class="btn-soft px-3.5 py-2 rounded-xl text-xs font-semibold">Save</button>
-            <button id="btn-insert-daily-template" type="button" class="btn-accent px-4 py-2 rounded-xl text-xs font-semibold">Insert into Day</button>
-          </div>
-        </div>
-      </div>
-
-      <!-- Weekly Templates Pane -->
-      <div id="templates-weekly-pane" class="hidden space-y-3.5">
+      <div id="templates-weekly-pane" class="space-y-3.5">
         <div id="weekly-template-tabs" class="flex flex-wrap items-center gap-1.5"></div>
         <div class="space-y-2.5">
-          <input id="weekly-template-name-input" type="text" placeholder="Weekly template name" class="w-full px-3 py-2 rounded-xl border border-theme subtle-bg text-main text-sm font-semibold outline-none">
+          <input id="weekly-template-name-input" type="text" placeholder="Template name" class="w-full px-3 py-2 rounded-xl border border-theme subtle-bg text-main text-sm font-semibold outline-none">
           <div id="weekly-template-day-tabs" class="grid grid-cols-7 gap-1"></div>
           <textarea id="weekly-template-day-editor" rows="7" placeholder="# Heading
 [ ] Checkbox
 * Bullet
 ---" class="w-full p-3 rounded-xl border border-theme subtle-bg text-main text-sm font-mono outline-none leading-relaxed"></textarea>
         </div>
+        <div id="template-pos-wrap" class="flex items-center justify-between gap-2 pt-1 border-t border-theme">
+          <label for="template-insert-pos" class="text-xs font-semibold text-sec shrink-0">Insert at (Day)</label>
+          <select id="template-insert-pos" aria-label="Template insert position" class="flex-1 min-w-0 max-w-[220px] px-2.5 py-1.5 rounded-lg border border-theme subtle-bg text-main text-xs font-medium outline-none cursor-pointer"></select>
+        </div>
         <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
           <button id="btn-delete-weekly-template" type="button" class="text-xs font-semibold text-red-400 hover:underline">Delete</button>
           <div class="flex flex-wrap items-center gap-1.5 ml-auto">
             <button id="btn-save-weekly-template" type="button" class="btn-soft px-3 py-2 rounded-xl text-xs font-semibold">Save</button>
+            <button id="btn-apply-weekly-day" type="button" class="btn-accent px-3.5 py-2 rounded-xl text-xs font-semibold">Apply to Day</button>
             <button id="btn-apply-weekly-template" type="button" class="btn-soft px-3 py-2 rounded-xl text-xs font-semibold">Apply to Week</button>
-            <button id="btn-apply-weekly-month" type="button" class="btn-accent px-3.5 py-2 rounded-xl text-xs font-semibold">Apply to Month</button>
+            <button id="btn-apply-weekly-month" type="button" class="btn-soft px-3 py-2 rounded-xl text-xs font-semibold">Apply to Month</button>
           </div>
         </div>
       </div>
@@ -1528,6 +1525,8 @@
       let standaloneGroupFilter = 'all';
       let standaloneColorFilter = 'all';
       let mobileNotepadsPane = 'list';
+      let isStandaloneSelectMode = false;
+      let selectedStandaloneIds = new Set();
       let actionSheetNotepadId = null;
       let calendarColorFilter = 'all';
       let globalSearchScope = 'all';
@@ -1560,27 +1559,7 @@
         pendingDeleteUndoFn = null;
       }
 
-      function setTemplatesModalTab(tab) {
-        if (activeTemplatesTab === 'daily') saveActiveDailyTemplateFields();
-        else saveActiveWeeklyTemplateFields();
-        activeTemplatesTab = tab;
-        const isDaily = tab === 'daily';
-        document.getElementById('templates-daily-pane').classList.toggle('hidden', !isDaily);
-        document.getElementById('templates-weekly-pane').classList.toggle('hidden', isDaily);
-        document.getElementById('btn-new-daily-template').classList.toggle('hidden', !isDaily);
-        document.getElementById('btn-new-weekly-template').classList.toggle('hidden', isDaily);
-        const dTab = document.getElementById('tab-templates-daily');
-        const wTab = document.getElementById('tab-templates-weekly');
-        dTab.className = `py-1.5 rounded-lg text-xs font-semibold transition ${isDaily ? 'btn-accent' : 'btn-ghost'}`;
-        wTab.className = `py-1.5 rounded-lg text-xs font-semibold transition ${!isDaily ? 'btn-accent' : 'btn-ghost'}`;
-        if (isDaily) {
-          renderDailyTemplatesModal();
-        } else {
-          activeWeeklyTemplateDay = fromDateKey(state.selectedDate).getDay();
-          renderWeeklyTemplatesModal();
-        }
-        if (window.lucide) lucide.createIcons();
-      }
+
 
       // Undo / Redo History Stack
       const MAX_HISTORY = 50;
@@ -1689,6 +1668,7 @@
       function getDesiredBackGuardDepth() {
         let depth = 0;
         if (state && state.activeView && state.activeView !== 'calendar') depth += 1;
+        if (state && state.activeView === 'notepads' && isStandaloneSelectMode) depth += 1;
         if (state && state.activeView === 'notepads' && mobileNotepadsPane === 'editor' && window.innerWidth < 768) depth += 1;
         if (isEditingDailyNote || isEditingStandalone || hasFocusedTextField()) depth += 1;
         if (isColorPopoverOpen()) depth += 1;
@@ -1752,6 +1732,13 @@
             document.activeElement.blur();
           }
           finishAllEditing();
+          syncAppBackGuard(false);
+          return;
+        }
+
+        // 3b. Exit Notes multi-select mode
+        if (state.activeView === 'notepads' && isStandaloneSelectMode) {
+          exitStandaloneSelectMode();
           syncAppBackGuard(false);
           return;
         }
@@ -1954,7 +1941,7 @@
         const isDesktop = window.innerWidth >= 768;
         const hasActive = !!getActiveStandaloneNote();
         const inMobileEditor = !isDesktop && mobileNotepadsPane === 'editor' && hasActive;
-        const show = inNotes && !modalOpen && !inMobileEditor;
+        const show = inNotes && !modalOpen && !inMobileEditor && !isStandaloneSelectMode;
         fab.classList.toggle('hidden', !show);
       }
 
@@ -2369,6 +2356,7 @@
       let pendingFocusCaretPos = null;
       let allBlocksSelectedScope = null;
       let lastDailyCaretBlockIndex = null;
+      let lastDailyCaretDateKey = null;
 
       function setAllBlocksSelectedVisual(scope) {
         allBlocksSelectedScope = scope;
@@ -2818,7 +2806,10 @@
           if (scope === 'daily' && first) {
             const allLines = Array.from(editorEl.querySelectorAll('.doc-line'));
             const idx = allLines.indexOf(first);
-            if (idx >= 0) lastDailyCaretBlockIndex = idx;
+            if (idx >= 0) {
+              lastDailyCaretBlockIndex = idx;
+              lastDailyCaretDateKey = state.selectedDate;
+            }
           }
         };
 
@@ -3398,7 +3389,8 @@
 
         if (isEditingDailyNote) {
           const card = document.getElementById('daily-notepad-card');
-          if (card && !card.contains(e.target)) {
+          const tplModal = document.getElementById('modal-template');
+          if (card && !card.contains(e.target) && (!tplModal || !tplModal.contains(e.target))) {
             isEditingDailyNote = false;
             recordUndoPoint();
             saveState();
@@ -3475,7 +3467,7 @@
             updateUndoRedoBar();
             if (window.lucide) lucide.createIcons();
           },
-          emptyTemplateAction: applyDailyTemplate,
+          emptyTemplateAction: applyWeeklyDayTemplate,
           emptyStartAction: () => {
             isEditingDailyNote = true;
             addBlock('text', '', true);
@@ -3595,55 +3587,37 @@
         return out;
       }
 
-      function getActiveDailyTemplate() {
-        return state.dailyTemplates.find(t => t.id === state.activeDailyTemplateId) || state.dailyTemplates[0];
-      }
-
-      function renderDailyTemplatesModal() {
-        const tabs = document.getElementById('daily-template-tabs');
-        tabs.innerHTML = '';
-        const active = getActiveDailyTemplate();
-        state.dailyTemplates.forEach(t => {
-          const isAct = active && t.id === active.id;
-          const btn = document.createElement('button');
-          btn.type = 'button';
-          btn.className = `px-2.5 py-1 rounded-lg text-xs font-semibold transition ${isAct ? 'btn-accent' : 'btn-soft'}`;
-          btn.textContent = t.name || 'Untitled';
-          btn.addEventListener('click', () => {
-            saveActiveDailyTemplateFields();
-            state.activeDailyTemplateId = t.id;
-            saveState();
-            renderDailyTemplatesModal();
-          });
-          tabs.appendChild(btn);
+      function expandBlocksToVisualLines(blocks) {
+        const lines = [];
+        (blocks || []).forEach(b => {
+          if ((b.type || 'text') === 'text' && (b.text || '').includes('\n')) {
+            (b.text || '').split('\n').forEach(seg => {
+              lines.push({ id: uid(), type: 'text', text: seg, checked: false });
+            });
+          } else {
+            lines.push({ id: b.id || uid(), type: b.type || 'text', text: b.text || '', checked: !!b.checked });
+          }
         });
-        if (active) {
-          document.getElementById('daily-template-name-input').value = active.name || '';
-          document.getElementById('template-editor').value = active.text || '';
-        }
-        document.getElementById('btn-delete-daily-template').classList.toggle('hidden', state.dailyTemplates.length <= 1);
+        return lines;
       }
 
-      function saveActiveDailyTemplateFields() {
-        const active = getActiveDailyTemplate();
-        if (!active) return;
-        active.name = document.getElementById('daily-template-name-input').value.trim() || 'Untitled';
-        active.text = document.getElementById('template-editor').value;
-      }
-
-      function renderDailyTemplateInsertPos() {
-        const wrap = document.getElementById('daily-template-pos-wrap');
-        const sel = document.getElementById('daily-template-insert-pos');
+      function renderTemplateInsertPos() {
+        const wrap = document.getElementById('template-pos-wrap');
+        const sel = document.getElementById('template-insert-pos');
         if (!wrap || !sel) return;
         const blocks = ensureDayBlocks(state.selectedDate);
-        const hasContent = blocks.some(b => b.type === 'divider' || (b.text && b.text.trim()));
+        const visualLines = expandBlocksToVisualLines(blocks);
+        const hasContent = visualLines.some(b => b.type === 'divider' || (b.text && b.text.trim()));
         if (!hasContent) {
           wrap.classList.add('hidden');
           sel.innerHTML = '<option value="bottom">Bottom of Note</option>';
           return;
         }
         wrap.classList.remove('hidden');
-        const hasCursor = isEditingDailyNote && lastDailyCaretBlockIndex !== null && lastDailyCaretBlockIndex >= 0 && lastDailyCaretBlockIndex < blocks.length;
+        const hasCursor = lastDailyCaretDateKey === state.selectedDate
+          && lastDailyCaretBlockIndex !== null
+          && lastDailyCaretBlockIndex >= 0
+          && lastDailyCaretBlockIndex < visualLines.length;
         sel.innerHTML = `
           <option value="cursor"${hasCursor ? ' selected' : ''}>At Cursor</option>
           <option value="top">Top of Note</option>
@@ -3651,37 +3625,42 @@
         `;
       }
 
-      function applyDailyTemplate() {
-        const active = getActiveDailyTemplate();
+      function applyWeeklyDayTemplate() {
+        saveActiveWeeklyTemplateFields();
+        const active = getActiveWeeklyTemplate();
         if (!active) return;
+        const dayText = (active.days && active.days[activeWeeklyTemplateDay]) || '';
+        const newBlocks = parseTemplateToBlocks(dayText);
+        if (newBlocks.length === 0) { showToast(`${DAY_FULL[activeWeeklyTemplateDay]} template is empty`); return; }
+
         const key = state.selectedDate;
         const blocks = ensureDayBlocks(key);
         const prevBackup = JSON.parse(JSON.stringify(blocks));
-        const newBlocks = parseTemplateToBlocks(active.text);
-        if (newBlocks.length === 0) { showToast('Template is empty'); return; }
+        const visualLines = expandBlocksToVisualLines(blocks);
+        const hasContent = visualLines.some(b => b.type === 'divider' || (b.text && b.text.trim()));
 
-        const posEl = document.getElementById('daily-template-insert-pos');
+        const posEl = document.getElementById('template-insert-pos');
         const posVal = posEl ? posEl.value : 'bottom';
-        const hasContent = blocks.some(b => b.type === 'divider' || (b.text && b.text.trim()));
 
         if (!hasContent) {
           state.notes[key] = newBlocks;
         } else if (posVal === 'top') {
-          state.notes[key] = newBlocks.concat(blocks);
-        } else if (posVal === 'cursor' && lastDailyCaretBlockIndex !== null && lastDailyCaretBlockIndex >= 0 && lastDailyCaretBlockIndex < blocks.length) {
-          const next = blocks.slice();
+          state.notes[key] = newBlocks.concat(visualLines);
+        } else if (posVal === 'cursor' && lastDailyCaretDateKey === key && lastDailyCaretBlockIndex !== null && lastDailyCaretBlockIndex >= 0 && lastDailyCaretBlockIndex < visualLines.length) {
+          const next = visualLines.slice();
           next.splice(lastDailyCaretBlockIndex + 1, 0, ...newBlocks);
           state.notes[key] = next;
         } else {
-          state.notes[key] = blocks.concat(newBlocks);
+          state.notes[key] = visualLines.concat(newBlocks);
         }
 
         recordUndoPoint();
         saveState();
+        closeModal('modal-template');
         renderCalendar();
         renderNotepad();
         if (window.lucide) lucide.createIcons();
-        showDeleteUndoBar(`Applied "${active.name}"`, () => {
+        showDeleteUndoBar(`Applied ${DAY_SHORT[activeWeeklyTemplateDay]} template`, () => {
           state.notes[key] = prevBackup;
           recordUndoPoint();
           saveState();
@@ -3695,6 +3674,67 @@
       // Weekly Templates Manager
       function getActiveWeeklyTemplate() {
         return state.weeklyTemplates.find(t => t.id === state.activeWeeklyTemplateId) || state.weeklyTemplates[0];
+      }
+
+      let tplUndoStack = [''];
+      let tplRedoStack = [];
+      let tplUndoTimer = null;
+
+      function updateTemplateUndoRedoButtons() {
+        const uBtn = document.getElementById('btn-tpl-undo');
+        const rBtn = document.getElementById('btn-tpl-redo');
+        if (uBtn) uBtn.disabled = tplUndoStack.length <= 1;
+        if (rBtn) rBtn.disabled = tplRedoStack.length === 0;
+      }
+
+      function resetTemplateUndoHistory(initialText) {
+        clearTimeout(tplUndoTimer);
+        tplUndoStack = [initialText || ''];
+        tplRedoStack = [];
+        updateTemplateUndoRedoButtons();
+      }
+
+      function pushTemplateUndoPoint() {
+        const ed = document.getElementById('weekly-template-day-editor');
+        if (!ed) return;
+        const val = ed.value;
+        if (tplUndoStack[tplUndoStack.length - 1] === val) return;
+        tplUndoStack.push(val);
+        if (tplUndoStack.length > 80) tplUndoStack.shift();
+        tplRedoStack = [];
+        updateTemplateUndoRedoButtons();
+      }
+
+      function undoTemplateEdit() {
+        clearTimeout(tplUndoTimer);
+        pushTemplateUndoPoint();
+        if (tplUndoStack.length <= 1) return;
+        const cur = tplUndoStack.pop();
+        tplRedoStack.push(cur);
+        const prev = tplUndoStack[tplUndoStack.length - 1];
+        const ed = document.getElementById('weekly-template-day-editor');
+        if (ed) {
+          ed.value = prev;
+          ed.focus();
+        }
+        saveActiveWeeklyTemplateFields();
+        saveState();
+        updateTemplateUndoRedoButtons();
+      }
+
+      function redoTemplateEdit() {
+        clearTimeout(tplUndoTimer);
+        if (tplRedoStack.length === 0) return;
+        const next = tplRedoStack.pop();
+        tplUndoStack.push(next);
+        const ed = document.getElementById('weekly-template-day-editor');
+        if (ed) {
+          ed.value = next;
+          ed.focus();
+        }
+        saveActiveWeeklyTemplateFields();
+        saveState();
+        updateTemplateUndoRedoButtons();
       }
 
       function saveActiveWeeklyTemplateFields() {
@@ -3742,7 +3782,9 @@
 
         if (active) {
           document.getElementById('weekly-template-name-input').value = active.name || '';
-          document.getElementById('weekly-template-day-editor').value = (active.days && active.days[activeWeeklyTemplateDay]) || '';
+          const dayVal = (active.days && active.days[activeWeeklyTemplateDay]) || '';
+          document.getElementById('weekly-template-day-editor').value = dayVal;
+          resetTemplateUndoHistory(dayVal);
         }
         document.getElementById('btn-delete-weekly-template').classList.toggle('hidden', state.weeklyTemplates.length <= 1);
       }
@@ -4140,20 +4182,53 @@
           return copy;
         }
 
+        // Sync multi-select action bar
+        const selBar = document.getElementById('standalone-select-bar');
+        const selCountEl = document.getElementById('sa-select-count');
+        const bulkDupBtn = document.getElementById('btn-sa-bulk-duplicate');
+        const bulkDelBtn = document.getElementById('btn-sa-bulk-delete');
+        if (selBar) {
+          // Prune any IDs that no longer exist
+          const validIds = new Set(state.standaloneNotes.map(x => x.id));
+          Array.from(selectedStandaloneIds).forEach(id => { if (!validIds.has(id)) selectedStandaloneIds.delete(id); });
+          if (selectedStandaloneIds.size === 0) isStandaloneSelectMode = false;
+
+          selBar.classList.toggle('hidden', !isStandaloneSelectMode);
+          if (selCountEl) selCountEl.textContent = `${selectedStandaloneIds.size} selected`;
+          if (bulkDupBtn) bulkDupBtn.classList.toggle('hidden', selectedStandaloneIds.size !== 1);
+          if (bulkDelBtn) bulkDelBtn.disabled = selectedStandaloneIds.size === 0;
+        }
+        updateFloatingNewNoteButton();
+
         function buildStandaloneItemButton(n, showGroupInMeta) {
-          const active = n.id === state.selectedStandaloneId;
+          const isChecked = isStandaloneSelectMode && selectedStandaloneIds.has(n.id);
+          const active = !isStandaloneSelectMode && n.id === state.selectedStandaloneId;
           const hex = getColorHex(n.color);
           const btn = document.createElement('button');
           btn.type = 'button';
-          btn.className = `w-full text-left px-3 py-2 rounded-xl transition border flex items-center gap-2.5 select-none ${active ? 'selected' : 'border-transparent hover:bg-white/5'}`;
-          if (active) {
+          btn.className = `w-full text-left px-3 py-2 rounded-xl transition border flex items-center gap-2.5 select-none ${(active || isChecked) ? 'selected' : 'border-transparent hover:bg-white/5'}`;
+          if (isChecked) {
+            btn.style.background = 'color-mix(in srgb, var(--accent) 18%, transparent)';
+            btn.style.borderColor = 'var(--accent)';
+          } else if (active) {
             btn.style.background = hex ? hex + '24' : 'color-mix(in srgb, var(--accent) 18%, transparent)';
             btn.style.borderColor = hex || 'var(--accent)';
           }
 
-          const swatch = document.createElement('span');
-          swatch.className = 'w-2.5 h-2.5 rounded-full shrink-0';
-          swatch.style.background = hex || 'var(--border-color)';
+          let swatch;
+          if (isStandaloneSelectMode) {
+            swatch = document.createElement('span');
+            swatch.className = 'w-4 h-4 rounded-full shrink-0 border-2 flex items-center justify-center transition-colors';
+            swatch.style.borderColor = isChecked ? 'var(--accent)' : 'var(--text-muted)';
+            swatch.style.background = isChecked ? 'var(--accent)' : 'transparent';
+            if (isChecked) {
+              swatch.innerHTML = '<svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="var(--accent-fg)" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>';
+            }
+          } else {
+            swatch = document.createElement('span');
+            swatch.className = 'w-2.5 h-2.5 rounded-full shrink-0';
+            swatch.style.background = hex || 'var(--border-color)';
+          }
 
           const body = document.createElement('div');
           body.className = 'min-w-0 flex-1';
@@ -4193,7 +4268,7 @@
             holdTimer = setTimeout(() => {
               holdTriggered = true;
               if (navigator.vibrate) { try { navigator.vibrate(15); } catch (e) {} }
-              openNotepadActionsModal(n);
+              enterStandaloneSelectMode(n.id);
             }, 480);
           }
           function cancelHold() {
@@ -4201,7 +4276,7 @@
             holdTimer = null;
           }
           btn.addEventListener('touchstart', (e) => {
-            if (e.touches.length === 1) startHold(e.touches[0].clientX, e.touches[0].clientY);
+            if (!isStandaloneSelectMode && e.touches.length === 1) startHold(e.touches[0].clientX, e.touches[0].clientY);
           }, { passive: true });
           btn.addEventListener('touchmove', (e) => {
             if (!holdTimer || e.touches.length !== 1) return;
@@ -4212,7 +4287,7 @@
           btn.addEventListener('touchend', cancelHold, { passive: true });
           btn.addEventListener('touchcancel', cancelHold, { passive: true });
           btn.addEventListener('pointerdown', (e) => {
-            if (e.pointerType === 'mouse' && e.button === 0) startHold(e.clientX, e.clientY);
+            if (!isStandaloneSelectMode && e.pointerType === 'mouse' && e.button === 0) startHold(e.clientX, e.clientY);
           });
           btn.addEventListener('pointermove', (e) => {
             if (!holdTimer || e.pointerType !== 'mouse') return;
@@ -4223,13 +4298,17 @@
           btn.addEventListener('contextmenu', (e) => {
             e.preventDefault();
             cancelHold();
-            openNotepadActionsModal(n);
+            enterStandaloneSelectMode(n.id);
           });
 
           btn.addEventListener('click', (e) => {
             if (holdTriggered) {
               e.preventDefault();
               holdTriggered = false;
+              return;
+            }
+            if (isStandaloneSelectMode) {
+              toggleStandaloneSelection(n.id);
               return;
             }
             state.selectedStandaloneId = n.id;
@@ -5531,7 +5610,7 @@ ${payload}
       document.getElementById('btn-scope-this').addEventListener('click', () => applyRecurringAction('this'));
       document.getElementById('btn-scope-future').addEventListener('click', () => applyRecurringAction('future'));
 
-      // Daily Notepad & Multi-Template Listeners
+      // Templates Listeners (Apply to Day / Week / Month)
       function captureCurrentDailyCaretIndex() {
         const dailyEditor = document.querySelector('#notepad-blocks .note-doc-editor');
         if (!dailyEditor) return;
@@ -5541,52 +5620,25 @@ ${payload}
         if (line) {
           const allLines = Array.from(dailyEditor.querySelectorAll('.doc-line'));
           const idx = allLines.indexOf(line);
-          if (idx >= 0) lastDailyCaretBlockIndex = idx;
+          if (idx >= 0) {
+            lastDailyCaretBlockIndex = idx;
+            lastDailyCaretDateKey = state.selectedDate;
+          }
         }
       }
+      document.getElementById('btn-apply-template').addEventListener('touchstart', captureCurrentDailyCaretIndex, { passive: true });
       document.getElementById('btn-apply-template').addEventListener('pointerdown', captureCurrentDailyCaretIndex);
       document.getElementById('btn-apply-template').addEventListener('click', () => {
         captureCurrentDailyCaretIndex();
-        setTemplatesModalTab(activeTemplatesTab);
-        renderDailyTemplateInsertPos();
+        activeWeeklyTemplateDay = fromDateKey(state.selectedDate).getDay();
+        renderWeeklyTemplatesModal();
+        renderTemplateInsertPos();
         openModal('modal-template');
         if (window.lucide) lucide.createIcons();
       });
-      document.getElementById('tab-templates-daily').addEventListener('click', () => setTemplatesModalTab('daily'));
-      document.getElementById('tab-templates-weekly').addEventListener('click', () => setTemplatesModalTab('weekly'));
-      document.getElementById('btn-new-daily-template').addEventListener('click', () => {
-        saveActiveDailyTemplateFields();
-        const nt = { id: uid(), name: `Template ${state.dailyTemplates.length + 1}`, text: '# Heading\n[ ] Task\n- Note' };
-        state.dailyTemplates.push(nt);
-        state.activeDailyTemplateId = nt.id;
-        saveState();
-        renderDailyTemplatesModal();
-      });
-      document.getElementById('btn-delete-daily-template').addEventListener('click', () => {
-        if (state.dailyTemplates.length <= 1) return;
-        state.dailyTemplates = state.dailyTemplates.filter(t => t.id !== state.activeDailyTemplateId);
-        state.activeDailyTemplateId = state.dailyTemplates[0].id;
-        saveState();
-        renderDailyTemplatesModal();
-        showToast('Template deleted');
-      });
-      document.getElementById('btn-save-template').addEventListener('click', () => {
-        saveActiveDailyTemplateFields();
-        saveState();
-        renderDailyTemplatesModal();
-        showToast('Template saved');
-      });
-      document.getElementById('btn-insert-daily-template').addEventListener('click', () => {
-        saveActiveDailyTemplateFields();
-        saveState();
-        closeModal('modal-template');
-        applyDailyTemplate();
-      });
-
-      // Weekly Templates Listeners
       document.getElementById('btn-new-weekly-template').addEventListener('click', () => {
         saveActiveWeeklyTemplateFields();
-        const wt = { id: uid(), name: `Week ${state.weeklyTemplates.length + 1}`, days: { 0: '', 1: '', 2: '', 3: '', 4: '', 5: '', 6: '' } };
+        const wt = { id: uid(), name: `Template ${state.weeklyTemplates.length + 1}`, days: { 0: '', 1: '', 2: '', 3: '', 4: '', 5: '', 6: '' } };
         state.weeklyTemplates.push(wt);
         state.activeWeeklyTemplateId = wt.id;
         saveState();
@@ -5598,16 +5650,121 @@ ${payload}
         state.activeWeeklyTemplateId = state.weeklyTemplates[0].id;
         saveState();
         renderWeeklyTemplatesModal();
-        showToast('Weekly template deleted');
+        showToast('Template deleted');
       });
       document.getElementById('btn-save-weekly-template').addEventListener('click', () => {
         saveActiveWeeklyTemplateFields();
         saveState();
         renderWeeklyTemplatesModal();
-        showToast('Weekly template saved');
+        showToast('Template saved');
       });
+      document.getElementById('btn-tpl-undo').addEventListener('click', undoTemplateEdit);
+      document.getElementById('btn-tpl-redo').addEventListener('click', redoTemplateEdit);
+      document.getElementById('weekly-template-day-editor').addEventListener('input', (e) => {
+        clearTimeout(tplUndoTimer);
+        if (e && (e.inputType === 'insertLineBreak' || e.inputType === 'insertFromPaste')) {
+          pushTemplateUndoPoint();
+        } else {
+          tplUndoTimer = setTimeout(pushTemplateUndoPoint, 350);
+        }
+      });
+      document.getElementById('weekly-template-day-editor').addEventListener('keydown', (e) => {
+        if ((e.ctrlKey || e.metaKey) && !e.shiftKey && e.key.toLowerCase() === 'z') {
+          e.preventDefault();
+          undoTemplateEdit();
+        } else if ((e.ctrlKey || e.metaKey) && (e.key.toLowerCase() === 'y' || (e.shiftKey && e.key.toLowerCase() === 'z'))) {
+          e.preventDefault();
+          redoTemplateEdit();
+        }
+      });
+      document.getElementById('btn-apply-weekly-day').addEventListener('click', applyWeeklyDayTemplate);
       document.getElementById('btn-apply-weekly-template').addEventListener('click', applyWeeklyTemplateToDisplayedWeek);
       document.getElementById('btn-apply-weekly-month').addEventListener('click', applyWeeklyTemplateToDisplayedMonth);
+
+      function enterStandaloneSelectMode(firstId) {
+        isStandaloneSelectMode = true;
+        selectedStandaloneIds.add(firstId);
+        renderStandaloneView();
+        syncAppBackGuard(false);
+        if (window.lucide) lucide.createIcons();
+      }
+
+      function toggleStandaloneSelection(id) {
+        if (selectedStandaloneIds.has(id)) {
+          selectedStandaloneIds.delete(id);
+          if (selectedStandaloneIds.size === 0) isStandaloneSelectMode = false;
+        } else {
+          selectedStandaloneIds.add(id);
+        }
+        renderStandaloneView();
+        syncAppBackGuard(false);
+        if (window.lucide) lucide.createIcons();
+      }
+
+      function exitStandaloneSelectMode() {
+        isStandaloneSelectMode = false;
+        selectedStandaloneIds.clear();
+        renderStandaloneView();
+        syncAppBackGuard(false);
+        if (window.lucide) lucide.createIcons();
+      }
+
+      function deleteSelectedStandaloneNotes() {
+        if (selectedStandaloneIds.size === 0) return;
+        const idsToDelete = new Set(selectedStandaloneIds);
+        const count = idsToDelete.size;
+        const prevNotes = JSON.parse(JSON.stringify(state.standaloneNotes));
+        const prevSelectedId = state.selectedStandaloneId;
+
+        state.standaloneNotes = state.standaloneNotes.filter(n => !idsToDelete.has(n.id));
+        if (idsToDelete.has(state.selectedStandaloneId)) {
+          state.selectedStandaloneId = state.standaloneNotes[0] ? state.standaloneNotes[0].id : null;
+        }
+        isStandaloneSelectMode = false;
+        selectedStandaloneIds.clear();
+        isEditingStandalone = false;
+        recordUndoPoint();
+        saveState();
+        renderStandaloneView();
+        if (window.lucide) lucide.createIcons();
+
+        const msg = count === 1 ? 'Deleted 1 note' : `Deleted ${count} notes`;
+        showDeleteUndoBar(msg, () => {
+          state.standaloneNotes = prevNotes;
+          state.selectedStandaloneId = prevSelectedId;
+          recordUndoPoint();
+          saveState();
+          renderStandaloneView();
+          if (window.lucide) lucide.createIcons();
+          showToast(count === 1 ? 'Restored note' : `Restored ${count} notes`);
+        });
+      }
+
+      document.getElementById('btn-sa-cancel-select').addEventListener('click', exitStandaloneSelectMode);
+      document.getElementById('btn-sa-select-all').addEventListener('click', () => {
+        const visibleNotes = state.standaloneNotes.filter(n => {
+          const grp = (n.group || '').trim() || 'Ungrouped';
+          const col = n.color || 'none';
+          if (standaloneGroupFilter !== 'all' && grp !== standaloneGroupFilter) return false;
+          if (standaloneColorFilter !== 'all' && col !== standaloneColorFilter) return false;
+          return true;
+        });
+        const allSelected = visibleNotes.length > 0 && visibleNotes.every(n => selectedStandaloneIds.has(n.id));
+        if (allSelected) {
+          exitStandaloneSelectMode();
+        } else {
+          visibleNotes.forEach(n => selectedStandaloneIds.add(n.id));
+          renderStandaloneView();
+          if (window.lucide) lucide.createIcons();
+        }
+      });
+      document.getElementById('btn-sa-bulk-duplicate').addEventListener('click', () => {
+        if (selectedStandaloneIds.size !== 1) return;
+        const [onlyId] = Array.from(selectedStandaloneIds);
+        exitStandaloneSelectMode();
+        duplicateStandaloneNoteById(onlyId);
+      });
+      document.getElementById('btn-sa-bulk-delete').addEventListener('click', deleteSelectedStandaloneNotes);
 
       function clearDailyNote() {
         const key = state.selectedDate;
@@ -5825,7 +5982,19 @@ ${payload}
         const activeEd = document.activeElement;
         if (!activeEd || !activeEd.classList || !activeEd.classList.contains('note-doc-editor')) return;
         const sel = window.getSelection();
-        if (!sel || sel.rangeCount === 0 || sel.isCollapsed) return;
+        if (!sel || sel.rangeCount === 0) return;
+        if (activeEd.dataset.scope === 'daily') {
+          const curLine = getLineElFromNode(activeEd, sel.anchorNode);
+          if (curLine) {
+            const allLines = Array.from(activeEd.querySelectorAll('.doc-line'));
+            const idx = allLines.indexOf(curLine);
+            if (idx >= 0) {
+              lastDailyCaretBlockIndex = idx;
+              lastDailyCaretDateKey = state.selectedDate;
+            }
+          }
+        }
+        if (sel.isCollapsed) return;
         const range = sel.getRangeAt(0);
         if (!activeEd.contains(range.startContainer) || !activeEd.contains(range.endContainer)) {
           isClampingSelection = true;
