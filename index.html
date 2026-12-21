@@ -477,7 +477,7 @@
         <div class="min-w-0">
           <div class="flex items-center gap-1.5 min-w-0">
             <input id="app-title-input" type="text" value="Planner" maxlength="32" aria-label="App name" title="Tap to rename" class="bg-transparent font-bold text-base leading-tight tracking-tight text-main outline-none min-w-0 max-w-[155px] sm:max-w-[240px] truncate rounded px-1 -ml-1 focus:ring-1 focus:ring-[var(--accent)]" style="width: 8ch;">
-            <span id="app-version-badge" class="text-[10px] font-semibold px-1.5 py-0.5 rounded-md subtle-bg text-mut border border-theme shrink-0 select-none">v1.17</span>
+            <span id="app-version-badge" class="text-[10px] font-semibold px-1.5 py-0.5 rounded-md subtle-bg text-mut border border-theme shrink-0 select-none">v1.18</span>
           </div>
           <p id="save-status" class="text-xs text-mut leading-tight truncate">Saved 2:51 PM</p>
         </div>
@@ -645,7 +645,6 @@
         </div>
 
         <div class="p-2.5 border-b border-theme space-y-2">
-          <input id="standalone-search" type="text" placeholder="Filter notes..." class="w-full px-3 py-1.5 rounded-xl border border-theme subtle-bg text-main text-xs outline-none">
           <div class="flex items-center justify-between gap-1.5">
             <select id="standalone-sort-select" aria-label="Sort notes" class="flex-1 min-w-0 px-2.5 py-1 rounded-lg border border-theme subtle-bg text-main text-[11px] font-semibold outline-none cursor-pointer">
               <option value="default">Sort: Default</option>
@@ -963,6 +962,10 @@
 [ ] Checkbox
 * Bullet
 ---" class="w-full p-3 rounded-xl border border-theme subtle-bg text-main text-sm font-mono outline-none leading-relaxed"></textarea>
+        </div>
+        <div id="daily-template-pos-wrap" class="flex items-center justify-between gap-2 pt-1 border-t border-theme">
+          <label for="daily-template-insert-pos" class="text-xs font-semibold text-sec shrink-0">Insert at</label>
+          <select id="daily-template-insert-pos" aria-label="Template insert position" class="flex-1 min-w-0 max-w-[260px] px-2.5 py-1.5 rounded-lg border border-theme subtle-bg text-main text-xs font-medium outline-none cursor-pointer"></select>
         </div>
         <div class="flex items-center justify-between gap-2 pt-1">
           <button id="btn-delete-daily-template" type="button" class="text-xs font-semibold text-red-400 hover:underline">Delete</button>
@@ -2358,6 +2361,7 @@
 
       let pendingFocusCaretPos = null;
       let allBlocksSelectedScope = null;
+      let lastDailyCaretBlockIndex = null;
 
       function setAllBlocksSelectedVisual(scope) {
         allBlocksSelectedScope = scope;
@@ -2581,9 +2585,10 @@
             return;
           }
 
-          blocks.forEach((block) => {
+          blocks.forEach((block, blockIdx) => {
             const row = document.createElement('div');
             row.className = 'flex items-start gap-2 px-1 py-0.5 rounded-lg';
+            row.dataset.viewBlockIdx = String(blockIdx);
 
             if (block.type === 'divider') {
               row.className = 'flex items-center gap-2 px-1 py-2 rounded-lg';
@@ -2675,6 +2680,57 @@
             }
           });
           container.appendChild(tailArea);
+
+          if (!container.__hasViewCopyHandler) {
+            container.__hasViewCopyHandler = true;
+            container.addEventListener('copy', (e) => {
+              if (!e.clipboardData) return;
+              const sel = window.getSelection();
+              if (!sel || sel.rangeCount === 0 || sel.isCollapsed) return;
+              const range = sel.getRangeAt(0);
+              const rows = Array.from(container.querySelectorAll('[data-view-block-idx]'));
+              if (!rows.length) return;
+              const curBlocks = scope === 'standalone'
+                ? (getActiveStandaloneNote() ? getActiveStandaloneNote().blocks : [])
+                : ensureDayBlocks(state.selectedDate);
+              const intersected = rows.filter(x => range.intersectsNode(x));
+              const picked = [];
+              intersected.forEach(r => {
+                const b = curBlocks[Number(r.dataset.viewBlockIdx)];
+                if (!b) return;
+                if (b.type === 'divider') {
+                  picked.push({ type: 'divider', text: '', checked: false });
+                  return;
+                }
+                const txtEl = r.querySelector('.note-text-view');
+                const full = (b.text || '').replace(/\u00a0/g, ' ');
+                if (intersected.length === 1 && txtEl) {
+                  const selStr = sel.toString().replace(/\u00a0/g, ' ');
+                  if (selStr && selStr.length < full.length) {
+                    picked.push({ type: 'text', text: selStr, checked: false, _partial: true });
+                    return;
+                  }
+                }
+                picked.push({ type: b.type || 'text', text: full, checked: !!b.checked });
+              });
+              if (!picked.length) return;
+              const isPartial = picked.length === 1 && picked[0]._partial;
+              const cleanBlocks = picked.map(b => ({ type: b.type, text: b.text, checked: b.checked }));
+              const plain = cleanBlocks.map(b => {
+                if (b.type === 'divider') return '---';
+                if (b.type === 'heading') return `### ${b.text}`;
+                if (b.type === 'checkbox') return `- [${b.checked ? 'x' : ' '}] ${b.text}`;
+                if (b.type === 'bullet') return `* ${b.text}`;
+                return b.text;
+              }).join('\n');
+              e.preventDefault();
+              e.clipboardData.setData('text/plain', plain);
+              if (!isPartial) {
+                try { e.clipboardData.setData('application/x-planner-blocks', JSON.stringify(cleanBlocks)); } catch (err) {}
+              }
+              window.__plannerLastCopied = { plain, blocks: cleanBlocks, isPartialInline: isPartial };
+            });
+          }
           return;
         }
 
@@ -2712,6 +2768,11 @@
           const selLines = getSelectedDocLines(editorEl);
           const first = selLines[0];
           updateFormatToolbarHighlight(scope, first ? (first.dataset.type || 'text') : 'text');
+          if (scope === 'daily' && first) {
+            const allLines = Array.from(editorEl.querySelectorAll('.doc-line'));
+            const idx = allLines.indexOf(first);
+            if (idx >= 0) lastDailyCaretBlockIndex = idx;
+          }
         };
 
         editorEl.addEventListener('focus', () => {
@@ -2777,7 +2838,7 @@
             const md = item.type === 'divider' ? '---'
               : item.type === 'heading' ? `### ${item.text}`
               : item.type === 'checkbox' ? `- [${item.checked ? 'x' : ' '}] ${item.text}`
-              : item.type === 'bullet' ? `- ${item.text}`
+              : item.type === 'bullet' ? `* ${item.text}`
               : item.text;
             return { plain: md, blocks: [item], isPartialInline: false };
           }
@@ -2808,29 +2869,33 @@
             if (b.type === 'divider') return '---';
             if (b.type === 'heading') return `### ${b.text}`;
             if (b.type === 'checkbox') return `- [${b.checked ? 'x' : ' '}] ${b.text}`;
-            if (b.type === 'bullet') return `- ${b.text}`;
+            if (b.type === 'bullet') return `* ${b.text}`;
             return b.text;
           });
           return { plain: plainLines.join('\n'), blocks: selectedBlocks, isPartialInline: false };
         }
 
         function parsePastedLineToBlock(rawLine) {
-          const line = (rawLine || '').replace(/\u00a0/g, ' ');
+          const line = (rawLine || '').replace(/[\u200b\ufeff]/g, '').replace(/\u00a0/g, ' ');
           const trimmed = line.trim();
-          if (/^---+$/.test(trimmed)) {
+          if (/^[-—–]{3,}$/.test(trimmed)) {
             return { type: 'divider', text: '', checked: false };
           }
           const hMatch = line.match(/^\s*#{1,6}\s+(.*)$/);
           if (hMatch) {
             return { type: 'heading', text: hMatch[1], checked: false };
           }
-          const cbMatch = line.match(/^\s*(?:[-*•]\s*)?\[([ xX]?)\]\s*(.*)$/);
+          const cbMatch = line.match(/^\s*(?:[-*•◦▪‣–—]\s*)?\[([ xX✓✔]?)\]\s*(.*)$/);
           if (cbMatch) {
-            return { type: 'checkbox', text: cbMatch[2], checked: cbMatch[1].toLowerCase() === 'x' };
+            const mark = (cbMatch[1] || '').toLowerCase();
+            return { type: 'checkbox', text: cbMatch[2], checked: mark === 'x' || mark === '✓' || mark === '✔' };
           }
-          const bMatch = line.match(/^\s*[-*•]\s+(.*)$/);
+          const bMatch = line.match(/^\s*[-*•◦▪‣–—]\s+(.*)$/);
           if (bMatch) {
             return { type: 'bullet', text: bMatch[1], checked: false };
+          }
+          if (/^\s*[-*•◦▪‣–—]\s*$/.test(line)) {
+            return { type: 'bullet', text: '', checked: false };
           }
           return { type: 'text', text: line, checked: false };
         }
@@ -2873,31 +2938,29 @@
           saveState();
         });
 
-        // Format-preserving Paste (restores checkboxes, headings, bullets, dividers from Planner or Markdown)
-        editorEl.addEventListener('paste', (e) => {
-          e.preventDefault();
-          const cd = e.clipboardData || window.clipboardData;
-          const pasted = (cd && cd.getData('text/plain')) || '';
+        let lastHandledPasteTs = 0;
+
+        function performRichPaste(pasted, customJson) {
           let parsedBlocks = null;
           try {
-            const custom = cd && cd.getData('application/x-planner-blocks');
-            if (custom) {
-              const arr = JSON.parse(custom);
+            if (customJson) {
+              const arr = JSON.parse(customJson);
               if (Array.isArray(arr) && arr.length > 0) parsedBlocks = arr;
             }
           } catch (err) {}
-          if (!parsedBlocks && window.__plannerLastCopied && !window.__plannerLastCopied.isPartialInline && pasted && window.__plannerLastCopied.plain === pasted.replace(/\r\n/g, '\n').replace(/\r/g, '\n')) {
+          const normalizedPasted = (pasted || '').replace(/\r\n/g, '\n').replace(/\r/g, '\n');
+          if (!parsedBlocks && window.__plannerLastCopied && !window.__plannerLastCopied.isPartialInline && normalizedPasted && window.__plannerLastCopied.plain === normalizedPasted) {
             parsedBlocks = window.__plannerLastCopied.blocks;
           }
           if (!parsedBlocks) {
-            if (!pasted) return;
-            const parts = pasted.replace(/\r\n/g, '\n').replace(/\r/g, '\n').split('\n');
+            if (!normalizedPasted) return false;
+            const parts = normalizedPasted.split('\n');
             parsedBlocks = parts.map(parsePastedLineToBlock);
           }
-          if (!parsedBlocks || parsedBlocks.length === 0) return;
+          if (!parsedBlocks || parsedBlocks.length === 0) return false;
 
           const sel = window.getSelection();
-          if (!sel || sel.rangeCount === 0) return;
+          if (!sel || sel.rangeCount === 0) return false;
           const range = sel.getRangeAt(0);
           range.deleteContents();
 
@@ -3002,6 +3065,17 @@
           updateCurrentToolbarState();
           recordUndoPoint();
           saveState();
+          return true;
+        }
+
+        // Format-preserving Paste (restores checkboxes, headings, bullets, dividers from Planner or Markdown)
+        editorEl.addEventListener('paste', (e) => {
+          e.preventDefault();
+          lastHandledPasteTs = Date.now();
+          const cd = e.clipboardData || window.clipboardData;
+          const pasted = (cd && cd.getData('text/plain')) || '';
+          const custom = (cd && cd.getData('application/x-planner-blocks')) || '';
+          performRichPaste(pasted, custom);
         });
 
         function handleBackspaceAtStart(e) {
@@ -3026,6 +3100,18 @@
         editorEl.addEventListener('beforeinput', (e) => {
           if (e.inputType === 'deleteContentBackward') {
             handleBackspaceAtStart(e);
+            return;
+          }
+          if (e.inputType === 'insertFromPaste' || e.inputType === 'insertFromPasteAsQuotation') {
+            if (Date.now() - lastHandledPasteTs < 100) return;
+            const dt = e.dataTransfer;
+            const pasted = (dt && dt.getData('text/plain')) || e.data || '';
+            const custom = (dt && dt.getData('application/x-planner-blocks')) || '';
+            if (pasted || custom) {
+              e.preventDefault();
+              lastHandledPasteTs = Date.now();
+              performRichPaste(pasted, custom);
+            }
           }
         });
 
@@ -3420,6 +3506,55 @@
         active.text = document.getElementById('template-editor').value;
       }
 
+      function renderDailyTemplateInsertPos() {
+        const wrap = document.getElementById('daily-template-pos-wrap');
+        const sel = document.getElementById('daily-template-insert-pos');
+        if (!wrap || !sel) return;
+        const blocks = ensureDayBlocks(state.selectedDate);
+        const hasContent = blocks.some(b => b.type === 'divider' || (b.text && b.text.trim()));
+        if (!hasContent) {
+          wrap.classList.add('hidden');
+          sel.innerHTML = '<option value="bottom">Bottom of note</option>';
+          return;
+        }
+        wrap.classList.remove('hidden');
+        sel.innerHTML = '';
+
+        const hasCursor = isEditingDailyNote && lastDailyCaretBlockIndex !== null && lastDailyCaretBlockIndex >= 0 && lastDailyCaretBlockIndex < blocks.length;
+        if (hasCursor) {
+          const curBlk = blocks[lastDailyCaretBlockIndex];
+          const preview = curBlk.type === 'divider' ? 'Divider' : ((curBlk.text || '').trim().slice(0, 22) || `Line ${lastDailyCaretBlockIndex + 1}`);
+          const opt = document.createElement('option');
+          opt.value = `after:${lastDailyCaretBlockIndex}`;
+          opt.textContent = `At cursor (after "${preview}")`;
+          opt.selected = true;
+          sel.appendChild(opt);
+        }
+
+        const optBottom = document.createElement('option');
+        optBottom.value = 'bottom';
+        optBottom.textContent = 'Bottom of note';
+        if (!hasCursor) optBottom.selected = true;
+        sel.appendChild(optBottom);
+
+        const optTop = document.createElement('option');
+        optTop.value = 'top';
+        optTop.textContent = 'Top of note';
+        sel.appendChild(optTop);
+
+        blocks.forEach((b, idx) => {
+          if (hasCursor && idx === lastDailyCaretBlockIndex) return;
+          const label = b.type === 'divider' ? 'Divider' : (b.text || '').trim();
+          if (!label) return;
+          const opt = document.createElement('option');
+          opt.value = `after:${idx}`;
+          const prefix = b.type === 'heading' ? '# ' : b.type === 'checkbox' ? '☐ ' : b.type === 'bullet' ? '• ' : '';
+          const shortLbl = label.length > 26 ? label.slice(0, 26) + '…' : label;
+          opt.textContent = `After: ${prefix}${shortLbl}`;
+          sel.appendChild(opt);
+        });
+      }
+
       function applyDailyTemplate() {
         const active = getActiveDailyTemplate();
         if (!active) return;
@@ -3428,7 +3563,25 @@
         const prevBackup = JSON.parse(JSON.stringify(blocks));
         const newBlocks = parseTemplateToBlocks(active.text);
         if (newBlocks.length === 0) { showToast('Template is empty'); return; }
-        state.notes[key] = blocks.concat(newBlocks);
+
+        const posEl = document.getElementById('daily-template-insert-pos');
+        const posVal = posEl ? posEl.value : 'bottom';
+        const hasContent = blocks.some(b => b.type === 'divider' || (b.text && b.text.trim()));
+
+        if (!hasContent) {
+          state.notes[key] = newBlocks;
+        } else if (posVal === 'top') {
+          state.notes[key] = newBlocks.concat(blocks);
+        } else if (posVal && posVal.startsWith('after:')) {
+          const idx = parseInt(posVal.slice(6), 10);
+          const insertAt = Number.isFinite(idx) ? Math.min(blocks.length, Math.max(0, idx + 1)) : blocks.length;
+          const next = blocks.slice();
+          next.splice(insertAt, 0, ...newBlocks);
+          state.notes[key] = next;
+        } else {
+          state.notes[key] = blocks.concat(newBlocks);
+        }
+
         recordUndoPoint();
         saveState();
         renderCalendar();
@@ -3986,16 +4139,12 @@
         // Filter, Sort & Group Notepads
         const listEl = document.getElementById('standalone-list');
         listEl.innerHTML = '';
-        const q = standaloneSearchQuery.trim().toLowerCase();
         const filtered = state.standaloneNotes.filter(n => {
           const grp = (n.group || '').trim() || 'Ungrouped';
           const col = n.color || 'none';
           if (standaloneGroupFilter !== 'all' && grp !== standaloneGroupFilter) return false;
           if (standaloneColorFilter !== 'all' && col !== standaloneColorFilter) return false;
-          if (!q) return true;
-          if ((n.title || '').toLowerCase().includes(q)) return true;
-          if (grp.toLowerCase().includes(q)) return true;
-          return (n.blocks || []).some(b => (b.text || '').toLowerCase().includes(q));
+          return true;
         });
 
         if (filtered.length === 0) {
@@ -5135,7 +5284,7 @@ ${payload}
           if (!b.text.trim()) return;
           if (b.type === 'heading') lines.push(`### ${b.text}`);
           else if (b.type === 'checkbox') lines.push(`- [${b.checked ? 'x' : ' '}] ${b.text}`);
-          else if (b.type === 'bullet') lines.push(`- ${b.text}`);
+          else if (b.type === 'bullet') lines.push(`* ${b.text}`);
           else lines.push(b.text);
         });
         return lines;
@@ -5277,8 +5426,23 @@ ${payload}
       document.getElementById('btn-scope-future').addEventListener('click', () => applyRecurringAction('future'));
 
       // Daily Notepad & Multi-Template Listeners
+      function captureCurrentDailyCaretIndex() {
+        const dailyEditor = document.querySelector('#notepad-blocks .note-doc-editor');
+        if (!dailyEditor) return;
+        const sel = window.getSelection();
+        if (!sel || sel.rangeCount === 0) return;
+        const line = getLineElFromNode(dailyEditor, sel.anchorNode);
+        if (line) {
+          const allLines = Array.from(dailyEditor.querySelectorAll('.doc-line'));
+          const idx = allLines.indexOf(line);
+          if (idx >= 0) lastDailyCaretBlockIndex = idx;
+        }
+      }
+      document.getElementById('btn-apply-template').addEventListener('pointerdown', captureCurrentDailyCaretIndex);
       document.getElementById('btn-apply-template').addEventListener('click', () => {
+        captureCurrentDailyCaretIndex();
         setTemplatesModalTab(activeTemplatesTab);
+        renderDailyTemplateInsertPos();
         openModal('modal-template');
         if (window.lucide) lucide.createIcons();
       });
@@ -5421,10 +5585,6 @@ ${payload}
       // Standalone Notepads Listeners
       document.getElementById('btn-new-standalone').addEventListener('click', createStandaloneNote);
       document.getElementById('btn-empty-new-standalone').addEventListener('click', createStandaloneNote);
-      document.getElementById('standalone-search').addEventListener('input', (e) => {
-        standaloneSearchQuery = e.target.value;
-        renderStandaloneView();
-      });
       document.getElementById('standalone-title-input').addEventListener('input', (e) => {
         const n = getActiveStandaloneNote();
         if (!n) return;
