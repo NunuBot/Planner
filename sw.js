@@ -1,4 +1,4 @@
-const CACHE_NAME = 'planner-pwa-v30';
+const CACHE_NAME = 'planner-pwa-v38';
 const APP_SHELL = [
   './',
   './index.html',
@@ -23,8 +23,6 @@ self.addEventListener('activate', (event) => {
 
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
-  const url = new URL(event.request.url);
-  if (url.hostname.endsWith('googleapis.com') || url.hostname === 'accounts.google.com') return;
   event.respondWith(
     caches.match(event.request).then((cached) => {
       const networkFetch = fetch(event.request)
@@ -35,7 +33,7 @@ self.addEventListener('fetch', (event) => {
           }
           return response;
         })
-        .catch(() => cached);
+        .catch(() => cached || caches.match('./index.html'));
       return cached || networkFetch;
     })
   );
