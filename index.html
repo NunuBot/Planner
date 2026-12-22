@@ -539,7 +539,7 @@
         <div class="min-w-0">
           <div class="flex items-center gap-1.5 min-w-0">
             <input id="app-title-input" type="text" value="Planner" maxlength="32" aria-label="App name" title="Tap to rename" class="bg-transparent font-bold text-base leading-tight tracking-tight text-main outline-none min-w-0 max-w-[155px] sm:max-w-[240px] truncate rounded px-1 -ml-1 focus:ring-1 focus:ring-[var(--accent)]" style="width: 8ch;">
-            <span id="app-version-badge" class="text-[10px] font-semibold px-1.5 py-0.5 rounded-md subtle-bg text-mut border border-theme shrink-0 select-none">v1.27</span>
+            <span id="app-version-badge" class="text-[10px] font-semibold px-1.5 py-0.5 rounded-md subtle-bg text-mut border border-theme shrink-0 select-none">v1.29</span>
           </div>
           <p id="save-status" class="text-xs text-mut leading-tight truncate">Saved 2:51 PM</p>
         </div>
@@ -989,12 +989,12 @@
       <div class="space-y-3">
         <div>
           <label class="block text-xs font-semibold text-sec mb-1" for="event-title-input">Event or Appointment</label>
-          <input id="event-title-input" type="text" placeholder="e.g., Anniversary 💛, Dentist, Date night" class="w-full px-3 py-2 rounded-xl border border-theme subtle-bg text-main text-sm outline-none focus:ring-2">
+          <input id="event-title-input" type="text" class="w-full px-3 py-2 rounded-xl border border-theme subtle-bg text-main text-sm outline-none focus:ring-2">
         </div>
         <div class="grid grid-cols-2 gap-3">
           <div>
-            <label class="block text-xs font-semibold text-sec mb-1" for="event-time-input">Time (optional)</label>
-            <input id="event-time-input" type="text" placeholder="e.g., 2:30 PM" class="w-full px-3 py-2 rounded-xl border border-theme subtle-bg text-main text-sm outline-none">
+            <label class="block text-xs font-semibold text-sec mb-1" for="event-time-input">Time</label>
+            <input id="event-time-input" type="text" class="w-full px-3 py-2 rounded-xl border border-theme subtle-bg text-main text-sm outline-none">
           </div>
           <div>
             <label class="block text-xs font-semibold text-sec mb-1" for="event-date-display">Starts On</label>
@@ -1021,7 +1021,7 @@
         </div>
 
         <div id="event-end-date-wrap" class="hidden">
-          <label class="block text-xs font-semibold text-sec mb-1" for="event-end-date-input">End Repeat (optional)</label>
+          <label class="block text-xs font-semibold text-sec mb-1" for="event-end-date-input">End Repeat</label>
           <input id="event-end-date-input" type="date" class="w-full px-3 py-2 rounded-xl border border-theme subtle-bg text-main text-sm outline-none">
         </div>
 
@@ -2347,7 +2347,7 @@
           label.className = 'truncate max-w-[200px]';
           const recText = describeRecurrence(ev.recurrence);
           const core = ev.time ? `${ev.time} · ${ev.title}` : ev.title;
-          label.textContent = recText ? `${core} (${recText})` : core;
+          label.textContent = core;
 
           pill.appendChild(dot);
           if (recText) {
