@@ -48,7 +48,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Planner">
   <title>Planner</title>
-  <style>
+    <style>
     :root {
       --bg-app: #181716;
       --bg-surface: #22201e;
@@ -1626,7 +1626,7 @@
       </section>
 
       <div class="flex items-center justify-between pt-3 border-t border-theme">
-        <span id="app-version-badge" class="text-xs font-semibold text-mut select-none">Version v1.51</span>
+        <span id="app-version-badge" class="text-xs font-semibold text-mut select-none">Version v1.52</span>
         <button data-close-modal="modal-settings" type="button" class="btn-accent px-4 py-2 rounded-xl text-xs font-semibold">Done</button>
       </div>
     </div>
@@ -8159,11 +8159,21 @@
         }
         if (sel.isCollapsed) return;
         const range = sel.getRangeAt(0);
-        if (!activeEd.contains(range.startContainer) || !activeEd.contains(range.endContainer)) {
+        const startInside = activeEd.contains(range.startContainer);
+        const endInside = activeEd.contains(range.endContainer);
+        if (!startInside || !endInside) {
           isClampingSelection = true;
           try {
             const clamped = document.createRange();
-            clamped.selectNodeContents(activeEd);
+            if (startInside && !endInside) {
+              clamped.setStart(range.startContainer, range.startOffset);
+              clamped.setEnd(activeEd, activeEd.childNodes.length);
+            } else if (!startInside && endInside) {
+              clamped.setStart(activeEd, 0);
+              clamped.setEnd(range.endContainer, range.endOffset);
+            } else {
+              clamped.selectNodeContents(activeEd);
+            }
             sel.removeAllRanges();
             sel.addRange(clamped);
           } finally {
@@ -8543,23 +8553,211 @@
       selMakeEventBtn.addEventListener('mousedown', triggerSelectionMakeEvent);
       selMakeEventBtn.addEventListener('click', triggerSelectionMakeEvent);
 
-      // Damped gentle edge-scroll when selecting text on touch devices
-      let dampScrollTimer = null;
-      document.addEventListener('touchmove', (e) => {
-        const sel = window.getSelection ? window.getSelection() : null;
-        if (!sel || sel.isCollapsed || e.touches.length !== 1) return;
-        const y = e.touches[0].clientY;
-        const h = window.innerHeight;
-        if (y < 70 || y > h - 90) {
-          e.preventDefault();
-          if (!dampScrollTimer) {
-            dampScrollTimer = setTimeout(() => {
-              window.scrollBy(0, y < 70 ? -18 : 18);
-              dampScrollTimer = null;
-            }, 65);
+      // Precision-damped selection scroll for Daily Note (touch drag, mouse drag, and native mobile handles)
+      function attachPrecisionSelectionScroll() {
+        const TOP_ZONE = 72;
+        const BOTTOM_ZONE = 92;
+        const EDGE_MIN_PX_SEC = 28;
+        const EDGE_MAX_PX_SEC = 130;
+        const HANDLE_MIN_PX_MS = 0.06;
+        const HANDLE_MAX_PX_MS = 0.145;
+        const HANDLE_RAMP_MS = 650;
+
+        let rafId = null;
+        let rafLastTs = 0;
+        let edgeDir = 0;
+        let edgeIntensity = 0;
+        let subPixelAcc = 0;
+
+        let isMouseSelectingDaily = false;
+        let isTouchSelectingDaily = false;
+        let lastDailySelChangeTs = 0;
+        let dailySelScrollStartTs = 0;
+        let lastWindowScrollY = window.scrollY || 0;
+        let lastScrollTs = performance.now();
+        let lastClampedScrollTs = 0;
+        let isControlledScroll = false;
+
+        function isSelectionInDailyNote() {
+          const dailyHost = document.getElementById('notepad-blocks');
+          if (!dailyHost) return false;
+          const sel = window.getSelection ? window.getSelection() : null;
+          if (!sel || sel.rangeCount === 0 || sel.isCollapsed) return false;
+          const a = sel.anchorNode;
+          const f = sel.focusNode;
+          return (a && dailyHost.contains(a)) || (f && dailyHost.contains(f));
+        }
+
+        function instantScrollTo(y) {
+          const maxY = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+          const clampedY = Math.max(0, Math.min(maxY, y));
+          isControlledScroll = true;
+          try {
+            window.scrollTo({ left: window.scrollX, top: clampedY, behavior: 'instant' });
+          } catch (err) {
+            window.scrollTo(window.scrollX, clampedY);
+          }
+          lastWindowScrollY = window.scrollY || 0;
+          isControlledScroll = false;
+        }
+
+        function stopEdgeScroll() {
+          edgeDir = 0;
+          edgeIntensity = 0;
+          subPixelAcc = 0;
+          if (rafId !== null) {
+            cancelAnimationFrame(rafId);
+            rafId = null;
           }
         }
-      }, { passive: false });
+
+        function tickEdgeScroll(now) {
+          if (edgeDir === 0 || !isSelectionInDailyNote()) {
+            stopEdgeScroll();
+            return;
+          }
+          const dt = rafLastTs ? Math.min(50, Math.max(4, now - rafLastTs)) : 16.67;
+          rafLastTs = now;
+          const speedPxSec = EDGE_MIN_PX_SEC + (EDGE_MAX_PX_SEC - EDGE_MIN_PX_SEC) * (edgeIntensity * edgeIntensity);
+          subPixelAcc += edgeDir * speedPxSec * (dt / 1000);
+          const step = subPixelAcc > 0 ? Math.floor(subPixelAcc) : Math.ceil(subPixelAcc);
+          if (step !== 0) {
+            subPixelAcc -= step;
+            instantScrollTo((window.scrollY || 0) + step);
+          }
+          rafId = requestAnimationFrame(tickEdgeScroll);
+        }
+
+        function updateEdgeZoneFromClientY(clientY) {
+          const vv = window.visualViewport;
+          const vpTop = vv ? vv.offsetTop : 0;
+          const vpHeight = vv ? vv.height : window.innerHeight;
+          const relY = clientY - vpTop;
+
+          if (relY < TOP_ZONE) {
+            edgeDir = -1;
+            edgeIntensity = Math.min(1, Math.max(0, (TOP_ZONE - relY) / TOP_ZONE));
+          } else if (relY > vpHeight - BOTTOM_ZONE) {
+            edgeDir = 1;
+            edgeIntensity = Math.min(1, Math.max(0, (relY - (vpHeight - BOTTOM_ZONE)) / BOTTOM_ZONE));
+          } else {
+            stopEdgeScroll();
+            return false;
+          }
+
+          if (rafId === null) {
+            rafLastTs = performance.now();
+            rafId = requestAnimationFrame(tickEdgeScroll);
+          }
+          return true;
+        }
+
+        document.addEventListener('selectionchange', () => {
+          if (isSelectionInDailyNote()) {
+            lastDailySelChangeTs = performance.now();
+          } else {
+            dailySelScrollStartTs = 0;
+            stopEdgeScroll();
+          }
+        });
+
+        document.addEventListener('touchstart', (e) => {
+          const dailyHost = document.getElementById('notepad-blocks');
+          if (dailyHost && e.touches.length === 1 && dailyHost.contains(e.target)) {
+            isTouchSelectingDaily = true;
+          }
+        }, { passive: true });
+
+        document.addEventListener('touchmove', (e) => {
+          if (e.touches.length !== 1 || !isSelectionInDailyNote()) {
+            stopEdgeScroll();
+            return;
+          }
+          isTouchSelectingDaily = true;
+          const inZone = updateEdgeZoneFromClientY(e.touches[0].clientY);
+          if (inZone) e.preventDefault();
+        }, { passive: false });
+
+        const endTouch = () => {
+          isTouchSelectingDaily = false;
+          stopEdgeScroll();
+        };
+        document.addEventListener('touchend', endTouch, { passive: true });
+        document.addEventListener('touchcancel', endTouch, { passive: true });
+
+        document.addEventListener('mousedown', (e) => {
+          const dailyHost = document.getElementById('notepad-blocks');
+          if (e.button === 0 && dailyHost && dailyHost.contains(e.target)) {
+            isMouseSelectingDaily = true;
+          }
+        });
+
+        document.addEventListener('mousemove', (e) => {
+          if (!isMouseSelectingDaily || (e.buttons & 1) === 0) {
+            if (isMouseSelectingDaily) {
+              isMouseSelectingDaily = false;
+              stopEdgeScroll();
+            }
+            return;
+          }
+          if (!isSelectionInDailyNote()) {
+            stopEdgeScroll();
+            return;
+          }
+          updateEdgeZoneFromClientY(e.clientY);
+        });
+
+        const endMouse = () => {
+          isMouseSelectingDaily = false;
+          stopEdgeScroll();
+        };
+        document.addEventListener('mouseup', endMouse);
+        window.addEventListener('blur', () => {
+          isMouseSelectingDaily = false;
+          isTouchSelectingDaily = false;
+          stopEdgeScroll();
+        });
+
+        // Velocity limiter for native OS selection-handle autoscroll (e.g. Android/iOS Chrome)
+        window.addEventListener('scroll', () => {
+          const now = performance.now();
+          const curY = window.scrollY || 0;
+          if (isControlledScroll) {
+            lastWindowScrollY = curY;
+            lastScrollTs = now;
+            return;
+          }
+          const rawDelta = curY - lastWindowScrollY;
+          const activelySelectingDaily = isSelectionInDailyNote() && (
+            (now - lastDailySelChangeTs < 950) || isMouseSelectingDaily || isTouchSelectingDaily
+          );
+
+          if (activelySelectingDaily && rawDelta !== 0) {
+            if (dailySelScrollStartTs === 0 || (now - lastClampedScrollTs > 320)) {
+              dailySelScrollStartTs = now;
+            }
+            const elapsed = now - dailySelScrollStartTs;
+            const ramp = Math.min(1, elapsed / HANDLE_RAMP_MS);
+            const maxPxPerMs = HANDLE_MIN_PX_MS + (HANDLE_MAX_PX_MS - HANDLE_MIN_PX_MS) * ramp;
+            const dt = Math.max(8, Math.min(50, now - lastScrollTs));
+            const maxDelta = Math.max(1, maxPxPerMs * dt);
+
+            lastClampedScrollTs = now;
+            lastScrollTs = now;
+
+            if (Math.abs(rawDelta) > maxDelta) {
+              instantScrollTo(lastWindowScrollY + Math.sign(rawDelta) * maxDelta);
+              return;
+            }
+          } else {
+            dailySelScrollStartTs = 0;
+          }
+
+          lastWindowScrollY = curY;
+          lastScrollTs = now;
+        }, { passive: true });
+      }
+      attachPrecisionSelectionScroll();
 
       attachCalendarSwipeGestures();
       attachDailyNoteSwipeGestures();
