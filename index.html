@@ -510,6 +510,38 @@
     html[data-tips="off"] .doc-line[data-type="toggle_end"] {
       gap: 0;
     }
+    .range-select-active-row {
+      background: color-mix(in srgb, var(--highlight-color, #468A9B) 26%, transparent) !important;
+      box-shadow: inset 3px 0 0 var(--highlight-color, #468A9B);
+      border-radius: 0.5rem;
+    }
+    .range-select-mode [data-view-block-idx] {
+      cursor: pointer !important;
+      user-select: none !important;
+      -webkit-user-select: none !important;
+    }
+    @keyframes tplDiffPulseAnim {
+      0% { background-color: color-mix(in srgb, var(--highlight-color, #468A9B) 62%, transparent); }
+      45% { background-color: color-mix(in srgb, var(--highlight-color, #468A9B) 48%, transparent); }
+      100% { background-color: transparent; }
+    }
+    .tpl-diff-pulse {
+      background-color: color-mix(in srgb, var(--highlight-color, #468A9B) 55%, transparent);
+      color: transparent;
+      border-radius: 3px;
+      animation: tplDiffPulseAnim 0.9s ease-out forwards;
+    }
+    .tpl-diff-caret-pulse {
+      display: inline-block;
+      width: 3px;
+      height: 1.2em;
+      margin-left: -1.5px;
+      margin-right: -1.5px;
+      vertical-align: text-bottom;
+      border-radius: 2px;
+      background-color: var(--highlight-color, #468A9B);
+      animation: tplDiffPulseAnim 0.9s ease-out forwards;
+    }
     .doc-line[data-type="divider"] {
       min-height: 22px;
       padding: 0 4px;
@@ -1080,6 +1112,8 @@
               <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4"><rect width="8" height="4" x="8" y="2" rx="1" ry="1"></rect><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path></svg>
             </button><button id="btn-clear-day" type="button" data-daily-action="clear" class="btn-ghost p-1.5 rounded-lg hover:text-red-400" title="Clear note" aria-label="Clear note">
               <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="eraser" class="lucide lucide-eraser w-4 h-4"><path d="m7 21-4.3-4.3c-1-1-1-2.5 0-3.4l9.6-9.6c1-1 2.5-1 3.4 0l5.6 5.6c1 1 1 2.5 0 3.4L13 21"></path><path d="M22 21H7"></path><path d="m5 11 9 9"></path></svg>
+            </button><button id="btn-find-day" type="button" data-daily-action="find" class="btn-ghost p-1.5 rounded-lg" title="Search in note" aria-label="Search in note">
+              <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4"><circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.3-4.3"></path></svg>
             </button><button id="btn-daily-bar-customize" type="button" class="btn-ghost p-1.5 rounded-lg" title="Customize toolbar" aria-label="Customize toolbar">
               <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4"><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"></path><circle cx="12" cy="12" r="3"></circle></svg>
             </button>
@@ -1258,6 +1292,8 @@
                   <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="copy" class="lucide lucide-copy w-4 h-4"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"></rect><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path></svg>
                 </button><button id="btn-clear-standalone" type="button" class="btn-ghost p-1.5 rounded-lg hover:text-red-400" title="Clear note contents" aria-label="Clear note contents">
                   <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="eraser" class="lucide lucide-eraser w-4 h-4"><path d="m7 21-4.3-4.3c-1-1-1-2.5 0-3.4l9.6-9.6c1-1 2.5-1 3.4 0l5.6 5.6c1 1 1 2.5 0 3.4L13 21"></path><path d="M22 21H7"></path><path d="m5 11 9 9"></path></svg>
+                </button><button id="btn-find-standalone" type="button" class="btn-ghost p-1.5 rounded-lg" title="Search in note" aria-label="Search in note">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4"><circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.3-4.3"></path></svg>
                 </button><button id="btn-sa-bar-customize" type="button" class="btn-ghost p-1.5 rounded-lg" title="Customize toolbar" aria-label="Customize toolbar">
                   <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4"><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"></path><circle cx="12" cy="12" r="3"></circle></svg>
                 </button>
@@ -1418,6 +1454,11 @@
     <button id="btn-redo" type="button" class="btn-ghost px-3 py-1.5 rounded-full text-xs font-semibold inline-flex items-center gap-1.5" title="Redo (Ctrl+Y)" disabled="">
       <span>Redo</span>
       <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="redo-2" class="lucide lucide-redo-2 w-3.5 h-3.5"><path d="m15 14 5-5-5-5"></path><path d="M20 9H9.5A5.5 5.5 0 0 0 4 14.5A5.5 5.5 0 0 0 9.5 20H13"></path></svg>
+    </button>
+    <span id="mobile-undo-select-sep" class="hidden w-px h-4" style="background: var(--border-color);"></span>
+    <button id="btn-floating-range-select" type="button" class="px-2.5 py-1.5 rounded-full text-xs font-semibold inline-flex items-center gap-1 whitespace-nowrap backdrop-blur-md transition opacity-75 hover:opacity-100 active:opacity-100 hidden" style="background: color-mix(in srgb, var(--bg-surface) 62%, transparent); border: 1px solid color-mix(in srgb, var(--border-color) 75%, transparent); color: var(--text-primary);" title="Two-tap select lines to Copy, Cut, or Delete">
+      <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-3.5 h-3.5" style="color: var(--accent);"><path d="M5 3a2 2 0 0 0-2 2"></path><path d="M19 3a2 2 0 0 1 2 2"></path><path d="M21 19a2 2 0 0 1-2 2"></path><path d="M5 21a2 2 0 0 1-2-2"></path><path d="M9 3h1"></path><path d="M9 21h1"></path><path d="M14 3h1"></path><path d="M14 21h1"></path><path d="M3 9v1"></path><path d="M21 9v1"></path><path d="M3 14v1"></path><path d="M21 14v1"></path></svg>
+      <span>Select</span>
     </button>
     <span id="mobile-undo-make-event-sep" class="hidden w-px h-4" style="background: var(--border-color);"></span>
     <button id="btn-selection-make-event" type="button" class="btn-accent px-3 py-1.5 rounded-full text-xs font-bold inline-flex items-center gap-1.5 whitespace-nowrap hidden">
@@ -2016,7 +2057,7 @@
       </div>
 
       <div class="flex items-center justify-between pt-3 border-t border-theme">
-        <span id="app-version-badge" class="text-xs font-semibold text-mut select-none">Version v2.17</span>
+        <span id="app-version-badge" class="text-xs font-semibold text-mut select-none">Version v2.22</span>
         <button data-close-modal="modal-settings" type="button" class="btn-accent px-4 py-2 rounded-xl text-xs font-semibold">Done</button>
       </div>
     </div>
@@ -2152,6 +2193,15 @@
       <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" class="w-3.5 h-3.5" style="color: var(--accent);"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg>
       <span id="selection-group-label">Group</span>
     </button>
+  </div>
+
+  <!-- Two-Tap Range Select Floating Bar (Copy / Cut / Delete without fighting Android drag handles) -->
+  <div id="range-select-bar" class="fixed bottom-20 left-1/2 -translate-x-1/2 z-[76] surface rounded-full px-3 py-1.5 shadow-2xl border border-theme flex items-center gap-1.5 max-w-[95vw] hidden">
+    <span id="range-select-status" class="text-[11px] font-semibold text-main whitespace-nowrap px-1">Tap start line</span>
+    <button id="btn-range-copy" type="button" class="btn-soft px-2.5 py-1 rounded-full text-[11px] font-semibold hidden">Copy</button>
+    <button id="btn-range-cut" type="button" class="btn-accent px-2.5 py-1 rounded-full text-[11px] font-semibold hidden">Cut</button>
+    <button id="btn-range-delete" type="button" class="btn-ghost px-2 py-1 rounded-full text-[11px] font-semibold text-red-400 hidden">Del</button>
+    <button id="btn-range-cancel" type="button" class="btn-ghost px-2 py-1 rounded-full text-[11px] font-semibold text-sec">Cancel</button>
   </div>
 
   <!-- Quick Undo Bar (pops up above footer when a note or line is deleted) -->
@@ -2346,7 +2396,7 @@
             dailyFormatOpen: false,
             standaloneFormatOpen: false,
             dailyActionOrder: ['templates', 'clearDone', 'rollover', 'copy', 'paste', 'clear'],
-            dailyActionVisible: { templates: true, clearDone: true, rollover: true, copy: true, paste: true, clear: true },
+            dailyActionVisible: { templates: true, clearDone: true, rollover: true, copy: true, paste: true, clear: true, find: true },
             tintNoteBackground: true,
             notePreviewTint: 'tinted_only',
             calendarSize: 'default',
@@ -2517,28 +2567,84 @@
       let deleteUndoTimer = null;
       let pendingDeleteUndoFn = null;
 
-      function showDeleteUndoBar(message, undoFn, durationMs = 6500) {
+      function captureQuickUndoSnapshot() {
+        return JSON.stringify({
+          notes: state.notes,
+          standaloneNotes: state.standaloneNotes,
+          noteFolders: state.noteFolders,
+          events: state.events,
+          trash: state.trash,
+          activeView: state.activeView,
+          selectedDate: state.selectedDate,
+          selectedStandaloneId: state.selectedStandaloneId
+        });
+      }
+
+      function applyQuickUndoSnapshot(snapStr) {
+        if (!snapStr) return;
+        const s = JSON.parse(snapStr);
+        state.notes = s.notes;
+        state.standaloneNotes = s.standaloneNotes;
+        if (Array.isArray(s.noteFolders)) state.noteFolders = s.noteFolders;
+        if (Array.isArray(s.events)) state.events = s.events;
+        if (Array.isArray(s.trash)) state.trash = s.trash;
+        if (s.activeView) state.activeView = s.activeView;
+        if (s.selectedDate) state.selectedDate = s.selectedDate;
+        if ('selectedStandaloneId' in s) state.selectedStandaloneId = s.selectedStandaloneId;
+        recordUndoPoint();
+        saveState();
+        renderAll();
+      }
+
+      function showDeleteUndoBar(message, undoFn, durationMs = 6500, isRedo = false) {
+        const originPane = (typeof mobileNotepadsPane !== 'undefined') ? mobileNotepadsPane : 'list';
         const originMeta = {
           view: state.activeView || 'calendar',
           selectedDate: state.selectedDate,
-          selectedStandaloneId: state.selectedStandaloneId
+          selectedStandaloneId: state.selectedStandaloneId,
+          pane: originPane
         };
         pendingDeleteUndoFn = () => {
+          const preUndoSnap = captureQuickUndoSnapshot();
           if (typeof undoFn === 'function') undoFn();
-          navigateToUndoMeta(originMeta);
+          if (originMeta.view === 'notepads' && originMeta.pane === 'list') {
+            state.activeView = 'notepads';
+            mobileNotepadsPane = 'list';
+          } else {
+            navigateToUndoMeta(originMeta);
+          }
           saveState();
           renderAll();
+          if (originMeta.view === 'notepads' && originMeta.pane === 'list' && typeof updateNotepadsMobilePane === 'function') {
+            mobileNotepadsPane = 'list';
+            updateNotepadsMobilePane();
+          }
+          const postUndoSnap = captureQuickUndoSnapshot();
+          if (!isRedo && preUndoSnap !== postUndoSnap) {
+            const cleanMsg = String(message || 'action').replace(/^Undid\s+/i, '');
+            showDeleteUndoBar(`Undid ${cleanMsg}`, () => {
+              applyQuickUndoSnapshot(preUndoSnap);
+            }, 6500, true);
+          } else if (isRedo && preUndoSnap !== postUndoSnap) {
+            const cleanMsg = String(message || 'action').replace(/^Undid\s+/i, '');
+            showDeleteUndoBar(cleanMsg, () => {
+              applyQuickUndoSnapshot(preUndoSnap);
+            }, 6500, false);
+          }
         };
         const bar = document.getElementById('delete-undo-bar');
         const msg = document.getElementById('delete-undo-msg');
+        const actBtn = document.getElementById('btn-delete-undo');
         const toast = document.getElementById('toast');
         if (toast) toast.classList.add('hidden');
         if (msg) msg.textContent = message;
+        if (actBtn) actBtn.textContent = isRedo ? 'Redo' : 'Undo';
         if (bar) bar.classList.remove('hidden');
         if (typeof positionDeleteUndoBar === 'function') positionDeleteUndoBar();
         clearTimeout(deleteUndoTimer);
         deleteUndoTimer = setTimeout(() => {
           if (bar) bar.classList.add('hidden');
+          if (actBtn) actBtn.textContent = 'Undo';
           pendingDeleteUndoFn = null;
         }, durationMs);
       }
@@ -3016,6 +3122,11 @@
         if (undoBtn) undoBtn.classList.toggle('hidden', !editingActive);
         if (redoBtn) redoBtn.classList.toggle('hidden', !editingActive);
         if (urSep) urSep.classList.toggle('hidden', !editingActive);
+        const selBtn = document.getElementById('btn-floating-range-select');
+        const selSep = document.getElementById('mobile-undo-select-sep');
+        const showSelectBtn = editingActive && !editingTemplate;
+        if (selBtn) selBtn.classList.toggle('hidden', !showSelectBtn);
+        if (selSep) selSep.classList.toggle('hidden', !showSelectBtn);
         if (meSep) meSep.classList.toggle('hidden', !(editingActive && makeEventVisible));
         if (!editingActive && !makeEventVisible) {
           bar.classList.add('hidden');
@@ -3079,6 +3190,7 @@
       function getDesiredBackGuardDepth() {
         let depth = 0;
         if (state && state.activeView && state.activeView !== 'calendar') depth += 1;
+        if (typeof isRangeSelectActive === 'function' && isRangeSelectActive()) depth += 1;
         if (state && state.activeView === 'notepads' && isStandaloneSelectMode) depth += 1;
         if (state && state.activeView === 'notepads' && standaloneColorFilter !== 'all') depth += 1;
         if (state && state.activeView === 'calendar' && calendarColorFilter !== 'all') depth += 1;
@@ -3184,6 +3296,13 @@
           requestAnimationFrame(() => {
             try { window.scrollTo({ left: window.scrollX, top: savedY, behavior: 'instant' }); } catch (err) { window.scrollTo(window.scrollX, savedY); }
           });
+          syncAppBackGuard(false);
+          return;
+        }
+
+        // 3b0. Exit two-tap Range Select mode
+        if (typeof isRangeSelectActive === 'function' && isRangeSelectActive()) {
+          exitRangeSelectMode();
           syncAppBackGuard(false);
           return;
         }
@@ -5268,6 +5387,16 @@
 
         function parsePastedLineToBlock(rawLine) {
           const line = (rawLine || '').replace(/[\u200b\ufeff]/g, '').replace(/\u00a0/g, ' ');
+          if (/^\s*(?:-{3,}|\*{3,}|_{3,})\s*$/.test(line)) {
+            return { type: 'divider', text: '', checked: false };
+          }
+          if (/^\s*<\s*$/.test(line)) {
+            return { type: 'toggle_end', text: '', checked: false };
+          }
+          const tMatch = line.match(/^\s*>\s+(.*)$/);
+          if (tMatch) {
+            return { type: 'toggle', text: tMatch[1], checked: false };
+          }
           const hMatch = line.match(/^\s*#{1,6}\s+(.*)$/);
           if (hMatch) {
             return { type: 'heading', text: hMatch[1], checked: false };
@@ -6647,30 +6776,95 @@
         return { y, lh };
       }
 
+      let tplPulseCleanupTimer = null;
       function flashAndScrollTemplateEditor(ed, oldText, newText, shouldFocus) {
         if (!ed) return;
-        const diffIdx = findTemplateDiffOffset(oldText, newText);
+        const a = String(oldText || '');
+        const b = String(newText || '');
+        let start = 0;
+        const minLen = Math.min(a.length, b.length);
+        while (start < minLen && a[start] === b[start]) start++;
+        let endA = a.length;
+        let endB = b.length;
+        while (endA > start && endB > start && a[endA - 1] === b[endB - 1]) {
+          endA--;
+          endB--;
+        }
+        const diffStart = Math.min(start, b.length);
+        const diffEnd = Math.min(endB, b.length);
+        const caretPos = diffEnd;
+
         if (shouldFocus) {
           try { ed.focus({ preventScroll: true }); } catch (err) { ed.focus(); }
-          try { ed.setSelectionRange(diffIdx, diffIdx); } catch (err) {}
+          try { ed.setSelectionRange(caretPos, caretPos); } catch (err) {}
         }
-        const { y, lh } = measureTextareaOffsetY(ed, diffIdx);
+
+        // Scroll textarea so the exact changed characters sit right in the middle
+        const { y, lh } = measureTextareaOffsetY(ed, diffStart);
         const targetScroll = Math.max(0, y - ed.clientHeight / 2 + lh / 2);
         ed.scrollTop = targetScroll;
-        ed.style.transition = 'box-shadow 0.55s ease, border-color 0.55s ease';
-        ed.style.borderColor = 'var(--highlight-color, #468A9B)';
-        ed.style.boxShadow = '0 0 0 2px color-mix(in srgb, var(--highlight-color, #468A9B) 28%, transparent)';
-        setTimeout(() => {
-          if (ed.isConnected) {
-            ed.style.borderColor = '';
-            ed.style.boxShadow = '';
-          }
-        }, 650);
-        if (shouldFocus) {
-          requestAnimationFrame(() => {
-            if (ed.isConnected) ed.scrollIntoView({ behavior: 'smooth', block: 'center', inline: 'nearest' });
-          });
-        }
+
+        // Also bring the textarea itself into view inside the modal/viewport
+        requestAnimationFrame(() => {
+          if (ed.isConnected) ed.scrollIntoView({ behavior: 'smooth', block: 'center', inline: 'nearest' });
+        });
+
+        // Render a pixel-matched character highlight overlay (pulses ONLY the affected characters, never the box outline)
+        const existing = document.getElementById('tpl-char-pulse-overlay');
+        if (existing) existing.remove();
+        if (tplPulseCleanupTimer) { clearTimeout(tplPulseCleanupTimer); tplPulseCleanupTimer = null; }
+
+        const parent = ed.parentElement;
+        if (!parent) return;
+        if (window.getComputedStyle(parent).position === 'static') parent.style.position = 'relative';
+
+        const cs = window.getComputedStyle(ed);
+        const overlay = document.createElement('div');
+        overlay.id = 'tpl-char-pulse-overlay';
+        overlay.setAttribute('aria-hidden', 'true');
+        const copyProps = [
+          'boxSizing', 'paddingTop', 'paddingRight', 'paddingBottom', 'paddingLeft',
+          'borderTopWidth', 'borderRightWidth', 'borderBottomWidth', 'borderLeftWidth',
+          'fontFamily', 'fontSize', 'fontWeight', 'fontStyle', 'letterSpacing',
+          'lineHeight', 'textIndent', 'textTransform', 'wordSpacing', 'tabSize', 'borderRadius'
+        ];
+        copyProps.forEach(p => { overlay.style[p] = cs[p]; });
+        overlay.style.position = 'absolute';
+        overlay.style.left = `${ed.offsetLeft}px`;
+        overlay.style.top = `${ed.offsetTop}px`;
+        overlay.style.width = `${ed.offsetWidth}px`;
+        overlay.style.height = `${ed.offsetHeight}px`;
+        overlay.style.overflow = 'hidden';
+        overlay.style.pointerEvents = 'none';
+        overlay.style.whiteSpace = 'pre-wrap';
+        overlay.style.wordWrap = 'break-word';
+        overlay.style.overflowWrap = 'break-word';
+        overlay.style.color = 'transparent';
+        overlay.style.borderColor = 'transparent';
+        overlay.style.background = 'transparent';
+        overlay.style.zIndex = '5';
+
+        const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+        const beforeHtml = esc(b.slice(0, diffStart));
+        const afterHtml = esc(b.slice(diffEnd));
+        const changedChunk = b.slice(diffStart, diffEnd);
+        const midHtml = changedChunk.length > 0
+          ? `<mark class="tpl-diff-pulse">${esc(changedChunk)}</mark>`
+          : `<span class="tpl-diff-caret-pulse"></span>`;
+        overlay.innerHTML = beforeHtml + midHtml + afterHtml + '\n';
+
+        parent.appendChild(overlay);
+        overlay.scrollTop = ed.scrollTop;
+
+        const syncOverlayScroll = () => {
+          if (overlay.isConnected) overlay.scrollTop = ed.scrollTop;
+        };
+        ed.addEventListener('scroll', syncOverlayScroll, { passive: true });
+        tplPulseCleanupTimer = setTimeout(() => {
+          ed.removeEventListener('scroll', syncOverlayScroll);
+          if (overlay.isConnected) overlay.remove();
+          tplPulseCleanupTimer = null;
+        }, 950);
       }
 
       function undoTemplateEdit() {
@@ -10708,7 +10902,8 @@
         { key: 'rollover', id: 'btn-rollover-day', label: 'Rollover Tasks' },
         { key: 'copy', id: 'btn-copy-day', label: 'Copy' },
         { key: 'paste', id: 'btn-paste-day', label: 'Paste' },
-        { key: 'clear', id: 'btn-clear-day', label: 'Clear' }
+        { key: 'clear', id: 'btn-clear-day', label: 'Clear' },
+        { key: 'find', id: 'btn-find-day', label: 'Search' }
       ];
 
       function getDailyActionConfig() {
@@ -10718,7 +10913,7 @@
           : [];
         allKeys.forEach(k => { if (!order.includes(k)) order.push(k); });
         const vis = Object.assign(
-          { templates: true, clearDone: true, rollover: true, copy: true, paste: true, clear: true },
+          { templates: true, clearDone: true, rollover: true, copy: true, paste: true, clear: true, find: true },
           state.settings.dailyActionVisible || {}
         );
         state.settings.dailyActionOrder = order;
@@ -10824,7 +11019,8 @@
       const SA_BAR_ACTIONS = [
         { key: 'clearDone', id: 'btn-sa-clear-done', label: 'Clear All Checked' },
         { key: 'copy', id: 'btn-copy-standalone', label: 'Copy' },
-        { key: 'clear', id: 'btn-clear-standalone', label: 'Erase' }
+        { key: 'clear', id: 'btn-clear-standalone', label: 'Erase' },
+        { key: 'find', id: 'btn-find-standalone', label: 'Search' }
       ];
 
       function getSaActionConfig() {
@@ -10834,7 +11030,7 @@
           : [];
         allKeys.forEach(k => { if (!order.includes(k)) order.push(k); });
         const vis = Object.assign(
-          { clearDone: true, copy: true, clear: true },
+          { clearDone: true, copy: true, clear: true, find: true },
           state.settings.saActionVisible || {}
         );
         state.settings.saActionOrder = order;
@@ -11022,6 +11218,22 @@
       }
       document.getElementById('btn-clear-day').addEventListener('click', clearDailyNote);
       document.getElementById('btn-clear-standalone').addEventListener('click', clearStandaloneNoteContents);
+      function openInNoteFindForScope(scope) {
+        const targetId = scope === 'standalone' ? state.selectedStandaloneId : state.selectedDate;
+        if (scope === 'standalone' && !targetId) return;
+        activeSearchHighlight = { scope, targetId, query: '', blockId: null, matchIndex: 0 };
+        openNoteFindBar('');
+        const inp = document.getElementById('note-find-input');
+        if (inp) {
+          setTimeout(() => {
+            try { inp.focus(); } catch (err) {}
+          }, 50);
+        }
+      }
+      const btnFindDayEl = document.getElementById('btn-find-day');
+      if (btnFindDayEl) btnFindDayEl.addEventListener('click', () => openInNoteFindForScope('daily'));
+      const btnFindSaEl = document.getElementById('btn-find-standalone');
+      if (btnFindSaEl) btnFindSaEl.addEventListener('click', () => openInNoteFindForScope('standalone'));
       [
         ['btn-add-checkbox', 'checkbox', true],
         ['btn-add-bullet', 'bullet', true],
@@ -12557,6 +12769,248 @@
         document.addEventListener('touchcancel', endTouch, { passive: true });
       }
       attachPrecisionSelectionScroll();
+
+      // Two-Tap Range Select Mode (reliable multi-paragraph Copy / Cut / Delete on Android without drag handles)
+      const rangeSelectState = { active: false, scope: null, startIdx: null, endIdx: null };
+
+      function isRangeSelectActive() {
+        return !!rangeSelectState.active;
+      }
+
+      function getRangeSelectContainer(scope) {
+        return document.getElementById(scope === 'standalone' ? 'standalone-blocks' : 'notepad-blocks');
+      }
+
+      function getRangeSelectBlocks(scope) {
+        if (scope === 'standalone') {
+          const activeSa = getActiveStandaloneNote();
+          if (!activeSa || !Array.isArray(activeSa.blocks)) return null;
+          return activeSa.blocks;
+        }
+        return ensureDayBlocks(state.selectedDate);
+      }
+
+      function formatBlocksForClipboard(slice) {
+        return slice.map(b => {
+          if (!b) return '';
+          if (b.type === 'divider') return '---';
+          if (b.type === 'toggle_end') return '< ';
+          if (b.type === 'heading') return '# ' + (b.text || '');
+          if (b.type === 'bullet') return '* ' + (b.text || '');
+          if (b.type === 'toggle') return '> ' + (b.text || '');
+          if (b.type === 'checkbox') return (b.checked ? '[x] ' : '[ ] ') + (b.text || '');
+          return b.text || '';
+        }).join('\n');
+      }
+
+      function copyTextReliable(text, onDone) {
+        if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+          navigator.clipboard.writeText(text).then(() => {
+            if (onDone) onDone(true);
+          }).catch(() => {
+            fallbackCopyText(text, onDone);
+          });
+        } else {
+          fallbackCopyText(text, onDone);
+        }
+      }
+
+      function fallbackCopyText(text, onDone) {
+        try {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          ta.style.position = 'fixed';
+          ta.style.left = '-9999px';
+          ta.style.top = '0';
+          document.body.appendChild(ta);
+          ta.focus();
+          ta.select();
+          const ok = document.execCommand('copy');
+          document.body.removeChild(ta);
+          if (onDone) onDone(ok);
+        } catch (err) {
+          if (onDone) onDone(false);
+        }
+      }
+
+      function syncRangeSelectUI() {
+        const bar = document.getElementById('range-select-bar');
+        const statusEl = document.getElementById('range-select-status');
+        const copyBtn = document.getElementById('btn-range-copy');
+        const cutBtn = document.getElementById('btn-range-cut');
+        const delBtn = document.getElementById('btn-range-delete');
+        ['notepad-blocks', 'standalone-blocks'].forEach(cid => {
+          const c = document.getElementById(cid);
+          if (!c) return;
+          const isThisScope = rangeSelectState.active && ((cid === 'standalone-blocks' && rangeSelectState.scope === 'standalone') || (cid === 'notepad-blocks' && rangeSelectState.scope === 'daily'));
+          c.classList.toggle('range-select-mode', isThisScope);
+          c.querySelectorAll('[data-view-block-idx]').forEach(row => {
+            const idx = parseInt(row.dataset.viewBlockIdx, 10);
+            let sel = false;
+            if (isThisScope && rangeSelectState.startIdx !== null) {
+              const eIdx = rangeSelectState.endIdx !== null ? rangeSelectState.endIdx : rangeSelectState.startIdx;
+              const lo = Math.min(rangeSelectState.startIdx, eIdx);
+              const hi = Math.max(rangeSelectState.startIdx, eIdx);
+              sel = idx >= lo && idx <= hi;
+            }
+            row.classList.toggle('range-select-active-row', sel);
+          });
+        });
+        if (!bar) return;
+        if (!rangeSelectState.active) {
+          bar.classList.add('hidden');
+          return;
+        }
+        bar.classList.remove('hidden');
+        const hasRange = rangeSelectState.startIdx !== null;
+        if (copyBtn) copyBtn.classList.toggle('hidden', !hasRange);
+        if (cutBtn) cutBtn.classList.toggle('hidden', !hasRange);
+        if (delBtn) delBtn.classList.toggle('hidden', !hasRange);
+        if (statusEl) {
+          if (!hasRange) {
+            statusEl.textContent = 'Tap start line';
+          } else {
+            const eIdx = rangeSelectState.endIdx !== null ? rangeSelectState.endIdx : rangeSelectState.startIdx;
+            const cnt = Math.abs(eIdx - rangeSelectState.startIdx) + 1;
+            statusEl.textContent = rangeSelectState.endIdx === null
+              ? 'Tap end line (1)'
+              : `${cnt} ${cnt === 1 ? 'line' : 'lines'}`;
+          }
+        }
+      }
+
+      function enterRangeSelectMode(scope) {
+        const savedY = window.scrollY || 0;
+        if (isEditingDailyNote || isEditingStandalone) {
+          finishAllEditing();
+          try { window.scrollTo({ left: window.scrollX, top: savedY, behavior: 'instant' }); } catch (err) {}
+        }
+        rangeSelectState.active = true;
+        rangeSelectState.scope = scope;
+        rangeSelectState.startIdx = null;
+        rangeSelectState.endIdx = null;
+        if (scope === 'standalone') renderStandaloneView();
+        else renderNotepad();
+        syncRangeSelectUI();
+        syncAppBackGuard();
+        try { window.scrollTo({ left: window.scrollX, top: savedY, behavior: 'instant' }); } catch (err) {}
+      }
+
+      function exitRangeSelectMode() {
+        rangeSelectState.active = false;
+        rangeSelectState.scope = null;
+        rangeSelectState.startIdx = null;
+        rangeSelectState.endIdx = null;
+        syncRangeSelectUI();
+        syncAppBackGuard(false);
+      }
+
+      function performRangeAction(action) {
+        if (!rangeSelectState.active || rangeSelectState.startIdx === null) return;
+        const scope = rangeSelectState.scope;
+        const blocks = getRangeSelectBlocks(scope);
+        if (!blocks || blocks.length === 0) { exitRangeSelectMode(); return; }
+        const eIdx = rangeSelectState.endIdx !== null ? rangeSelectState.endIdx : rangeSelectState.startIdx;
+        const lo = Math.max(0, Math.min(rangeSelectState.startIdx, eIdx));
+        const hi = Math.min(blocks.length - 1, Math.max(rangeSelectState.startIdx, eIdx));
+        const slice = blocks.slice(lo, hi + 1);
+        const count = slice.length;
+        const text = formatBlocksForClipboard(slice);
+
+        if (action === 'copy') {
+          copyTextReliable(text, () => {
+            showToast(`Copied ${count} ${count === 1 ? 'line' : 'lines'}`);
+          });
+          exitRangeSelectMode();
+          return;
+        }
+
+        const prevBlocks = JSON.parse(JSON.stringify(blocks));
+        const targetDateKey = state.selectedDate;
+        const activeSa = scope === 'standalone' ? getActiveStandaloneNote() : null;
+        const targetSaId = activeSa ? activeSa.id : null;
+
+        const doRemove = () => {
+          blocks.splice(lo, hi - lo + 1);
+          if (blocks.length === 0) blocks.push({ id: uid(), type: 'text', text: '', checked: false });
+          if (activeSa) activeSa.updatedAt = new Date().toISOString();
+          recordUndoPoint();
+          saveState();
+          exitRangeSelectMode();
+          if (scope === 'standalone') renderStandaloneView();
+          else renderNotepad();
+          const label = action === 'cut'
+            ? `Cut ${count} ${count === 1 ? 'line' : 'lines'}`
+            : `Deleted ${count} ${count === 1 ? 'line' : 'lines'}`;
+          showDeleteUndoBar(label, () => {
+            if (scope === 'standalone' && targetSaId) {
+              const nt = (state.standaloneNotes || []).find(x => x.id === targetSaId);
+              if (nt) {
+                nt.blocks = prevBlocks;
+                nt.updatedAt = new Date().toISOString();
+              }
+            } else {
+              state.notes[targetDateKey] = prevBlocks;
+            }
+            recordUndoPoint();
+            saveState();
+            if (scope === 'standalone') renderStandaloneView();
+            else renderNotepad();
+          });
+        };
+
+        if (action === 'cut') {
+          copyTextReliable(text, () => doRemove());
+        } else {
+          doRemove();
+        }
+      }
+
+      ['notepad-blocks', 'standalone-blocks'].forEach(cid => {
+        const container = document.getElementById(cid);
+        if (!container) return;
+        const scope = cid === 'standalone-blocks' ? 'standalone' : 'daily';
+        container.addEventListener('click', (e) => {
+          if (!rangeSelectState.active || rangeSelectState.scope !== scope) return;
+          const row = e.target && e.target.closest ? e.target.closest('[data-view-block-idx]') : null;
+          if (!row) return;
+          e.preventDefault();
+          e.stopPropagation();
+          const idx = parseInt(row.dataset.viewBlockIdx, 10);
+          if (Number.isNaN(idx)) return;
+          if (rangeSelectState.startIdx === null) {
+            rangeSelectState.startIdx = idx;
+            rangeSelectState.endIdx = null;
+          } else if (rangeSelectState.endIdx === null && idx === rangeSelectState.startIdx) {
+            rangeSelectState.startIdx = null;
+            rangeSelectState.endIdx = null;
+          } else {
+            rangeSelectState.endIdx = idx;
+          }
+          syncRangeSelectUI();
+        }, true);
+      });
+
+      const btnFloatingRS = document.getElementById('btn-floating-range-select');
+      if (btnFloatingRS) {
+        btnFloatingRS.addEventListener('mousedown', (e) => e.preventDefault());
+        btnFloatingRS.addEventListener('touchstart', (e) => e.preventDefault(), { passive: false });
+        btnFloatingRS.addEventListener('touchend', (e) => {
+          e.preventDefault();
+          enterRangeSelectMode(state.activeView === 'notepads' ? 'standalone' : 'daily');
+        }, { passive: false });
+        btnFloatingRS.addEventListener('click', () => {
+          enterRangeSelectMode(state.activeView === 'notepads' ? 'standalone' : 'daily');
+        });
+      }
+      const btnRSCopy = document.getElementById('btn-range-copy');
+      if (btnRSCopy) btnRSCopy.addEventListener('click', () => performRangeAction('copy'));
+      const btnRSCut = document.getElementById('btn-range-cut');
+      if (btnRSCut) btnRSCut.addEventListener('click', () => performRangeAction('cut'));
+      const btnRSDel = document.getElementById('btn-range-delete');
+      if (btnRSDel) btnRSDel.addEventListener('click', () => performRangeAction('delete'));
+      const btnRSCancel = document.getElementById('btn-range-cancel');
+      if (btnRSCancel) btnRSCancel.addEventListener('click', exitRangeSelectMode);
 
       // Long-press selection helper for emojis, bullets, and dividers in both edit & view modes
       function attachSpecialTokenLongPressSelect() {
