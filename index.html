@@ -455,6 +455,26 @@
     input, textarea, [contenteditable="true"], .note-doc-editor, .doc-line {
       caret-color: var(--highlight-color, #468A9B);
     }
+    .doc-line[data-type="toggle"] {
+      position: relative;
+      padding-left: 1.5rem;
+      cursor: text;
+    }
+    .doc-line[data-type="toggle"]::before {
+      content: '▾';
+      position: absolute;
+      left: 0.25rem;
+      top: 0;
+      width: 1.15rem;
+      text-align: center;
+      color: var(--accent);
+      font-weight: 700;
+      cursor: pointer;
+      user-select: none;
+    }
+    .doc-line[data-type="toggle"][data-collapsed="true"]::before {
+      content: '▸';
+    }
     .doc-line[data-type="divider"] {
       min-height: 22px;
       padding: 0 4px;
@@ -1070,6 +1090,10 @@
               <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="minus" class="lucide lucide-minus w-3.5 h-3.5"><path d="M5 12h14"></path></svg>
               <span>Divider</span>
             </button>
+            <button id="btn-add-toggle" type="button" class="btn-soft px-2.5 py-1.5 rounded-lg text-xs font-medium inline-flex items-center gap-1.5">
+              <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-3.5 h-3.5" style="color: var(--accent);"><path d="m9 18 6-6-6-6"></path></svg>
+              <span>Dropdown</span>
+            </button>
             <button id="btn-link-note" type="button" class="btn-soft px-2.5 py-1.5 rounded-lg text-xs font-medium inline-flex items-center gap-1.5" title="Link a saved note or checklist">
               <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-3.5 h-3.5" style="color: var(--accent);"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg>
               <span>Link Note</span>
@@ -1125,6 +1149,9 @@
           <div class="flex items-center gap-1 shrink-0">
             <button id="btn-sa-select-all" type="button" class="btn-ghost p-1.5 rounded-lg" title="Select all" aria-label="Select all">
               <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4"><rect width="14" height="14" x="8" y="8" rx="2"></rect><path d="m12 15 2 2 4-4"></path><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path></svg>
+            </button>
+            <button id="btn-sa-bulk-folder" type="button" class="btn-ghost p-1.5 rounded-lg" title="Group selected into folder" aria-label="Group selected into folder" disabled="">
+              <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"></path></svg>
             </button>
             <button id="btn-sa-bulk-duplicate" type="button" class="btn-ghost p-1.5 rounded-lg" title="Duplicate selected" aria-label="Duplicate selected" disabled="">
               <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"></rect><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path><line x1="15" x2="15" y1="12" y2="18"></line><line x1="12" x2="18" y1="15" y2="15"></line></svg>
@@ -1320,6 +1347,10 @@
                 <button id="btn-sa-add-divider" type="button" class="btn-soft px-2.5 py-1.5 rounded-lg text-xs font-medium inline-flex items-center gap-1.5">
                   <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="minus" class="lucide lucide-minus w-3.5 h-3.5"><path d="M5 12h14"></path></svg>
                   <span>Divider</span>
+                </button>
+                <button id="btn-sa-add-toggle" type="button" class="btn-soft px-2.5 py-1.5 rounded-lg text-xs font-medium inline-flex items-center gap-1.5">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-3.5 h-3.5" style="color: var(--accent);"><path d="m9 18 6-6-6-6"></path></svg>
+                  <span>Dropdown</span>
                 </button>
               </div>
             </div>
@@ -1950,7 +1981,7 @@
       </div>
 
       <div class="flex items-center justify-between pt-3 border-t border-theme">
-        <span id="app-version-badge" class="text-xs font-semibold text-mut select-none">Version v1.97</span>
+        <span id="app-version-badge" class="text-xs font-semibold text-mut select-none">Version v1.98</span>
         <button data-close-modal="modal-settings" type="button" class="btn-accent px-4 py-2 rounded-xl text-xs font-semibold">Done</button>
       </div>
     </div>
@@ -2903,7 +2934,8 @@
         if (state && state.activeView === 'notepads' && standaloneColorFilter !== 'all') depth += 1;
         if (state && state.activeView === 'calendar' && calendarColorFilter !== 'all') depth += 1;
         if (state && state.activeView === 'notepads' && mobileNotepadsPane === 'editor' && window.innerWidth < 768) depth += 1;
-        if (isEditingDailyNote || isEditingStandalone || hasFocusedTextField()) depth += 1;
+        if (isEditingDailyNote || isEditingStandalone) depth += 1;
+        if (hasFocusedTextField()) depth += 1;
         if (isColorPopoverOpen()) depth += 1;
         if (isNewStandaloneMenuOpen()) depth += 1;
         if (isChecklistMenuOpen()) depth += 1;
@@ -4508,6 +4540,7 @@
             prevBlk.text += '\n' + rawText;
           } else {
             const obj = { id, type, text: rawText, checked: (type === 'checkbox' || !!groupId) ? checked : false };
+            if (type === 'toggle') obj.collapsed = el.dataset.collapsed === 'true';
             if (groupId) obj.groupId = groupId;
             nextBlocks.push(obj);
           }
@@ -4565,10 +4598,29 @@
       }
 
       // Reusable Organic Document Renderer (single unified contenteditable surface while editing)
+      function applyToggleVisibilityInEditor(editorEl) {
+        if (!editorEl) return;
+        let hideRest = false;
+        Array.from(editorEl.children).forEach(el => {
+          if (!el.classList || !el.classList.contains('doc-line')) return;
+          const t = el.dataset.type || 'text';
+          if (t === 'toggle') {
+            el.classList.remove('hidden');
+            hideRest = el.dataset.collapsed === 'true';
+          } else if (t === 'heading' || t === 'divider') {
+            el.classList.remove('hidden');
+            hideRest = false;
+          } else {
+            el.classList.toggle('hidden', hideRest);
+          }
+        });
+      }
+
       function renderBlocksInto({ container, blocks, isEditing, scope, targetId, onUnlockEdit, onChange, focusBlockId, emptyTemplateAction, emptyStartAction }) {
         container.innerHTML = '';
 
         if (!isEditing) {
+          window.__toggleViewHide = false;
           updateFormatToolbarHighlight(scope, null);
 
           if (blocks.length === 0 || (blocks.length === 1 && blocks[0].type === 'text' && !blocks[0].text.trim())) {
@@ -4632,6 +4684,20 @@
               dot.style.color = 'var(--accent)';
               dot.textContent = '•';
               row.appendChild(dot);
+            } else if (block.type === 'toggle') {
+              const tBtn = document.createElement('button');
+              tBtn.type = 'button';
+              tBtn.className = 'w-4 text-center font-bold shrink-0 mt-0.5 select-none transition-transform';
+              tBtn.style.color = 'var(--accent)';
+              tBtn.textContent = block.collapsed ? '▸' : '▾';
+              tBtn.setAttribute('aria-label', block.collapsed ? 'Expand section' : 'Collapse section');
+              tBtn.addEventListener('click', (ev) => {
+                ev.stopPropagation();
+                block.collapsed = !block.collapsed;
+                recordUndoPoint();
+                onChange();
+              });
+              row.appendChild(tBtn);
             } else if (block.type === 'heading') {
               row.className += ' pt-2';
             }
@@ -4679,6 +4745,11 @@
 
             row.appendChild(viewEl);
             container.appendChild(row);
+            if (typeof window.__toggleViewHide !== 'undefined') {
+              if (block.type === 'toggle') window.__toggleViewHide = !!block.collapsed;
+              else if (block.type === 'heading' || block.type === 'divider') window.__toggleViewHide = false;
+              else if (window.__toggleViewHide) row.classList.add('hidden');
+            }
           });
 
           const tailArea = document.createElement('div');
@@ -5160,6 +5231,20 @@
           }
         });
 
+        editorEl.addEventListener('pointerdown', (e) => {
+          const tLine = e.target && e.target.closest ? e.target.closest('.doc-line[data-type="toggle"]') : null;
+          if (!tLine) return;
+          const r = tLine.getBoundingClientRect();
+          if (e.clientX - r.left <= 28) {
+            e.preventDefault();
+            e.stopPropagation();
+            tLine.dataset.collapsed = tLine.dataset.collapsed === 'true' ? 'false' : 'true';
+            applyToggleVisibilityInEditor(editorEl);
+            serializeDocEditorIntoBlocks(editorEl, blocks, scope);
+            saveState();
+          }
+        });
+
         editorEl.addEventListener('keydown', (e) => {
           if ((e.ctrlKey || e.metaKey) && (e.key === 'a' || e.key === 'A')) {
             e.preventDefault();
@@ -5324,6 +5409,14 @@
                 } else if (/^#\s/.test(txt)) {
                   const rest = txt.replace(/^#\s/, '');
                   curLine.dataset.type = 'heading';
+                  if (rest) curLine.textContent = rest;
+                  else curLine.innerHTML = '<br>';
+                  setCaretInLine(curLine, 0);
+                  recordUndoPoint();
+                } else if (/^>\s/.test(txt)) {
+                  const rest = txt.replace(/^>\s/, '');
+                  curLine.dataset.type = 'toggle';
+                  curLine.dataset.collapsed = 'false';
                   if (rest) curLine.textContent = rest;
                   else curLine.innerHTML = '<br>';
                   setCaretInLine(curLine, 0);
@@ -5781,7 +5874,7 @@
           const hex = getColorHex(n.color);
           btn.innerHTML = `<span class="inline-flex items-center gap-2 min-w-0"><span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${hex || 'var(--accent)'}"></span><span class="text-xs font-semibold text-main truncate">${escapeHtml(title)}</span></span><span class="text-[10px] text-mut shrink-0">${n.kind === 'checklist' ? 'Checklist' : 'Note'}</span>`;
           btn.addEventListener('click', () => {
-            const cleanLinkTitle = stripEmojis(title) || title;
+            const cleanLinkTitle = title;
           const token = `[[${cleanLinkTitle}]]`;
             closeModal('modal-link-note');
             if (linkNoteTarget === 'template') {
@@ -6218,7 +6311,7 @@
         closeModal('modal-template');
         renderAll();
         if (appliedDays > 0) {
-          showDeleteUndoBar(`Applied "${active.name}" to ${appliedDays} days`, () => {
+          showDeleteUndoBar(`Applied "${active.name}"`, () => {
             Object.keys(prevBackups).forEach(k => { state.notes[k] = prevBackups[k]; });
             recordUndoPoint();
             saveState();
@@ -6258,7 +6351,7 @@
         closeModal('modal-template');
         renderAll();
         if (appliedDays > 0) {
-          showDeleteUndoBar(`Applied "${active.name}" to ${MONTH_FULL[targetMonth]} (${appliedDays} days)`, () => {
+          showDeleteUndoBar(`Applied "${active.name}" to ${MONTH_FULL[targetMonth]}`, () => {
             Object.keys(prevBackups).forEach(k => { state.notes[k] = prevBackups[k]; });
             recordUndoPoint();
             saveState();
@@ -6362,8 +6455,15 @@
           window.__pendingNewFolderRevert = null;
           showToast(`Updated folder "${name}"`);
         } else {
-          state.noteFolders.unshift({ id: 'fld_' + uid(), name, color: selectedFolderColor, collapsed: false });
-          showToast(`Created folder "${name}"`);
+          const createdId = 'fld_' + uid();
+          state.noteFolders.unshift({ id: createdId, name, color: selectedFolderColor, collapsed: false });
+          showDeleteUndoBar(`Created folder "${name}"`, () => {
+            state.noteFolders = (state.noteFolders || []).filter(f => f.id !== createdId);
+            state.standaloneNotes.forEach(n => { if (n.folderId === createdId) n.folderId = ''; });
+            recordUndoPoint();
+            saveState();
+            renderStandaloneView();
+          });
         }
         closeModal('modal-folder-name');
         recordUndoPoint();
@@ -6941,6 +7041,8 @@
             bulkPinBtn.setAttribute('aria-label', allPinned ? 'Unpin selected' : 'Pin selected');
           }
           if (bulkDelBtn) bulkDelBtn.disabled = !hasSel;
+          const bulkFldBtn = document.getElementById('btn-sa-bulk-folder');
+          if (bulkFldBtn) bulkFldBtn.disabled = !hasSel;
         }
         updateFloatingNewNoteButton();
 
@@ -9715,7 +9817,9 @@
         if (e && (e.inputType === 'insertLineBreak' || e.inputType === 'insertFromPaste')) {
           pushTemplateUndoPoint();
         } else {
-          tplUndoTimer = setTimeout(pushTemplateUndoPoint, 350);
+          const uBtn = document.getElementById('btn-tpl-undo');
+          if (uBtn && e.target.value !== tplUndoStack[tplUndoStack.length - 1]) uBtn.disabled = false;
+          tplUndoTimer = setTimeout(pushTemplateUndoPoint, 200);
         }
       });
       document.getElementById('weekly-template-day-editor').addEventListener('keydown', (e) => {
@@ -9805,13 +9909,39 @@
         });
         const allSelected = visibleNotes.length > 0 && visibleNotes.every(n => selectedStandaloneIds.has(n.id));
         if (allSelected) {
-          exitStandaloneSelectMode();
+          selectedStandaloneIds.clear();
+          renderStandaloneView();
+          if (window.lucide) lucide.createIcons();
         } else {
           visibleNotes.forEach(n => selectedStandaloneIds.add(n.id));
           renderStandaloneView();
           if (window.lucide) lucide.createIcons();
         }
       });
+      const btnSaBulkFolder = document.getElementById('btn-sa-bulk-folder');
+      if (btnSaBulkFolder) {
+        btnSaBulkFolder.addEventListener('click', () => {
+          if (selectedStandaloneIds.size === 0) return;
+          const ids = Array.from(selectedStandaloneIds);
+          if (!Array.isArray(state.noteFolders)) state.noteFolders = [];
+          const notePrev = ids.map(id => {
+            const nt = state.standaloneNotes.find(x => x.id === id);
+            return nt ? { id: nt.id, folderId: nt.folderId || '' } : null;
+          }).filter(Boolean);
+          const newFolder = { id: 'fld_' + uid(), name: 'New Folder', color: 'none', collapsed: false };
+          state.noteFolders.unshift(newFolder);
+          ids.forEach(id => {
+            const nt = state.standaloneNotes.find(x => x.id === id);
+            if (nt) nt.folderId = newFolder.id;
+          });
+          window.__pendingNewFolderRevert = { folderId: newFolder.id, notePrev };
+          exitStandaloneSelectMode();
+          recordUndoPoint();
+          saveState();
+          renderStandaloneView();
+          openFolderNameModal('rename', newFolder.id);
+        });
+      }
       document.getElementById('btn-sa-bulk-duplicate').addEventListener('click', () => {
         if (selectedStandaloneIds.size === 0) return;
         const ids = Array.from(selectedStandaloneIds);
@@ -10337,7 +10467,8 @@
         ['btn-add-checkbox', 'checkbox', true],
         ['btn-add-bullet', 'bullet', true],
         ['btn-add-heading', 'heading', true],
-        ['btn-add-divider', 'divider', false]
+        ['btn-add-divider', 'divider', false],
+        ['btn-add-toggle', 'toggle', true]
       ].forEach(([id, type, shouldFocus]) => {
         const el = document.getElementById(id);
         el.addEventListener('mousedown', (e) => e.preventDefault());
@@ -10602,7 +10733,8 @@
         ['btn-sa-add-checkbox', 'checkbox', true],
         ['btn-sa-add-bullet', 'bullet', true],
         ['btn-sa-add-heading', 'heading', true],
-        ['btn-sa-add-divider', 'divider', false]
+        ['btn-sa-add-divider', 'divider', false],
+        ['btn-sa-add-toggle', 'toggle', true]
       ].forEach(([id, type, shouldFocus]) => {
         const el = document.getElementById(id);
         el.addEventListener('mousedown', (e) => e.preventDefault());
@@ -11746,9 +11878,9 @@
 
       // Smooth desktop mouse-drag edge scrolling without interfering with native mobile touch scrolling
       function attachPrecisionSelectionScroll() {
-        const TOP_ZONE = 42;
-        const BOTTOM_ZONE = 46;
-        const MAX_SPEED_PX_SEC = 55;
+        const TOP_ZONE = 36;
+        const BOTTOM_ZONE = 40;
+        const MAX_SPEED_PX_SEC = 28;
         function getSelectionScrollSpeed() {
           return MAX_SPEED_PX_SEC;
         }
@@ -11760,7 +11892,8 @@
         function getNoteHosts() {
           return [
             document.getElementById('notepad-blocks'),
-            document.getElementById('standalone-blocks')
+            document.getElementById('standalone-blocks'),
+            document.getElementById('weekly-template-day-editor')
           ].filter(Boolean);
         }
         function isTargetInAnyNote(target) {
