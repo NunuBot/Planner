@@ -1769,27 +1769,6 @@
         </div>
       </section>
 
-      <!-- Section 1b: Selection Auto-Scroll Sensitivity -->
-      <section class="space-y-2.5 pt-4 border-t border-theme">
-        <div class="flex items-center justify-between gap-2">
-          <div>
-            <h4 class="text-xs font-bold uppercase tracking-wider text-mut">Selection Auto-Scroll</h4>
-            <p class="text-[11px] text-mut">Speed when dragging selection handles near screen edges</p>
-          </div>
-          <span id="selection-scroll-speed-label" class="text-xs font-semibold shrink-0" style="color: var(--accent);">Fastest</span>
-        </div>
-        <div class="px-1 pt-0.5 space-y-1.5">
-          <input id="selection-scroll-speed-slider" type="range" min="1" max="5" step="1" value="3" aria-label="Selection auto-scroll speed" class="w-full h-2.5 rounded-full cursor-pointer" style="accent-color: var(--accent);">
-          <div class="grid grid-cols-5 text-[10px] font-semibold text-mut select-none">
-            <button type="button" data-scroll-step="1" class="text-left hover:text-main transition">Slowest</button>
-            <button type="button" data-scroll-step="2" class="text-center hover:text-main transition">Slow</button>
-            <button type="button" data-scroll-step="3" class="text-center hover:text-main transition" style="">Normal</button>
-            <button type="button" data-scroll-step="4" class="text-center hover:text-main transition" style="">Fast</button>
-            <button type="button" data-scroll-step="5" class="text-right hover:text-main transition" style="color: var(--accent);">Fastest</button>
-          </div>
-        </div>
-      </section>
-
       <!-- Section 2: Default Note Settings -->
       <section class="space-y-3 pt-4 border-t border-theme">
         <h4 class="text-xs font-bold uppercase tracking-wider text-mut">Default Note Settings</h4>
@@ -1971,7 +1950,7 @@
       </div>
 
       <div class="flex items-center justify-between pt-3 border-t border-theme">
-        <span id="app-version-badge" class="text-xs font-semibold text-mut select-none">Version v1.95</span>
+        <span id="app-version-badge" class="text-xs font-semibold text-mut select-none">Version v1.97</span>
         <button data-close-modal="modal-settings" type="button" class="btn-accent px-4 py-2 rounded-xl text-xs font-semibold">Done</button>
       </div>
     </div>
@@ -2003,8 +1982,7 @@
   <!-- DELETE FOLDER CHOICE MODAL -->
   <div id="modal-delete-folder" class="hidden fixed inset-0 z-[76] modal-backdrop flex items-center justify-center p-4">
     <div class="surface rounded-2xl w-full max-w-xs p-4 space-y-3 shadow-2xl border border-theme">
-      <h3 id="delete-folder-title" class="text-sm font-bold text-main">Delete Folder</h3>
-      <p id="delete-folder-desc" class="text-xs text-sec leading-relaxed">Keep the notes inside or delete everything in this folder?</p>
+      <h3 id="delete-folder-title" class="sr-only">Delete Folder</h3>
       <div class="space-y-2 pt-1">
         <button id="btn-del-folder-only" type="button" class="w-full btn-soft py-2 rounded-xl text-xs font-semibold">Delete Folder Only</button>
         <button id="btn-del-folder-all" type="button" class="w-full py-2 rounded-xl text-xs font-semibold bg-red-500/20 text-red-400 border border-red-500/35 hover:bg-red-500/30 transition">Delete Folder &amp; Notes</button>
@@ -2590,10 +2568,8 @@
         }
         if (!rect || (rect.top === 0 && rect.bottom === 0)) return;
         const caretCenterY = (rect.top + rect.bottom) / 2;
-        // Only adjust scroll if caret is actually near/under the keyboard or clipped near the top
-        if (rect.bottom <= safeBottom - 20 && rect.top >= safeTop + 12) return;
         const delta = caretCenterY - desiredCenterY;
-        if (Math.abs(delta) > 24) {
+        if (Math.abs(delta) > 10) {
           try { window.scrollBy({ top: delta, behavior: 'smooth' }); } catch (err) { window.scrollBy(0, delta); }
         }
       }
@@ -3009,12 +2985,24 @@
           return;
         }
 
-        // 3. Finish note editing / blur active text field
-        if (isEditingDailyNote || isEditingStandalone || hasFocusedTextField()) {
+        // 3a. Back once closes the keyboard while staying in editing mode
+        if (hasFocusedTextField()) {
+          const savedY = window.scrollY || 0;
           if (document.activeElement && typeof document.activeElement.blur === 'function') {
             document.activeElement.blur();
           }
+          try { window.scrollTo({ left: window.scrollX, top: savedY, behavior: 'instant' }); } catch (err) { window.scrollTo(window.scrollX, savedY); }
+          syncAppBackGuard(false);
+          return;
+        }
+        // 3b. Back again closes editing mode without scrolling the page at all
+        if (isEditingDailyNote || isEditingStandalone) {
+          const savedY = window.scrollY || 0;
           finishAllEditing();
+          try { window.scrollTo({ left: window.scrollX, top: savedY, behavior: 'instant' }); } catch (err) { window.scrollTo(window.scrollX, savedY); }
+          requestAnimationFrame(() => {
+            try { window.scrollTo({ left: window.scrollX, top: savedY, behavior: 'instant' }); } catch (err) { window.scrollTo(window.scrollX, savedY); }
+          });
           syncAppBackGuard(false);
           return;
         }
@@ -3043,6 +3031,7 @@
 
         // 4. On mobile Notes editor, go back to Notes list
         if (state.activeView === 'notepads' && mobileNotepadsPane === 'editor' && window.innerWidth < 768) {
+          pruneBlankDraftStandaloneNotes();
           mobileNotepadsPane = 'list';
           updateNotepadsMobilePane();
           syncAppBackGuard(false);
@@ -6370,6 +6359,7 @@
             f.name = name;
             f.color = selectedFolderColor;
           }
+          window.__pendingNewFolderRevert = null;
           showToast(`Updated folder "${name}"`);
         } else {
           state.noteFolders.unshift({ id: 'fld_' + uid(), name, color: selectedFolderColor, collapsed: false });
@@ -6431,9 +6421,7 @@
         }
         pendingDeleteFolderId = folderId;
         const titleEl = document.getElementById('delete-folder-title');
-        const descEl = document.getElementById('delete-folder-desc');
         if (titleEl) titleEl.textContent = `Delete "${folder.name || 'Folder'}"?`;
-        if (descEl) descEl.textContent = `This folder contains ${insideCount} ${insideCount === 1 ? 'note' : 'notes'}. Delete just the folder (keeping notes) or delete everything inside?`;
         openModal('modal-delete-folder');
       }
 
@@ -6544,8 +6532,6 @@
               }
               if (outsideOwnFolder) {
                 draggedNote.folderId = '';
-                isStandaloneSelectMode = false;
-                selectedStandaloneIds.clear();
                 recordUndoPoint();
                 saveState();
                 renderStandaloneView();
@@ -6559,8 +6545,6 @@
           if (hit.type === 'ungroup') {
             if (draggedNote.folderId) {
               draggedNote.folderId = '';
-              isStandaloneSelectMode = false;
-              selectedStandaloneIds.clear();
               recordUndoPoint();
               saveState();
               renderStandaloneView();
@@ -6588,10 +6572,19 @@
               renderStandaloneView();
               showToast(`Moved to "${folder.name || 'Folder'}"`);
             } else {
+              const prevDraggedFolder = draggedNote.folderId || '';
+              const prevTargetFolder = targetNote.folderId || '';
               const newFolder = { id: 'fld_' + uid(), name: 'New Folder', collapsed: false };
               state.noteFolders.unshift(newFolder);
               draggedNote.folderId = newFolder.id;
               targetNote.folderId = newFolder.id;
+              window.__pendingNewFolderRevert = {
+                folderId: newFolder.id,
+                notePrev: [
+                  { id: draggedNote.id, folderId: prevDraggedFolder },
+                  { id: targetNote.id, folderId: prevTargetFolder }
+                ]
+              };
               isStandaloneSelectMode = false;
               selectedStandaloneIds.clear();
               recordUndoPoint();
@@ -6634,6 +6627,27 @@
         });
       }
 
+      function pruneBlankDraftStandaloneNotes() {
+        const before = (state.standaloneNotes || []).length;
+        state.standaloneNotes = (state.standaloneNotes || []).filter(n => {
+          if (!n._isFreshDraft) return true;
+          const hasTitle = !!(n.title && n.title.trim());
+          const hasText = Array.isArray(n.blocks) && n.blocks.some(b => (b.text || '').trim().length > 0 || b.type === 'divider');
+          if (hasTitle || hasText) {
+            delete n._isFreshDraft;
+            return true;
+          }
+          return false;
+        });
+        if (state.standaloneNotes.length !== before) {
+          if (!state.standaloneNotes.some(n => n.id === state.selectedStandaloneId)) {
+            state.selectedStandaloneId = state.standaloneNotes[0] ? state.standaloneNotes[0].id : null;
+          }
+          saveState();
+          renderStandaloneView();
+        }
+      }
+
       function createStandaloneNote(kind) {
         const isChecklist = kind === 'checklist';
         closeNewStandaloneMenu();
@@ -6648,14 +6662,13 @@
           color: defaultColor,
           createdAt: nowIso,
           updatedAt: nowIso,
+          _isFreshDraft: true,
           blocks: [{ id: uid(), type: isChecklist ? 'checkbox' : 'text', text: '', checked: false }]
         };
         state.standaloneNotes.unshift(note);
         state.selectedStandaloneId = note.id;
         mobileNotepadsPane = 'editor';
         isEditingStandalone = true;
-        recordUndoPoint();
-        saveState();
         renderStandaloneView(note.blocks[0].id);
         syncAppBackGuard(false);
         if (window.lucide) lucide.createIcons();
@@ -6991,7 +7004,7 @@
             titleRow.appendChild(cIcon);
           }
           const title = document.createElement('p');
-          title.className = 'text-base font-medium text-main truncate leading-snug';
+          title.className = 'text-base font-normal text-main truncate leading-snug';
           title.textContent = n.title || (n.kind === 'checklist' ? 'Untitled Checklist' : 'Untitled Note');
           let lastTitleTapTs = 0;
           title.addEventListener('click', (ev) => {
@@ -8356,6 +8369,18 @@
         if (id === 'modal-search') {
           resetGlobalSearchState();
         }
+        if (id === 'modal-folder-name' && window.__pendingNewFolderRevert) {
+          const rev = window.__pendingNewFolderRevert;
+          window.__pendingNewFolderRevert = null;
+          state.noteFolders = (state.noteFolders || []).filter(f => f.id !== rev.folderId);
+          (rev.notePrev || []).forEach(entry => {
+            const nt = (state.standaloneNotes || []).find(x => x.id === entry.id);
+            if (nt) nt.folderId = entry.folderId;
+          });
+          recordUndoPoint();
+          saveState();
+          renderStandaloneView();
+        }
         if (id === 'modal-settings') {
           const advPanel = document.getElementById('theme-advanced-panel');
           const advChev = document.getElementById('theme-advanced-chevron');
@@ -9707,7 +9732,9 @@
       document.getElementById('btn-apply-weekly-month').addEventListener('click', applyWeeklyTemplateToDisplayedMonth);
 
       function enterStandaloneSelectMode(firstId) {
+        window.__lastHoldSelectTs = Date.now();
         isStandaloneSelectMode = true;
+        selectedStandaloneIds.clear();
         selectedStandaloneIds.add(firstId);
         renderStandaloneView();
         syncAppBackGuard(false);
@@ -9715,6 +9742,7 @@
       }
 
       function toggleStandaloneSelection(id) {
+        if (Date.now() - (window.__lastHoldSelectTs || 0) < 500) return;
         if (selectedStandaloneIds.has(id)) {
           selectedStandaloneIds.delete(id);
           if (selectedStandaloneIds.size === 0) isStandaloneSelectMode = false;
@@ -10317,11 +10345,13 @@
       });
       document.getElementById('btn-clear-done').addEventListener('click', () => {
         const blocks = ensureDayBlocks(state.selectedDate);
-        const removedCount = blocks.filter(b => b.type === 'checkbox' && b.checked).length;
+        const checkedGroupIds = new Set(blocks.filter(b => b.type === 'checkbox' && b.checked && b.groupId).map(b => b.groupId));
+        const shouldRemove = (b) => (b.type === 'checkbox' && b.checked) || (!!b.groupId && checkedGroupIds.has(b.groupId));
+        const removedCount = blocks.filter(shouldRemove).length;
         if (removedCount === 0) {
           return;
         }
-        state.notes[state.selectedDate] = blocks.filter(b => !(b.type === 'checkbox' && b.checked));
+        state.notes[state.selectedDate] = blocks.filter(b => !shouldRemove(b));
         recordUndoPoint();
         saveState();
         renderCalendar();
@@ -10531,8 +10561,19 @@
         const md = [`# ${n.title || 'Untitled Note'}`].concat(formatBlocksMarkdown(n.blocks)).join('\n');
         copyToClipboard(md, 'Copied notepad');
       });
+      const saTitleInpForToolbar = document.getElementById('standalone-title-input');
+      const saNoteActionsBar = document.getElementById('sa-note-actions');
+      if (saTitleInpForToolbar && saNoteActionsBar) {
+        saTitleInpForToolbar.addEventListener('focus', () => {
+          saNoteActionsBar.classList.add('hidden');
+        });
+        saTitleInpForToolbar.addEventListener('blur', () => {
+          saNoteActionsBar.classList.remove('hidden');
+        });
+      }
       document.getElementById('btn-sa-mobile-back').addEventListener('click', () => {
         finishAllEditing();
+        pruneBlankDraftStandaloneNotes();
         mobileNotepadsPane = 'list';
         updateNotepadsMobilePane();
       });
@@ -10570,13 +10611,15 @@
       document.getElementById('btn-sa-clear-done').addEventListener('click', () => {
         const n = getActiveStandaloneNote();
         if (!n || !Array.isArray(n.blocks)) return;
-        const removedCount = n.blocks.filter(b => b.type === 'checkbox' && b.checked).length;
+        const checkedGroupIds = new Set(n.blocks.filter(b => b.type === 'checkbox' && b.checked && b.groupId).map(b => b.groupId));
+        const shouldRemove = (b) => (b.type === 'checkbox' && b.checked) || (!!b.groupId && checkedGroupIds.has(b.groupId));
+        const removedCount = n.blocks.filter(shouldRemove).length;
         if (removedCount === 0) {
           return;
         }
         const targetId = n.id;
         const prevBlocks = JSON.parse(JSON.stringify(n.blocks));
-        n.blocks = n.blocks.filter(b => !(b.type === 'checkbox' && b.checked));
+        n.blocks = n.blocks.filter(b => !shouldRemove(b));
         n.updatedAt = new Date().toISOString();
         recordUndoPoint();
         saveState();
@@ -11703,43 +11746,12 @@
 
       // Smooth desktop mouse-drag edge scrolling without interfering with native mobile touch scrolling
       function attachPrecisionSelectionScroll() {
-        const TOP_ZONE = 64;
-        const BOTTOM_ZONE = 76;
-        const SPEED_MAP = { 1: 70, 2: 105, 3: 140, 4: 220, 5: 320 };
-        const SPEED_LABELS = { 1: 'Slowest', 2: 'Slow', 3: 'Normal', 4: 'Fast', 5: 'Fastest' };
+        const TOP_ZONE = 42;
+        const BOTTOM_ZONE = 46;
+        const MAX_SPEED_PX_SEC = 55;
         function getSelectionScrollSpeed() {
-          const raw = Number(state.settings && state.settings.selectionScrollSpeed);
-          const lvl = (raw >= 1 && raw <= 5) ? Math.round(raw) : 3;
-          return SPEED_MAP[lvl] || 140;
+          return MAX_SPEED_PX_SEC;
         }
-        function syncSelectionScrollUI() {
-          const raw = Number(state.settings && state.settings.selectionScrollSpeed);
-          const lvl = (raw >= 1 && raw <= 5) ? Math.round(raw) : 3;
-          const slider = document.getElementById('selection-scroll-speed-slider');
-          const lbl = document.getElementById('selection-scroll-speed-label');
-          if (slider && String(slider.value) !== String(lvl)) slider.value = String(lvl);
-          if (lbl) lbl.textContent = SPEED_LABELS[lvl] || 'Normal';
-          document.querySelectorAll('[data-scroll-step]').forEach(btn => {
-            const active = Number(btn.dataset.scrollStep) === lvl;
-            btn.style.color = active ? 'var(--accent)' : '';
-          });
-        }
-        const scrollSlider = document.getElementById('selection-scroll-speed-slider');
-        if (scrollSlider) {
-          scrollSlider.addEventListener('input', () => {
-            state.settings.selectionScrollSpeed = Math.max(1, Math.min(5, Math.round(Number(scrollSlider.value) || 3)));
-            syncSelectionScrollUI();
-            saveState();
-          });
-        }
-        document.querySelectorAll('[data-scroll-step]').forEach(btn => {
-          btn.addEventListener('click', () => {
-            state.settings.selectionScrollSpeed = Number(btn.dataset.scrollStep) || 3;
-            syncSelectionScrollUI();
-            saveState();
-          });
-        });
-        syncSelectionScrollUI();
         let rafId = null;
         let rafLastTs = 0;
         let edgeDir = 0;
