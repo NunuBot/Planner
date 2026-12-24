@@ -475,6 +475,35 @@
     .doc-line[data-type="toggle"][data-collapsed="true"]::before {
       content: '▸';
     }
+    .doc-line[data-type="toggle_end"] {
+      position: relative;
+      min-height: 22px;
+      padding: 0 4px;
+      color: transparent;
+      caret-color: var(--highlight-color, #468A9B);
+      background: transparent !important;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .doc-line[data-type="toggle_end"]::before {
+      content: '';
+      flex: 1;
+      border-top: 1px dashed color-mix(in srgb, var(--accent) 45%, transparent);
+    }
+    .doc-line[data-type="toggle_end"]::after {
+      content: 'end dropdown';
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--text-mut, #888);
+      opacity: 0.8;
+      user-select: none;
+      pointer-events: none;
+      padding: 0 2px;
+      white-space: nowrap;
+    }
     .doc-line[data-type="divider"] {
       min-height: 22px;
       padding: 0 4px;
@@ -1045,8 +1074,6 @@
               <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4"><rect width="8" height="4" x="8" y="2" rx="1" ry="1"></rect><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path></svg>
             </button><button id="btn-clear-day" type="button" data-daily-action="clear" class="btn-ghost p-1.5 rounded-lg hover:text-red-400" title="Clear note" aria-label="Clear note">
               <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="eraser" class="lucide lucide-eraser w-4 h-4"><path d="m7 21-4.3-4.3c-1-1-1-2.5 0-3.4l9.6-9.6c1-1 2.5-1 3.4 0l5.6 5.6c1 1 1 2.5 0 3.4L13 21"></path><path d="M22 21H7"></path><path d="m5 11 9 9"></path></svg>
-            </button><button id="btn-daily-link-note" type="button" data-daily-action="linkNote" class="btn-ghost p-1.5 rounded-lg" title="Link note" aria-label="Link note">
-              <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg>
             </button><button id="btn-daily-bar-customize" type="button" class="btn-ghost p-1.5 rounded-lg" title="Customize toolbar" aria-label="Customize toolbar">
               <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4"><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"></path><circle cx="12" cy="12" r="3"></circle></svg>
             </button>
@@ -1093,6 +1120,10 @@
             <button id="btn-add-toggle" type="button" class="btn-soft px-2.5 py-1.5 rounded-lg text-xs font-medium inline-flex items-center gap-1.5">
               <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-3.5 h-3.5" style="color: var(--accent);"><path d="m9 18 6-6-6-6"></path></svg>
               <span>Dropdown</span>
+            </button>
+            <button id="btn-add-toggle-end" type="button" class="btn-soft px-2.5 py-1.5 rounded-lg text-xs font-medium inline-flex items-center gap-1.5" title="Mark where a dropdown section ends (shortcut: < )">
+              <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-3.5 h-3.5" style="color: var(--accent);"><path d="m15 18-6-6 6-6"></path></svg>
+              <span>End Dropdown</span>
             </button>
             <button id="btn-link-note" type="button" class="btn-soft px-2.5 py-1.5 rounded-lg text-xs font-medium inline-flex items-center gap-1.5" title="Link a saved note or checklist">
               <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-3.5 h-3.5" style="color: var(--accent);"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg>
@@ -1351,6 +1382,10 @@
                 <button id="btn-sa-add-toggle" type="button" class="btn-soft px-2.5 py-1.5 rounded-lg text-xs font-medium inline-flex items-center gap-1.5">
                   <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-3.5 h-3.5" style="color: var(--accent);"><path d="m9 18 6-6-6-6"></path></svg>
                   <span>Dropdown</span>
+                </button>
+                <button id="btn-sa-add-toggle-end" type="button" class="btn-soft px-2.5 py-1.5 rounded-lg text-xs font-medium inline-flex items-center gap-1.5" title="Mark where a dropdown section ends (shortcut: < )">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-3.5 h-3.5" style="color: var(--accent);"><path d="m15 18-6-6 6-6"></path></svg>
+                  <span>End Dropdown</span>
                 </button>
               </div>
             </div>
@@ -1664,12 +1699,6 @@
       <div class="flex items-center justify-between gap-2">
         <h3 class="font-bold text-base">Templates</h3>
         <div class="flex items-center gap-1">
-          <button id="btn-tpl-undo" type="button" class="btn-ghost p-1.5 rounded-lg disabled:opacity-35 disabled:pointer-events-none" title="Undo template edit" aria-label="Undo template edit" disabled="">
-            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="undo-2" class="lucide lucide-undo-2 w-4 h-4"><path d="M9 14 4 9l5-5"></path><path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5a5.5 5.5 0 0 1-5.5 5.5H11"></path></svg>
-          </button>
-          <button id="btn-tpl-redo" type="button" class="btn-ghost p-1.5 rounded-lg disabled:opacity-35 disabled:pointer-events-none" title="Redo template edit" aria-label="Redo template edit" disabled="">
-            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="redo-2" class="lucide lucide-redo-2 w-4 h-4"><path d="m15 14 5-5-5-5"></path><path d="M20 9H9.5A5.5 5.5 0 0 0 4 14.5A5.5 5.5 0 0 0 9.5 20H13"></path></svg>
-          </button>
           <button id="btn-new-weekly-template" type="button" class="btn-soft px-2.5 py-1 rounded-lg text-xs font-semibold inline-flex items-center gap-1">
             <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="plus" class="lucide lucide-plus w-3.5 h-3.5"><path d="M5 12h14"></path><path d="M12 5v14"></path></svg>
             <span>New</span>
@@ -1981,7 +2010,7 @@
       </div>
 
       <div class="flex items-center justify-between pt-3 border-t border-theme">
-        <span id="app-version-badge" class="text-xs font-semibold text-mut select-none">Version v1.98</span>
+        <span id="app-version-badge" class="text-xs font-semibold text-mut select-none">Version v2.06</span>
         <button data-close-modal="modal-settings" type="button" class="btn-accent px-4 py-2 rounded-xl text-xs font-semibold">Done</button>
       </div>
     </div>
@@ -2072,7 +2101,7 @@
 
   <!-- NAME / RENAME FOLDER MODAL -->
   <div id="modal-folder-name" class="hidden fixed inset-0 z-[70] modal-backdrop flex items-center justify-center p-4">
-    <div class="surface rounded-2xl w-full max-w-xs p-4 space-y-3 shadow-2xl border border-theme">
+    <div class="surface rounded-2xl w-full max-w-xs max-h-full overflow-y-auto p-4 space-y-3 shadow-2xl border border-theme">
       <div class="flex items-center justify-between">
         <div class="flex items-center gap-2">
           <svg id="folder-modal-icon" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="currentColor" fill-opacity="0.2" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color: var(--accent);"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"></path></svg>
@@ -2311,7 +2340,7 @@
             dailyFormatOpen: false,
             standaloneFormatOpen: false,
             dailyActionOrder: ['templates', 'clearDone', 'rollover', 'copy', 'paste', 'clear'],
-            dailyActionVisible: { templates: true, clearDone: true, rollover: true, linkNote: true, copy: true, paste: true, clear: true },
+            dailyActionVisible: { templates: true, clearDone: true, rollover: true, copy: true, paste: true, clear: true },
             tintNoteBackground: true,
             notePreviewTint: 'tinted_only',
             calendarSize: 'default',
@@ -2728,7 +2757,7 @@
         }
       }
 
-      function restoreActiveEditorAfterUndo(snap, changedLoc) {
+      function restoreActiveEditorAfterUndo(snap, changedLoc, shouldFocus) {
         const hostSel = state.activeView === 'notepads' && isEditingStandalone
           ? '#standalone-blocks .note-doc-editor'
           : (state.activeView === 'calendar' && isEditingDailyNote
@@ -2737,7 +2766,9 @@
         if (hostSel) {
           const ed = document.querySelector(hostSel);
           if (!ed) return;
-          try { ed.focus({ preventScroll: true }); } catch (err) { ed.focus(); }
+          if (shouldFocus) {
+            try { ed.focus({ preventScroll: true }); } catch (err) { ed.focus(); }
+          }
           const lines = Array.from(ed.querySelectorAll('.doc-line'));
           if (lines.length) {
             const chosenIdx = (changedLoc && typeof changedLoc.lineIdx === 'number')
@@ -2750,7 +2781,7 @@
                 ? changedLoc.charOff
                 : (snap && snap.charOff != null ? snap.charOff : txtLen);
               const off = Math.min(Math.max(0, rawOff), txtLen);
-              setCaretInLine(targetLine, off);
+              if (shouldFocus) setCaretInLine(targetLine, off);
               if (changedLoc) {
                 targetLine.style.transition = 'background-color 0.6s ease';
                 targetLine.style.backgroundColor = 'color-mix(in srgb, var(--highlight-color, #468A9B) 22%, transparent)';
@@ -2758,7 +2789,7 @@
                   if (targetLine.isConnected) targetLine.style.backgroundColor = '';
                 }, 700);
               }
-              scheduleCenterCaret(targetLine);
+              if (shouldFocus) scheduleCenterCaret(targetLine);
               return;
             }
           }
@@ -2771,6 +2802,7 @@
 
       function performUndo() {
         if (undoStack.length <= 1) return;
+        const wasFocused = hasFocusedTextField();
         const caretSnap = captureActiveEditorCaretForUndo();
         const currentStr = undoStack.pop();
         redoStack.push(currentStr);
@@ -2784,16 +2816,17 @@
         state.notes = prev.notes;
         state.standaloneNotes = prev.standaloneNotes;
         navigateToUndoMeta(targetMeta);
-        openEditModeForUndoTarget();
+        if (wasFocused) openEditModeForUndoTarget();
         saveState();
         renderAll();
-        restoreActiveEditorAfterUndo(caretSnap, changedLoc);
+        restoreActiveEditorAfterUndo(caretSnap, changedLoc, wasFocused);
         syncAppBackGuard(false);
         updateUndoRedoBar();
       }
 
       function performRedo() {
         if (redoStack.length === 0) return;
+        const wasFocused = hasFocusedTextField();
         const caretSnap = captureActiveEditorCaretForUndo();
         const curObj = undoStack.length ? JSON.parse(undoStack[undoStack.length - 1]) : null;
         const nextSnap = redoStack.pop();
@@ -2807,10 +2840,10 @@
         state.notes = next.notes;
         state.standaloneNotes = next.standaloneNotes;
         navigateToUndoMeta(targetMeta);
-        openEditModeForUndoTarget();
+        if (wasFocused) openEditModeForUndoTarget();
         saveState();
         renderAll();
-        restoreActiveEditorAfterUndo(caretSnap, changedLoc);
+        restoreActiveEditorAfterUndo(caretSnap, changedLoc, wasFocused);
         syncAppBackGuard(false);
         updateUndoRedoBar();
       }
@@ -2860,6 +2893,45 @@
         findBar.style.bottom = `${kb.bottomPx}px`;
       }
 
+      function positionFolderNameModal() {
+        const modal = document.getElementById('modal-folder-name');
+        if (!modal) return;
+        if (modal.classList.contains('hidden')) {
+          modal.style.top = '';
+          modal.style.height = '';
+          modal.style.bottom = '';
+          modal.style.paddingTop = '';
+          modal.style.paddingBottom = '';
+          modal.style.alignItems = '';
+          return;
+        }
+        const kb = getKeyboardOverlayState();
+        const vv = window.visualViewport;
+        const innerH = window.innerHeight || 0;
+        if (vv && kb.open && vv.height < innerH - 60) {
+          modal.style.top = `${Math.max(0, Math.round(vv.offsetTop))}px`;
+          modal.style.height = `${Math.max(120, Math.round(vv.height))}px`;
+          modal.style.bottom = 'auto';
+          modal.style.paddingTop = '12px';
+          modal.style.paddingBottom = '12px';
+          modal.style.alignItems = 'center';
+        } else if (kb.open) {
+          modal.style.top = '';
+          modal.style.height = '';
+          modal.style.bottom = '';
+          modal.style.paddingTop = '12px';
+          modal.style.paddingBottom = '16px';
+          modal.style.alignItems = 'center';
+        } else {
+          modal.style.top = '';
+          modal.style.height = '';
+          modal.style.bottom = '';
+          modal.style.paddingTop = '';
+          modal.style.paddingBottom = '';
+          modal.style.alignItems = '';
+        }
+      }
+
       function positionMobileUndoBar() {
         const bar = document.getElementById('mobile-undo-bar');
         const undoBtn = document.getElementById('btn-undo');
@@ -2869,7 +2941,10 @@
         const meSep = document.getElementById('mobile-undo-make-event-sep');
         const kb = getKeyboardOverlayState();
         document.body.classList.toggle('keyboard-open', kb.open);
-        const editingActive = (state.activeView === 'calendar' && isEditingDailyNote) ||
+        const tplModalEl = document.getElementById('modal-template');
+        const editingTemplate = !!(tplModalEl && !tplModalEl.classList.contains('hidden'));
+        const editingActive = editingTemplate ||
+          (state.activeView === 'calendar' && isEditingDailyNote) ||
           (state.activeView === 'notepads' && isEditingStandalone);
         if (editingActive && meBtn) meBtn.classList.add('hidden');
         const makeEventVisible = !!(meBtn && !meBtn.classList.contains('hidden'));
@@ -2880,12 +2955,17 @@
         if (!editingActive && !makeEventVisible) {
           bar.classList.add('hidden');
           positionNoteFindBar();
+          positionFolderNameModal();
           if (typeof positionSelectionMakeEventPill === 'function') positionSelectionMakeEventPill();
           return;
         }
         bar.classList.remove('hidden');
         bar.style.bottom = `${kb.bottomPx}px`;
+        if (editingTemplate && typeof updateTemplateUndoRedoButtons === 'function') {
+          updateTemplateUndoRedoButtons();
+        }
         positionNoteFindBar();
+        positionFolderNameModal();
         if (typeof positionSelectionMakeEventPill === 'function') positionSelectionMakeEventPill();
       }
 
@@ -4533,8 +4613,8 @@
           const type = el.dataset.type || 'text';
           const checked = el.dataset.checked === 'true';
           const id = el.dataset.blockId || uid();
-          const groupId = (type !== 'divider' && el.dataset.groupId) ? el.dataset.groupId : '';
-          const rawText = type === 'divider' ? '' : extractDocLineRawText(el);
+          const groupId = (type !== 'divider' && type !== 'toggle_end' && el.dataset.groupId) ? el.dataset.groupId : '';
+          const rawText = (type === 'divider' || type === 'toggle_end') ? '' : extractDocLineRawText(el);
           const prevBlk = nextBlocks.length > 0 ? nextBlocks[nextBlocks.length - 1] : null;
           if (type === 'text' && prevBlk && prevBlk.type === 'text' && (prevBlk.groupId || '') === groupId && !!prevBlk.checked === (groupId ? checked : false)) {
             prevBlk.text += '\n' + rawText;
@@ -4570,14 +4650,15 @@
         const selLines = getSelectedDocLines(editorEl);
         if (selLines.length === 0) return false;
 
-        if (type === 'divider') {
+        if (type === 'divider' || type === 'toggle_end') {
           const lastLine = selLines[selLines.length - 1];
-          const divLine = createDocLineEl('divider', '', false, uid());
+          const markerLine = createDocLineEl(type, '', false, uid());
           const nextTxt = createDocLineEl('text', '', false, uid());
-          lastLine.after(divLine);
-          divLine.after(nextTxt);
+          lastLine.after(markerLine);
+          markerLine.after(nextTxt);
           editorEl.focus();
           setCaretInLine(nextTxt, 0);
+          if (type === 'toggle_end') applyToggleVisibilityInEditor(editorEl);
           updateFormatToolbarHighlight(scope, 'text');
         } else {
           const allAlreadyType = selLines.every(l => (l.dataset.type || 'text') === type);
@@ -4607,7 +4688,7 @@
           if (t === 'toggle') {
             el.classList.remove('hidden');
             hideRest = el.dataset.collapsed === 'true';
-          } else if (t === 'heading' || t === 'divider') {
+          } else if (t === 'heading' || t === 'divider' || t === 'toggle_end') {
             el.classList.remove('hidden');
             hideRest = false;
           } else {
@@ -4636,6 +4717,10 @@
             row.className = 'flex items-start gap-2 px-1 py-0.5 rounded-lg';
             row.dataset.viewBlockIdx = String(blockIdx);
 
+            if (block.type === 'toggle_end') {
+              if (typeof window.__toggleViewHide !== 'undefined') window.__toggleViewHide = false;
+              return;
+            }
             if (block.type === 'divider') {
               row.className = 'note-divider-row flex items-center gap-2 px-1 py-2 rounded-lg';
               const selSpan = document.createElement('span');
@@ -4747,7 +4832,7 @@
             container.appendChild(row);
             if (typeof window.__toggleViewHide !== 'undefined') {
               if (block.type === 'toggle') window.__toggleViewHide = !!block.collapsed;
-              else if (block.type === 'heading' || block.type === 'divider') window.__toggleViewHide = false;
+              else if (block.type === 'heading' || block.type === 'divider' || block.type === 'toggle_end') window.__toggleViewHide = false;
               else if (window.__toggleViewHide) row.classList.add('hidden');
             }
           });
@@ -5274,9 +5359,9 @@
             if (!line) return;
             const type = line.dataset.type || 'text';
 
-            if (type === 'checkbox' || type === 'bullet' || type === 'heading' || type === 'divider') {
+            if (type === 'checkbox' || type === 'bullet' || type === 'heading' || type === 'divider' || type === 'toggle' || type === 'toggle_end') {
               e.preventDefault();
-              const lineText = type === 'divider' ? '' : (line.textContent || '');
+              const lineText = (type === 'divider' || type === 'toggle_end') ? '' : (line.textContent || '');
               if ((type === 'checkbox' || type === 'bullet') && lineText.trim() === '') {
                 line.dataset.type = 'text';
                 line.dataset.checked = 'false';
@@ -5284,16 +5369,22 @@
                 setCaretInLine(line, 0);
                 updateFormatToolbarHighlight(scope, 'text');
               } else {
-                const offset = type === 'divider' ? 0 : getCaretOffsetInLine(line);
+                const offset = (type === 'divider' || type === 'toggle_end') ? 0 : getCaretOffsetInLine(line);
                 const before = lineText.slice(0, offset);
                 const after = lineText.slice(offset);
-                if (type !== 'divider') {
+                if (type !== 'divider' && type !== 'toggle_end') {
                   if (before) line.textContent = before;
                   else line.innerHTML = '<br>';
+                }
+                if (type === 'toggle') {
+                  line.dataset.collapsed = 'false';
                 }
                 const nextType = (type === 'checkbox' || type === 'bullet') ? type : 'text';
                 const nextLine = createDocLineEl(nextType, after, false, uid());
                 line.after(nextLine);
+                if (type === 'toggle' || type === 'toggle_end') {
+                  applyToggleVisibilityInEditor(editorEl);
+                }
                 setCaretInLine(nextLine, 0);
                 updateFormatToolbarHighlight(scope, nextType);
               }
@@ -5356,6 +5447,36 @@
             const sel = window.getSelection();
             if (sel && sel.rangeCount > 0) {
               const curLine = getLineElFromNode(editorEl, sel.anchorNode);
+              // Shortcut: typing "[[]] " opens the Link Note or Checklist popup at the cursor
+              if (curLine && (curLine.dataset.type || 'text') !== 'divider' && sel.anchorNode && sel.anchorNode.nodeType === 3) {
+                const tn = sel.anchorNode;
+                const tVal = tn.textContent || '';
+                const off = sel.anchorOffset || 0;
+                const beforeNorm = tVal.slice(0, off).replace(/\u00a0/g, ' ');
+                if (/\[\[\]\]\s$/.test(beforeNorm)) {
+                  const newOff = Math.max(0, off - 5);
+                  tn.textContent = tVal.slice(0, newOff) + tVal.slice(off);
+                  const r = document.createRange();
+                  r.setStart(tn, newOff);
+                  r.collapse(true);
+                  sel.removeAllRanges();
+                  sel.addRange(r);
+                  const lineIdx = Array.from(editorEl.children).filter(el => el.classList && el.classList.contains('doc-line')).indexOf(curLine);
+                  const charOff = getCaretOffsetInLine(curLine);
+                  serializeDocEditorIntoBlocks(editorEl, blocks, scope);
+                  recordUndoPoint();
+                  saveState();
+                  if (scope === 'standalone') {
+                    const activeSa = getActiveStandaloneNote();
+                    savedLinkNoteCaret = { scope: 'standalone', noteId: activeSa ? activeSa.id : null, lineIndex: lineIdx, charOffset: charOff, wasEditing: isEditingStandalone };
+                    openLinkNoteModal('standalone', true);
+                  } else {
+                    savedLinkNoteCaret = { scope: 'daily', dateKey: state.selectedDate, lineIndex: lineIdx, charOffset: charOff, wasEditing: isEditingDailyNote };
+                    openLinkNoteModal('daily', true);
+                  }
+                  return;
+                }
+              }
               // Live [[Note Name]] inline link chip conversion on any non-divider line
               if (curLine && (curLine.dataset.type || 'text') !== 'divider') {
                 const rawWithTokens = extractDocLineRawText(curLine);
@@ -5420,6 +5541,15 @@
                   if (rest) curLine.textContent = rest;
                   else curLine.innerHTML = '<br>';
                   setCaretInLine(curLine, 0);
+                  recordUndoPoint();
+                } else if (/^<\s/.test(txt)) {
+                  const rest = txt.replace(/^<\s/, '');
+                  curLine.dataset.type = 'toggle_end';
+                  curLine.textContent = '';
+                  const nextTxt = createDocLineEl('text', rest, false, uid());
+                  curLine.after(nextTxt);
+                  applyToggleVisibilityInEditor(editorEl);
+                  setCaretInLine(nextTxt, 0);
                   recordUndoPoint();
                 } else if (/^---\s$/.test(txt)) {
                   curLine.dataset.type = 'divider';
@@ -5835,12 +5965,14 @@
         }
       }
 
-      function openLinkNoteModal(target) {
+      function openLinkNoteModal(target, keepSavedCaret) {
         linkNoteTarget = target || 'daily';
-        if (linkNoteTarget === 'daily') {
-          captureDailyLinkCaret();
-        } else {
-          savedLinkNoteCaret = null;
+        if (!keepSavedCaret) {
+          if (linkNoteTarget === 'daily') {
+            captureDailyLinkCaret();
+          } else {
+            savedLinkNoteCaret = null;
+          }
         }
         linkNoteColorFilter = 'all';
         const filterEl = document.getElementById('link-note-filter');
@@ -5887,6 +6019,47 @@
                 ta.focus();
                 ta.selectionStart = ta.selectionEnd = start + token.length;
                 ta.dispatchEvent(new Event('input', { bubbles: true }));
+              }
+            } else if (linkNoteTarget === 'standalone') {
+              const activeSa = getActiveStandaloneNote();
+              if (activeSa) {
+                if (!Array.isArray(activeSa.blocks)) activeSa.blocks = [{ id: uid(), type: 'text', text: '', checked: false }];
+                const visualLines = expandBlocksToVisualLines(activeSa.blocks);
+                const caretSnap = (savedLinkNoteCaret && savedLinkNoteCaret.scope === 'standalone' && savedLinkNoteCaret.noteId === activeSa.id)
+                  ? savedLinkNoteCaret
+                  : null;
+                savedLinkNoteCaret = null;
+                let focusId = null;
+                if (caretSnap && caretSnap.lineIndex >= 0 && caretSnap.lineIndex < visualLines.length) {
+                  const targetLine = visualLines[caretSnap.lineIndex];
+                  if (targetLine.type === 'divider' || targetLine.type === 'toggle_end') {
+                    const newBlk = { id: uid(), type: 'text', text: token, checked: false };
+                    visualLines.splice(caretSnap.lineIndex + 1, 0, newBlk);
+                    focusId = newBlk.id;
+                  } else {
+                    const orig = targetLine.text || '';
+                    const pos = (typeof caretSnap.charOffset === 'number' && caretSnap.charOffset >= 0 && caretSnap.charOffset <= orig.length)
+                      ? caretSnap.charOffset
+                      : orig.length;
+                    const before = orig.slice(0, pos);
+                    const after = orig.slice(pos);
+                    const leadSpace = (before.length > 0 && !/\s$/.test(before)) ? ' ' : '';
+                    const trailSpace = (after.length > 0 && !/^\s/.test(after)) ? ' ' : '';
+                    targetLine.text = before + leadSpace + token + trailSpace + after;
+                    focusId = targetLine.id;
+                  }
+                  activeSa.blocks = visualLines;
+                  if (caretSnap.wasEditing) isEditingStandalone = true;
+                } else {
+                  const hasContent = visualLines.some(b => b.type === 'divider' || (b.text && b.text.trim()));
+                  const newBlk = { id: uid(), type: 'text', text: token, checked: false };
+                  activeSa.blocks = hasContent ? visualLines.concat([newBlk]) : [newBlk];
+                  focusId = newBlk.id;
+                }
+                activeSa.updatedAt = new Date().toISOString();
+                recordUndoPoint();
+                saveState();
+                renderStandaloneView(isEditingStandalone ? focusId : undefined);
               }
             } else {
               const key = state.selectedDate;
@@ -6178,10 +6351,18 @@
       let tplRedoStack = [];
       let tplUndoTimer = null;
 
+      function isTemplateModalOpen() {
+        const m = document.getElementById('modal-template');
+        return !!(m && !m.classList.contains('hidden'));
+      }
+
       function updateTemplateUndoRedoButtons() {
-        const uBtn = document.getElementById('btn-tpl-undo');
-        const rBtn = document.getElementById('btn-tpl-redo');
-        if (uBtn) uBtn.disabled = tplUndoStack.length <= 1;
+        if (!isTemplateModalOpen()) return;
+        const ed = document.getElementById('weekly-template-day-editor');
+        const hasPendingEdit = !!(ed && ed.value !== tplUndoStack[tplUndoStack.length - 1]);
+        const uBtn = document.getElementById('btn-undo');
+        const rBtn = document.getElementById('btn-redo');
+        if (uBtn) uBtn.disabled = !(tplUndoStack.length > 1 || hasPendingEdit);
         if (rBtn) rBtn.disabled = tplRedoStack.length === 0;
       }
 
@@ -6212,8 +6393,9 @@
         const prev = tplUndoStack[tplUndoStack.length - 1];
         const ed = document.getElementById('weekly-template-day-editor');
         if (ed) {
+          const hadFocus = document.activeElement === ed;
           ed.value = prev;
-          ed.focus();
+          if (hadFocus) ed.focus();
         }
         saveActiveWeeklyTemplateFields();
         saveState();
@@ -6227,8 +6409,9 @@
         tplUndoStack.push(next);
         const ed = document.getElementById('weekly-template-day-editor');
         if (ed) {
+          const hadFocus = document.activeElement === ed;
           ed.value = next;
-          ed.focus();
+          if (hadFocus) ed.focus();
         }
         saveActiveWeeklyTemplateFields();
         saveState();
@@ -6430,10 +6613,14 @@
         }
         renderFolderColorPicker();
         openModal('modal-folder-name');
+        positionFolderNameModal();
         if (inputEl) {
           setTimeout(() => {
             inputEl.focus();
             inputEl.select();
+            positionFolderNameModal();
+            setTimeout(positionFolderNameModal, 120);
+            setTimeout(positionFolderNameModal, 280);
           }, 40);
         }
       }
@@ -8427,6 +8614,17 @@
         const bar = document.getElementById('note-find-bar');
         const inp = document.getElementById('note-find-input');
         const prevScope = activeSearchHighlight ? activeSearchHighlight.scope : null;
+        const savedX = window.scrollX || 0;
+        const savedY = window.scrollY || document.documentElement.scrollTop || 0;
+        const containerSel = prevScope === 'standalone' ? '#standalone-blocks' : '#notepad-blocks';
+        const activeEl = prevScope
+          ? (document.querySelector(containerSel + ' .search-hl-active') || document.querySelector(containerSel + ' .search-hl'))
+          : null;
+        const targetY = (activeEl && Number.isFinite(activeEl.getBoundingClientRect().top))
+          ? Math.max(0, savedY)
+          : savedY;
+        const shouldPreserveScroll = !skipRender && !!prevScope;
+
         if (bar) bar.classList.add('hidden');
         if (inp) {
           if (document.activeElement === inp) inp.blur();
@@ -8436,6 +8634,35 @@
         if (!skipRender && prevScope) {
           if (prevScope === 'standalone') renderStandaloneView();
           else renderNotepad();
+        }
+        if (shouldPreserveScroll) {
+          let cancelled = false;
+          const timers = [];
+          const cancelRestore = () => {
+            cancelled = true;
+            while (timers.length) clearTimeout(timers.pop());
+            window.removeEventListener('touchstart', cancelRestore, true);
+            window.removeEventListener('wheel', cancelRestore, true);
+            window.removeEventListener('keydown', cancelRestore, true);
+          };
+          const restoreScroll = () => {
+            if (cancelled) return;
+            const maxY = Math.max(0, (document.documentElement.scrollHeight || document.body.scrollHeight || 0) - window.innerHeight);
+            const clampedY = Math.max(0, Math.min(targetY, maxY));
+            try {
+              window.scrollTo({ left: savedX, top: clampedY, behavior: 'instant' });
+            } catch (err) {
+              window.scrollTo(savedX, clampedY);
+            }
+          };
+          restoreScroll();
+          requestAnimationFrame(restoreScroll);
+          timers.push(setTimeout(restoreScroll, 120));
+          timers.push(setTimeout(restoreScroll, 280));
+          timers.push(setTimeout(cancelRestore, 350));
+          window.addEventListener('touchstart', cancelRestore, { capture: true, passive: true });
+          window.addEventListener('wheel', cancelRestore, { capture: true, passive: true });
+          window.addEventListener('keydown', cancelRestore, true);
         }
         syncAppBackGuard(false);
       }
@@ -8463,6 +8690,7 @@
         if (typeof hideSelectionMakeEventPill === 'function') hideSelectionMakeEventPill();
         if (id === 'modal-search' && isNoteFindBarOpen()) closeNoteFindBar();
         document.getElementById(id).classList.remove('hidden');
+        if (id === 'modal-template') positionMobileUndoBar();
         renderNav();
         syncAppBackGuard();
       }
@@ -8470,6 +8698,13 @@
         document.getElementById(id).classList.add('hidden');
         if (id === 'modal-search') {
           resetGlobalSearchState();
+        }
+        if (id === 'modal-template') {
+          positionMobileUndoBar();
+          if (typeof updateUndoRedoButtons === 'function') updateUndoRedoButtons();
+        }
+        if (id === 'modal-folder-name') {
+          positionFolderNameModal();
         }
         if (id === 'modal-folder-name' && window.__pendingNewFolderRevert) {
           const rev = window.__pendingNewFolderRevert;
@@ -9584,8 +9819,14 @@
           fn();
         });
       }
-      bindUndoBarButton(undoBtnEl, performUndo);
-      bindUndoBarButton(redoBtnEl, performRedo);
+      bindUndoBarButton(undoBtnEl, () => {
+        if (isTemplateModalOpen()) undoTemplateEdit();
+        else performUndo();
+      });
+      bindUndoBarButton(redoBtnEl, () => {
+        if (isTemplateModalOpen()) redoTemplateEdit();
+        else performRedo();
+      });
 
       // Footer Navigation Events
       document.getElementById('btn-clear-cal-color-filter').addEventListener('click', () => {
@@ -9810,15 +10051,27 @@
         renderWeeklyTemplatesModal();
         showToast('Template saved');
       });
-      document.getElementById('btn-tpl-undo').addEventListener('click', undoTemplateEdit);
-      document.getElementById('btn-tpl-redo').addEventListener('click', redoTemplateEdit);
       document.getElementById('weekly-template-day-editor').addEventListener('input', (e) => {
+        const taEl = e.target;
+        if (taEl && typeof taEl.selectionStart === 'number') {
+          const pos = taEl.selectionStart;
+          const beforeNorm = taEl.value.slice(0, pos).replace(/\u00a0/g, ' ');
+          if (/\[\[\]\]\s$/.test(beforeNorm)) {
+            const newPos = Math.max(0, pos - 5);
+            taEl.value = taEl.value.slice(0, newPos) + taEl.value.slice(pos);
+            taEl.selectionStart = taEl.selectionEnd = newPos;
+            clearTimeout(tplUndoTimer);
+            pushTemplateUndoPoint();
+            openLinkNoteModal('template', true);
+            return;
+          }
+        }
         clearTimeout(tplUndoTimer);
         if (e && (e.inputType === 'insertLineBreak' || e.inputType === 'insertFromPaste')) {
           pushTemplateUndoPoint();
         } else {
-          const uBtn = document.getElementById('btn-tpl-undo');
-          if (uBtn && e.target.value !== tplUndoStack[tplUndoStack.length - 1]) uBtn.disabled = false;
+          const uBtn = document.getElementById('btn-undo');
+          if (uBtn && isTemplateModalOpen() && e.target.value !== tplUndoStack[tplUndoStack.length - 1]) uBtn.disabled = false;
           tplUndoTimer = setTimeout(pushTemplateUndoPoint, 200);
         }
       });
@@ -10146,7 +10399,6 @@
         { key: 'templates', id: 'btn-apply-template', label: 'Templates' },
         { key: 'clearDone', id: 'btn-clear-done', label: 'Clear All Checked' },
         { key: 'rollover', id: 'btn-rollover-day', label: 'Rollover Tasks' },
-        { key: 'linkNote', id: 'btn-daily-link-note', label: 'Link Note' },
         { key: 'copy', id: 'btn-copy-day', label: 'Copy' },
         { key: 'paste', id: 'btn-paste-day', label: 'Paste' },
         { key: 'clear', id: 'btn-clear-day', label: 'Clear' }
@@ -10159,7 +10411,7 @@
           : [];
         allKeys.forEach(k => { if (!order.includes(k)) order.push(k); });
         const vis = Object.assign(
-          { templates: true, clearDone: true, rollover: true, linkNote: true, copy: true, paste: true, clear: true },
+          { templates: true, clearDone: true, rollover: true, copy: true, paste: true, clear: true },
           state.settings.dailyActionVisible || {}
         );
         state.settings.dailyActionOrder = order;
@@ -10468,7 +10720,8 @@
         ['btn-add-bullet', 'bullet', true],
         ['btn-add-heading', 'heading', true],
         ['btn-add-divider', 'divider', false],
-        ['btn-add-toggle', 'toggle', true]
+        ['btn-add-toggle', 'toggle', true],
+        ['btn-add-toggle-end', 'toggle_end', false]
       ].forEach(([id, type, shouldFocus]) => {
         const el = document.getElementById(id);
         el.addEventListener('mousedown', (e) => e.preventDefault());
@@ -10734,7 +10987,8 @@
         ['btn-sa-add-bullet', 'bullet', true],
         ['btn-sa-add-heading', 'heading', true],
         ['btn-sa-add-divider', 'divider', false],
-        ['btn-sa-add-toggle', 'toggle', true]
+        ['btn-sa-add-toggle', 'toggle', true],
+        ['btn-sa-add-toggle-end', 'toggle_end', false]
       ].forEach(([id, type, shouldFocus]) => {
         const el = document.getElementById(id);
         el.addEventListener('mousedown', (e) => e.preventDefault());
@@ -11563,12 +11817,6 @@
       document.getElementById('btn-link-note').addEventListener('touchstart', captureDailyLinkCaret, { passive: true });
       document.getElementById('btn-link-note').addEventListener('mousedown', (e) => { captureDailyLinkCaret(); e.preventDefault(); });
       document.getElementById('btn-link-note').addEventListener('click', () => openLinkNoteModal('daily'));
-      const dailyLinkBtn = document.getElementById('btn-daily-link-note');
-      if (dailyLinkBtn) {
-        dailyLinkBtn.addEventListener('touchstart', captureDailyLinkCaret, { passive: true });
-        dailyLinkBtn.addEventListener('mousedown', (e) => { captureDailyLinkCaret(); e.preventDefault(); });
-        dailyLinkBtn.addEventListener('click', () => openLinkNoteModal('daily'));
-      }
       document.getElementById('btn-tpl-link-note').addEventListener('click', () => openLinkNoteModal('template'));
       document.getElementById('link-note-filter').addEventListener('input', (e) => renderLinkNoteList(e.target.value));
       document.getElementById('btn-link-note-color-filter').addEventListener('click', () => {
@@ -11878,9 +12126,10 @@
 
       // Smooth desktop mouse-drag edge scrolling without interfering with native mobile touch scrolling
       function attachPrecisionSelectionScroll() {
-        const TOP_ZONE = 36;
-        const BOTTOM_ZONE = 40;
-        const MAX_SPEED_PX_SEC = 28;
+        const TOP_ZONE = 44;
+        const BOTTOM_ZONE = 64;
+        const MAX_SPEED_PX_SEC = 18;
+        const MAX_NATIVE_JUMP_PX = 14;
         function getSelectionScrollSpeed() {
           return MAX_SPEED_PX_SEC;
         }
@@ -11950,19 +12199,65 @@
           window.scrollBy(0, edgeDir * getSelectionScrollSpeed() * (dt / 1000));
           rafId = requestAnimationFrame(touchTick);
         }
+        let lastClampedScrollY = window.scrollY || 0;
+        let isClampingScroll = false;
+        let touchNearKeyboardEdge = false;
+
         document.addEventListener('touchmove', (e) => {
           if (e.touches.length !== 1 || !isSelectionInAnyNote()) {
             if (isTouchSelecting) { isTouchSelecting = false; stopEdgeScroll(); }
+            touchNearKeyboardEdge = false;
             return;
           }
           const y = e.touches[0].clientY;
-          const h = window.innerHeight;
-          if (y < TOP_ZONE) { isTouchSelecting = true; edgeDir = -1; }
-          else if (y > h - BOTTOM_ZONE) { isTouchSelecting = true; edgeDir = 1; }
-          else { isTouchSelecting = false; stopEdgeScroll(); return; }
-          if (rafId === null) { rafLastTs = performance.now(); rafId = requestAnimationFrame(touchTick); }
+          const vv = window.visualViewport;
+          const viewTop = vv ? vv.offsetTop : 0;
+          const viewBottom = vv ? (vv.offsetTop + vv.height) : window.innerHeight;
+          if (y < viewTop + TOP_ZONE) {
+            isTouchSelecting = true;
+            touchNearKeyboardEdge = true;
+            edgeDir = -1;
+          } else if (y > viewBottom - BOTTOM_ZONE) {
+            isTouchSelecting = true;
+            touchNearKeyboardEdge = true;
+            edgeDir = 1;
+          } else {
+            isTouchSelecting = false;
+            touchNearKeyboardEdge = false;
+            stopEdgeScroll();
+            return;
+          }
+          if (rafId === null) {
+            lastClampedScrollY = window.scrollY || 0;
+            rafLastTs = performance.now();
+            rafId = requestAnimationFrame(touchTick);
+          }
         }, { passive: true });
-        const endTouch = () => { isTouchSelecting = false; stopEdgeScroll(); };
+
+        // Clamp aggressive native browser auto-scroll spikes ONLY while dragging selection near the keyboard edge
+        window.addEventListener('scroll', () => {
+          const curY = window.scrollY || 0;
+          if (isClampingScroll) return;
+          if (touchNearKeyboardEdge && isSelectionInAnyNote()) {
+            const delta = curY - lastClampedScrollY;
+            if (Math.abs(delta) > MAX_NATIVE_JUMP_PX) {
+              const clampedY = lastClampedScrollY + Math.sign(delta) * MAX_NATIVE_JUMP_PX;
+              isClampingScroll = true;
+              try { window.scrollTo({ left: window.scrollX, top: clampedY, behavior: 'instant' }); } catch (err) { window.scrollTo(window.scrollX, clampedY); }
+              lastClampedScrollY = clampedY;
+              isClampingScroll = false;
+              return;
+            }
+          }
+          lastClampedScrollY = curY;
+        }, { passive: true });
+
+        const endTouch = () => {
+          isTouchSelecting = false;
+          touchNearKeyboardEdge = false;
+          stopEdgeScroll();
+          lastClampedScrollY = window.scrollY || 0;
+        };
         document.addEventListener('touchend', endTouch, { passive: true });
         document.addEventListener('touchcancel', endTouch, { passive: true });
       }
