@@ -189,14 +189,14 @@
     }
 
     [data-theme="graphite"] {
-      --bg-app: #1c1c1c;
-      --bg-surface: #262626;
-      --bg-subtle: #303030;
-      --bg-hover: #3a3a3a;
-      --border-color: #3d3d3d;
+      --bg-app: #282828;
+      --bg-surface: #333333;
+      --bg-subtle: #3d3d3d;
+      --bg-hover: #474747;
+      --border-color: #4d4d4d;
       --text-primary: #f2f2f2;
-      --text-secondary: #b3b3b3;
-      --text-muted: #858585;
+      --text-secondary: #b8b8b8;
+      --text-muted: #8c8c8c;
       --shadow-card: 0 2px 6px rgba(0, 0, 0, 0.32);
     }
 
@@ -595,7 +595,24 @@
     [data-cal-size="large"] #week-grid .day-cell > span:nth-child(2) { width: 2.35rem !important; height: 2.35rem !important; font-size: 1.02rem !important; }
     [data-cal-size="large"] #week-grid .day-cell > span:first-child { font-size: 12px !important; }
 
-    /* Grouped lines keep their exact original formatting without highlight or side color bar */
+    /* Grouped lines keep their exact original formatting without highlight, side color bar, or added spacing */
+    .folder-drop-active {
+      outline: 2px solid var(--accent) !important;
+      outline-offset: -2px;
+      background: color-mix(in srgb, var(--accent) 18%, transparent) !important;
+    }
+    .note-drag-ghost {
+      position: fixed;
+      z-index: 95;
+      pointer-events: none;
+      opacity: 0.92;
+      transform: scale(1.02);
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
+    }
+    [data-view-block-idx][data-group-id] + [data-view-block-idx][data-group-id] {
+      margin-top: 0 !important;
+      padding-top: 0 !important;
+    }
     #mobile-undo-bar button:disabled {
       opacity: 0.38;
       cursor: not-allowed;
@@ -921,9 +938,7 @@
               </button>
             </div>
             <div id="cal-jump-months-grid" class="grid grid-cols-3 gap-1.5"><button type="button" class="py-1.5 px-2 rounded-xl text-xs font-semibold transition-colors btn-soft">Jan</button><button type="button" class="py-1.5 px-2 rounded-xl text-xs font-semibold transition-colors btn-soft">Feb</button><button type="button" class="py-1.5 px-2 rounded-xl text-xs font-semibold transition-colors btn-soft">Mar</button><button type="button" class="py-1.5 px-2 rounded-xl text-xs font-semibold transition-colors btn-soft">Apr</button><button type="button" class="py-1.5 px-2 rounded-xl text-xs font-semibold transition-colors btn-soft">May</button><button type="button" class="py-1.5 px-2 rounded-xl text-xs font-semibold transition-colors btn-soft">Jun</button><button type="button" class="py-1.5 px-2 rounded-xl text-xs font-semibold transition-colors btn-soft">Jul</button><button type="button" class="py-1.5 px-2 rounded-xl text-xs font-semibold transition-colors btn-soft">Aug</button><button type="button" class="py-1.5 px-2 rounded-xl text-xs font-semibold transition-colors btn-soft">Sep</button><button type="button" class="py-1.5 px-2 rounded-xl text-xs font-semibold transition-colors btn-soft">Oct</button><button type="button" class="py-1.5 px-2 rounded-xl text-xs font-semibold transition-colors btn-soft">Nov</button><button type="button" class="py-1.5 px-2 rounded-xl text-xs font-semibold transition-colors btn-accent">Dec</button></div>
-            <div class="pt-1.5 border-t border-theme flex justify-end">
-              <button id="btn-cal-jump-today" type="button" class="btn-soft px-2.5 py-1 rounded-lg text-[11px] font-semibold">Jump to Today</button>
-            </div>
+
           </div>
         </div>
 
@@ -1129,7 +1144,7 @@
           Press &amp; hold any note to select multiple, duplicate, or mass delete · Tap the palette icon to filter by color
         </div>
 
-        <div id="standalone-list" class="p-2.5 space-y-3 max-h-[calc(100vh-230px)] md:max-h-[540px] overflow-y-auto"><div class="space-y-1"><div class="px-2 flex items-center justify-between text-[11px] font-bold uppercase tracking-wider text-mut">Personal</div><button type="button" class="w-full text-left px-3 py-2 rounded-xl transition border flex items-center gap-2.5 select-none selected" style="background: rgba(255, 136, 192, 0.14); border-color: rgb(255, 136, 192);"><span class="w-2.5 h-2.5 rounded-full shrink-0" style="background: rgb(255, 136, 192);"></span><div class="min-w-0 flex-1"><div class="flex items-center gap-1 min-w-0"><p class="text-xs font-bold text-main truncate">Gift &amp; Date Night Ideas 💛</p></div><p class="text-[11px] text-mut truncate">2 lines · 6:30 PM</p></div></button></div><div class="space-y-1"><div class="px-2 flex items-center justify-between text-[11px] font-bold uppercase tracking-wider text-mut">Home</div><button type="button" class="w-full text-left px-3 py-2 rounded-xl transition border flex items-center gap-2.5 select-none border-transparent hover:bg-white/5"><span class="w-2.5 h-2.5 rounded-full shrink-0" style="background: rgb(0, 116, 144);"></span><div class="min-w-0 flex-1"><div class="flex items-center gap-1 min-w-0"><p class="text-xs font-bold text-main truncate">Shared Grocery List 🛒</p></div><p class="text-[11px] text-mut truncate">6 lines · 6:30 PM</p></div></button></div><div class="space-y-1"><div class="px-2 flex items-center justify-between text-[11px] font-bold uppercase tracking-wider text-mut">Travel</div><button type="button" class="w-full text-left px-3 py-2 rounded-xl transition border flex items-center gap-2.5 select-none border-transparent hover:bg-white/5"><span class="w-2.5 h-2.5 rounded-full shrink-0" style="background: rgb(94, 171, 255);"></span><div class="min-w-0 flex-1"><div class="flex items-center gap-1 min-w-0"><p class="text-xs font-bold text-main truncate">Weekend &amp; Trip Ideas ✈️</p></div><p class="text-[11px] text-mut truncate">4 lines · 6:30 PM</p></div></button></div></div>
+        <div id="standalone-list" class="p-2.5 space-y-3 max-h-[calc(100vh-230px)] md:max-h-[540px] overflow-y-auto"><div class="space-y-1.5"><div class="px-2 flex items-center justify-between text-xs font-bold uppercase tracking-wider text-mut">Personal</div><button type="button" class="w-full text-left px-3.5 py-3.5 rounded-xl transition border flex items-center gap-3 select-none selected" style="background: rgba(255, 136, 192, 0.14); border-color: rgb(255, 136, 192);"><span class="w-3 h-3 rounded-full shrink-0" style="background: rgb(255, 136, 192);"></span><div class="min-w-0 flex-1"><div class="flex items-center gap-1.5 min-w-0"><p class="text-base font-bold text-main truncate">Gift &amp; Date Night Ideas 💛</p></div></div><span class="text-xs font-medium text-mut shrink-0 ml-2 tabular-nums">6:30 PM</span></button></div><div class="space-y-1.5"><div class="px-2 flex items-center justify-between text-xs font-bold uppercase tracking-wider text-mut">Home</div><button type="button" class="w-full text-left px-3.5 py-3.5 rounded-xl transition border flex items-center gap-3 select-none border-transparent hover:bg-white/5"><span class="w-3 h-3 rounded-full shrink-0" style="background: rgb(0, 116, 144);"></span><div class="min-w-0 flex-1"><div class="flex items-center gap-1.5 min-w-0"><p class="text-base font-bold text-main truncate">Shared Grocery List 🛒</p></div></div><span class="text-xs font-medium text-mut shrink-0 ml-2 tabular-nums">6:30 PM</span></button></div><div class="space-y-1.5"><div class="px-2 flex items-center justify-between text-xs font-bold uppercase tracking-wider text-mut">Travel</div><button type="button" class="w-full text-left px-3.5 py-3.5 rounded-xl transition border flex items-center gap-3 select-none border-transparent hover:bg-white/5"><span class="w-3 h-3 rounded-full shrink-0" style="background: rgb(94, 171, 255);"></span><div class="min-w-0 flex-1"><div class="flex items-center gap-1.5 min-w-0"><p class="text-base font-bold text-main truncate">Weekend &amp; Trip Ideas ✈️</p></div></div><span class="text-xs font-medium text-mut shrink-0 ml-2 tabular-nums">6:30 PM</span></button></div></div>
       </aside>
 
       <!-- Right Main Area: Active Standalone Notepad Editor -->
@@ -1357,6 +1372,10 @@
       <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4 shrink-0" style="color: var(--accent);"><path d="m3 17 2 2 4-4"></path><path d="m3 7 2 2 4-4"></path><path d="M13 6h8"></path><path d="M13 12h8"></path><path d="M13 18h8"></path></svg>
       <span>Checklist</span>
     </button>
+    <button id="btn-create-note-folder" type="button" class="w-full px-3 py-2 rounded-xl text-left text-xs font-semibold text-main hover:bg-white/5 inline-flex items-center gap-2 transition-colors">
+      <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4 shrink-0" style="color: var(--accent);"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"></path></svg>
+      <span>Folder</span>
+    </button>
   </div>
   <button id="btn-new-standalone" type="button" class="fixed bottom-20 right-4 z-30 btn-accent shadow-xl px-4 py-2.5 rounded-full text-xs font-bold inline-flex items-center gap-1.5 transition-transform active:scale-95 hidden" aria-label="New note" title="New note">
     <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" data-lucide="plus" class="lucide lucide-plus w-4 h-4"><path d="M5 12h14"></path><path d="M12 5v14"></path></svg>
@@ -1500,7 +1519,7 @@
             </button>
           </div>
           <div id="event-color-tray" class="pt-1 hidden">
-            <div id="event-color-picker" class="flex items-center gap-1.5 flex-wrap"><button type="button" class="px-2 py-1 rounded-xl text-[11px] font-semibold flex items-center gap-1.5 border transition" style="border-color: var(--border-color); background: var(--bg-subtle); color: var(--text-secondary);"><span class="w-2.5 h-2.5 rounded-full" style="background:#FF88C0"></span><span>Blush</span></button><button type="button" class="px-2 py-1 rounded-xl text-[11px] font-semibold flex items-center gap-1.5 border transition" style="border-color: var(--border-color); background: var(--bg-subtle); color: var(--text-secondary);"><span class="w-2.5 h-2.5 rounded-full" style="background:#FF3847"></span><span>Rose</span></button><button type="button" class="px-2 py-1 rounded-xl text-[11px] font-semibold flex items-center gap-1.5 border transition" style="border-color: var(--border-color); background: var(--bg-subtle); color: var(--text-secondary);"><span class="w-2.5 h-2.5 rounded-full" style="background:#FF7A48"></span><span>Peach</span></button><button type="button" class="px-2 py-1 rounded-xl text-[11px] font-semibold flex items-center gap-1.5 border transition" style="border-color: var(--border-color); background: var(--bg-subtle); color: var(--text-secondary);"><span class="w-2.5 h-2.5 rounded-full" style="background:#FFD601"></span><span>Lemon</span></button><button type="button" class="px-2 py-1 rounded-xl text-[11px] font-semibold flex items-center gap-1.5 border transition" style="border-color: var(--border-color); background: var(--bg-subtle); color: var(--text-secondary);"><span class="w-2.5 h-2.5 rounded-full" style="background:#007490"></span><span>Ocean</span></button><button type="button" class="px-2 py-1 rounded-xl text-[11px] font-semibold flex items-center gap-1.5 border transition" style="border-color: var(--border-color); background: var(--bg-subtle); color: var(--text-secondary);"><span class="w-2.5 h-2.5 rounded-full" style="background:#5EABFF"></span><span>Sky</span></button><button type="button" class="px-2 py-1 rounded-xl text-[11px] font-semibold flex items-center gap-1.5 border transition" style="border-color: var(--border-color); background: var(--bg-subtle); color: var(--text-secondary);"><span class="w-2.5 h-2.5 rounded-full" style="background:#6861D3"></span><span>Periwinkle</span></button><button type="button" class="px-2 py-1 rounded-xl text-[11px] font-semibold flex items-center gap-1.5 border transition" style="border-color: var(--border-color); background: var(--bg-subtle); color: var(--text-secondary);"><span class="w-2.5 h-2.5 rounded-full" style="background:#B56CFF"></span><span>Lavender</span></button><button type="button" class="px-2 py-1 rounded-xl text-[11px] font-semibold flex items-center gap-1.5 border transition" style="border-color: rgb(244, 128, 255); background: rgba(244, 128, 255, 0.14); color: rgb(244, 128, 255);"><span class="w-2.5 h-2.5 rounded-full" style="background:#F480FF"></span><span>Lilac</span></button><button type="button" class="px-2 py-1 rounded-xl text-[11px] font-semibold flex items-center gap-1.5 border transition" style="border-color: var(--border-color); background: var(--bg-subtle); color: var(--text-secondary);"><span class="w-2.5 h-2.5 rounded-full" style="background:#900782"></span><span>Berry</span></button><button type="button" class="px-2 py-1 rounded-xl text-[11px] font-semibold flex items-center gap-1.5 border transition" style="border-color: var(--border-color); background: var(--bg-subtle); color: var(--text-secondary);"><span class="w-2.5 h-2.5 rounded-full" style="background:#C9C9C9"></span><span>Silver</span></button><button type="button" class="px-2 py-1 rounded-xl text-[11px] font-semibold flex items-center gap-1.5 border transition" style="border-color: var(--border-color); background: var(--bg-subtle); color: var(--text-secondary);"><span class="w-2.5 h-2.5 rounded-full" style="background:#7E7E7E"></span><span>Storm</span></button><button type="button" class="px-2 py-1 rounded-xl text-[11px] font-semibold flex items-center gap-1.5 border transition" style="border-color: var(--border-color); background: var(--bg-subtle); color: var(--text-secondary);"><span class="w-2.5 h-2.5 rounded-full" style="background:#141312"></span><span>Shadow</span></button></div>
+            <div id="event-color-picker" class="flex items-center gap-1.5 flex-wrap"><button type="button" class="px-2 py-1 rounded-xl text-[11px] font-semibold flex items-center gap-1.5 border transition" style="border-color: var(--border-color); background: var(--bg-subtle); color: var(--text-secondary);"><span class="w-2.5 h-2.5 rounded-full" style="background:#FF88C0"></span><span>Blush</span></button><button type="button" class="px-2 py-1 rounded-xl text-[11px] font-semibold flex items-center gap-1.5 border transition" style="border-color: var(--border-color); background: var(--bg-subtle); color: var(--text-secondary);"><span class="w-2.5 h-2.5 rounded-full" style="background:#FF3847"></span><span>Rose</span></button><button type="button" class="px-2 py-1 rounded-xl text-[11px] font-semibold flex items-center gap-1.5 border transition" style="border-color: var(--border-color); background: var(--bg-subtle); color: var(--text-secondary);"><span class="w-2.5 h-2.5 rounded-full" style="background:#FF7A48"></span><span>Peach</span></button><button type="button" class="px-2 py-1 rounded-xl text-[11px] font-semibold flex items-center gap-1.5 border transition" style="border-color: var(--border-color); background: var(--bg-subtle); color: var(--text-secondary);"><span class="w-2.5 h-2.5 rounded-full" style="background:#FFD601"></span><span>Lemon</span></button><button type="button" class="px-2 py-1 rounded-xl text-[11px] font-semibold flex items-center gap-1.5 border transition" style="border-color: var(--border-color); background: var(--bg-subtle); color: var(--text-secondary);"><span class="w-2.5 h-2.5 rounded-full" style="background:#007490"></span><span>Ocean</span></button><button type="button" class="px-2 py-1 rounded-xl text-[11px] font-semibold flex items-center gap-1.5 border transition" style="border-color: var(--border-color); background: var(--bg-subtle); color: var(--text-secondary);"><span class="w-2.5 h-2.5 rounded-full" style="background:#5EABFF"></span><span>Sky</span></button><button type="button" class="px-2 py-1 rounded-xl text-[11px] font-semibold flex items-center gap-1.5 border transition" style="border-color: var(--border-color); background: var(--bg-subtle); color: var(--text-secondary);"><span class="w-2.5 h-2.5 rounded-full" style="background:#6861D3"></span><span>Periwinkle</span></button><button type="button" class="px-2 py-1 rounded-xl text-[11px] font-semibold flex items-center gap-1.5 border transition" style="border-color: var(--border-color); background: var(--bg-subtle); color: var(--text-secondary);"><span class="w-2.5 h-2.5 rounded-full" style="background:#B56CFF"></span><span>Lavender</span></button><button type="button" class="px-2 py-1 rounded-xl text-[11px] font-semibold flex items-center gap-1.5 border transition" style="border-color: rgb(244, 128, 255); background: rgba(244, 128, 255, 0.14); color: rgb(244, 128, 255);"><span class="w-2.5 h-2.5 rounded-full" style="background:#F480FF"></span><span>Lilac</span></button><button type="button" class="px-2 py-1 rounded-xl text-[11px] font-semibold flex items-center gap-1.5 border transition" style="border-color: var(--border-color); background: var(--bg-subtle); color: var(--text-secondary);"><span class="w-2.5 h-2.5 rounded-full" style="background:#900782"></span><span>Berry</span></button><button type="button" class="px-2 py-1 rounded-xl text-[11px] font-semibold flex items-center gap-1.5 border transition" style="border-color: var(--border-color); background: var(--bg-subtle); color: var(--text-secondary);"><span class="w-2.5 h-2.5 rounded-full" style="background:#FFFFFF"></span><span>Snow</span></button><button type="button" class="px-2 py-1 rounded-xl text-[11px] font-semibold flex items-center gap-1.5 border transition" style="border-color: var(--border-color); background: var(--bg-subtle); color: var(--text-secondary);"><span class="w-2.5 h-2.5 rounded-full" style="background:#7E7E7E"></span><span>Storm</span></button><button type="button" class="px-2 py-1 rounded-xl text-[11px] font-semibold flex items-center gap-1.5 border transition" style="border-color: var(--border-color); background: var(--bg-subtle); color: var(--text-secondary);"><span class="w-2.5 h-2.5 rounded-full" style="background:#0F0F0F"></span><span>Shadow</span></button></div>
           </div>
         </div>
       </div>
@@ -1565,7 +1584,7 @@
         </button>
       </div>
       <div id="link-note-color-tray" class="hidden px-2.5 py-2 rounded-xl border border-theme subtle-bg">
-        <div id="link-note-color-grid" class="flex items-center gap-1.5 flex-wrap"><button type="button" class="px-2 py-1 rounded-lg text-[11px] font-semibold transition btn-accent">All Colors</button><button type="button" title="Blush" aria-label="Blush" class="w-6 h-6 rounded-full border-2 transition border-white/20 hover:scale-105" style="background: rgb(255, 136, 192);"></button><button type="button" title="Rose" aria-label="Rose" class="w-6 h-6 rounded-full border-2 transition border-white/20 hover:scale-105" style="background: rgb(255, 56, 71);"></button><button type="button" title="Peach" aria-label="Peach" class="w-6 h-6 rounded-full border-2 transition border-white/20 hover:scale-105" style="background: rgb(255, 122, 72);"></button><button type="button" title="Lemon" aria-label="Lemon" class="w-6 h-6 rounded-full border-2 transition border-white/20 hover:scale-105" style="background: rgb(255, 214, 1);"></button><button type="button" title="Ocean" aria-label="Ocean" class="w-6 h-6 rounded-full border-2 transition border-white/20 hover:scale-105" style="background: rgb(0, 116, 144);"></button><button type="button" title="Sky" aria-label="Sky" class="w-6 h-6 rounded-full border-2 transition border-white/20 hover:scale-105" style="background: rgb(94, 171, 255);"></button><button type="button" title="Periwinkle" aria-label="Periwinkle" class="w-6 h-6 rounded-full border-2 transition border-white/20 hover:scale-105" style="background: rgb(104, 97, 211);"></button><button type="button" title="Lavender" aria-label="Lavender" class="w-6 h-6 rounded-full border-2 transition border-white/20 hover:scale-105" style="background: rgb(181, 108, 255);"></button><button type="button" title="Lilac" aria-label="Lilac" class="w-6 h-6 rounded-full border-2 transition border-white/20 hover:scale-105" style="background: rgb(244, 128, 255);"></button><button type="button" title="Berry" aria-label="Berry" class="w-6 h-6 rounded-full border-2 transition border-white/20 hover:scale-105" style="background: rgb(144, 7, 130);"></button><button type="button" title="Silver" aria-label="Silver" class="w-6 h-6 rounded-full border-2 transition border-white/20 hover:scale-105" style="background: rgb(201, 201, 201);"></button><button type="button" title="Storm" aria-label="Storm" class="w-6 h-6 rounded-full border-2 transition border-white/20 hover:scale-105" style="background: rgb(126, 126, 126);"></button><button type="button" title="Shadow" aria-label="Shadow" class="w-6 h-6 rounded-full border-2 transition border-white/20 hover:scale-105" style="background: rgb(20, 19, 18);"></button></div>
+        <div id="link-note-color-grid" class="flex items-center gap-1.5 flex-wrap"><button type="button" class="px-2 py-1 rounded-lg text-[11px] font-semibold transition btn-accent">All Colors</button><button type="button" title="Blush" aria-label="Blush" class="w-6 h-6 rounded-full border-2 transition border-white/20 hover:scale-105" style="background: rgb(255, 136, 192);"></button><button type="button" title="Rose" aria-label="Rose" class="w-6 h-6 rounded-full border-2 transition border-white/20 hover:scale-105" style="background: rgb(255, 56, 71);"></button><button type="button" title="Peach" aria-label="Peach" class="w-6 h-6 rounded-full border-2 transition border-white/20 hover:scale-105" style="background: rgb(255, 122, 72);"></button><button type="button" title="Lemon" aria-label="Lemon" class="w-6 h-6 rounded-full border-2 transition border-white/20 hover:scale-105" style="background: rgb(255, 214, 1);"></button><button type="button" title="Ocean" aria-label="Ocean" class="w-6 h-6 rounded-full border-2 transition border-white/20 hover:scale-105" style="background: rgb(0, 116, 144);"></button><button type="button" title="Sky" aria-label="Sky" class="w-6 h-6 rounded-full border-2 transition border-white/20 hover:scale-105" style="background: rgb(94, 171, 255);"></button><button type="button" title="Periwinkle" aria-label="Periwinkle" class="w-6 h-6 rounded-full border-2 transition border-white/20 hover:scale-105" style="background: rgb(104, 97, 211);"></button><button type="button" title="Lavender" aria-label="Lavender" class="w-6 h-6 rounded-full border-2 transition border-white/20 hover:scale-105" style="background: rgb(181, 108, 255);"></button><button type="button" title="Lilac" aria-label="Lilac" class="w-6 h-6 rounded-full border-2 transition border-white/20 hover:scale-105" style="background: rgb(244, 128, 255);"></button><button type="button" title="Berry" aria-label="Berry" class="w-6 h-6 rounded-full border-2 transition border-white/20 hover:scale-105" style="background: rgb(144, 7, 130);"></button><button type="button" title="Snow" aria-label="Snow" class="w-6 h-6 rounded-full border-2 transition border-white/20 hover:scale-105" style="background: rgb(255, 255, 255);"></button><button type="button" title="Storm" aria-label="Storm" class="w-6 h-6 rounded-full border-2 transition border-white/20 hover:scale-105" style="background: rgb(126, 126, 126);"></button><button type="button" title="Shadow" aria-label="Shadow" class="w-6 h-6 rounded-full border-2 transition border-white/20 hover:scale-105" style="background: rgb(15, 15, 15);"></button></div>
       </div>
       <div id="link-note-list" class="space-y-1.5 overflow-y-auto flex-1 max-h-60 pr-0.5"><button type="button" class="w-full text-left px-3 py-2 rounded-xl border border-theme subtle-bg hover:opacity-90 transition flex items-center justify-between gap-2"><span class="inline-flex items-center gap-2 min-w-0"><span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:#007490"></span><span class="text-xs font-semibold text-main truncate">Shared Grocery List 🛒</span></span><span class="text-[10px] text-mut shrink-0">Note</span></button><button type="button" class="w-full text-left px-3 py-2 rounded-xl border border-theme subtle-bg hover:opacity-90 transition flex items-center justify-between gap-2"><span class="inline-flex items-center gap-2 min-w-0"><span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:#5EABFF"></span><span class="text-xs font-semibold text-main truncate">Weekend &amp; Trip Ideas ✈️</span></span><span class="text-[10px] text-mut shrink-0">Note</span></button><button type="button" class="w-full text-left px-3 py-2 rounded-xl border border-theme subtle-bg hover:opacity-90 transition flex items-center justify-between gap-2"><span class="inline-flex items-center gap-2 min-w-0"><span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:#FF88C0"></span><span class="text-xs font-semibold text-main truncate">Gift &amp; Date Night Ideas 💛</span></span><span class="text-[10px] text-mut shrink-0">Note</span></button></div>
     </div>
@@ -1674,7 +1693,7 @@
         <h4 class="text-xs font-bold uppercase tracking-wider text-mut">Appearance</h4>
         <div>
           <span class="block text-xs font-semibold text-sec mb-1.5">Surface Theme</span>
-          <div id="theme-options" class="grid grid-cols-3 gap-2"><button type="button" class="p-2.5 rounded-xl text-xs font-semibold border-2 transition text-center" style="background: rgb(247, 246, 242); color: rgb(31, 30, 28); border-color: var(--border-color);">Paper</button><button type="button" class="p-2.5 rounded-xl text-xs font-semibold border-2 transition text-center" style="background: rgb(38, 38, 38); color: rgb(242, 242, 242); border-color: var(--border-color);">Graphite</button><button type="button" class="p-2.5 rounded-xl text-xs font-semibold border-2 transition text-center" style="background: rgb(28, 31, 36); color: rgb(241, 243, 245); border-color: var(--border-color);">Slate</button><button type="button" class="p-2.5 rounded-xl text-xs font-semibold border-2 transition text-center" style="background: rgb(244, 237, 224); color: rgb(43, 36, 27); border-color: var(--border-color);">Cream</button><button type="button" class="p-2.5 rounded-xl text-xs font-semibold border-2 transition text-center" style="background: rgb(34, 32, 30); color: rgb(244, 241, 236); border-color: var(--accent);">Charcoal</button><button type="button" class="p-2.5 rounded-xl text-xs font-semibold border-2 transition text-center" style="background: rgb(9, 10, 13); color: rgb(245, 247, 250); border-color: var(--border-color);">Midnight</button></div>
+          <div id="theme-options" class="grid grid-cols-3 gap-2"><button type="button" class="p-2.5 rounded-xl text-xs font-semibold border-2 transition text-center" style="background: rgb(247, 246, 242); color: rgb(31, 30, 28); border-color: var(--border-color);">Paper</button><button type="button" class="p-2.5 rounded-xl text-xs font-semibold border-2 transition text-center" style="background: rgb(51, 51, 51); color: rgb(242, 242, 242); border-color: var(--border-color);">Graphite</button><button type="button" class="p-2.5 rounded-xl text-xs font-semibold border-2 transition text-center" style="background: rgb(28, 31, 36); color: rgb(241, 243, 245); border-color: var(--border-color);">Slate</button><button type="button" class="p-2.5 rounded-xl text-xs font-semibold border-2 transition text-center" style="background: rgb(244, 237, 224); color: rgb(43, 36, 27); border-color: var(--border-color);">Cream</button><button type="button" class="p-2.5 rounded-xl text-xs font-semibold border-2 transition text-center" style="background: rgb(34, 32, 30); color: rgb(244, 241, 236); border-color: var(--accent);">Charcoal</button><button type="button" class="p-2.5 rounded-xl text-xs font-semibold border-2 transition text-center" style="background: rgb(9, 10, 13); color: rgb(245, 247, 250); border-color: var(--border-color);">Midnight</button></div>
         </div>
         <div class="rounded-xl border border-theme subtle-bg overflow-hidden">
           <button id="btn-theme-advanced-toggle" type="button" class="w-full px-3 py-2 flex items-center justify-between text-xs font-semibold text-sec hover:text-main transition">
@@ -1686,43 +1705,34 @@
           </button>
           <div id="theme-advanced-panel" class="hidden px-3 pb-3 pt-2 border-t border-theme space-y-2.5">
             <div class="flex items-center justify-between gap-2 py-1">
-              <label for="custom-surface-picker" class="flex-1 flex items-center gap-2.5 min-w-0 cursor-pointer">
-                <span id="custom-surface-dot" class="w-5 h-5 rounded-full border border-white/25 shrink-0" style="background: #22201e;"></span>
+              <button id="btn-pick-custom-surface" type="button" class="flex-1 flex items-center gap-2.5 min-w-0 text-left">
+                <span id="custom-surface-dot" class="w-6 h-6 rounded-lg border border-white/25 shrink-0" style="background: #22201e;"></span>
                 <div class="min-w-0">
                   <p class="text-xs font-semibold text-main">Surface Theme</p>
                   <p id="custom-surface-hex" class="text-[11px] text-mut font-mono">Using Charcoal</p>
                 </div>
-              </label>
-              <div class="flex items-center gap-2 shrink-0">
-                <button id="btn-reset-custom-surface" type="button" class="hidden text-[11px] font-semibold text-sec hover:text-main px-2 py-1 rounded-lg border border-theme">Reset</button>
-                <input id="custom-surface-picker" type="color" value="#22201e" aria-label="Surface theme color" class="w-8 h-8 rounded-lg cursor-pointer bg-transparent border border-theme p-0.5">
-              </div>
+              </button>
+              <button id="btn-reset-custom-surface" type="button" class="hidden text-[11px] font-semibold text-sec hover:text-main px-2 py-1 rounded-lg border border-theme shrink-0">Reset</button>
             </div>
             <div class="pt-2 border-t border-theme flex items-center justify-between gap-2 py-1">
-              <label for="custom-accent-picker" class="flex-1 flex items-center gap-2.5 min-w-0 cursor-pointer">
-                <span id="custom-accent-dot" class="w-5 h-5 rounded-full border border-white/25 shrink-0" style="background: #B59C21;"></span>
+              <button id="btn-pick-custom-accent" type="button" class="flex-1 flex items-center gap-2.5 min-w-0 text-left">
+                <span id="custom-accent-dot" class="w-6 h-6 rounded-lg border border-white/25 shrink-0" style="background: #B59C21;"></span>
                 <div class="min-w-0">
                   <p class="text-xs font-semibold text-main">Accent Color</p>
                   <p id="custom-accent-hex" class="text-[11px] text-mut font-mono">Default (#B59C21)</p>
                 </div>
-              </label>
-              <div class="flex items-center gap-2 shrink-0">
-                <button id="btn-reset-custom-accent" type="button" class="hidden text-[11px] font-semibold text-sec hover:text-main px-2 py-1 rounded-lg border border-theme">Reset</button>
-                <input id="custom-accent-picker" type="color" value="#b59c21" aria-label="Accent color" class="w-8 h-8 rounded-lg cursor-pointer bg-transparent border border-theme p-0.5">
-              </div>
+              </button>
+              <button id="btn-reset-custom-accent" type="button" class="hidden text-[11px] font-semibold text-sec hover:text-main px-2 py-1 rounded-lg border border-theme shrink-0">Reset</button>
             </div>
             <div class="pt-2 border-t border-theme flex items-center justify-between gap-2 py-1">
-              <label for="custom-highlight-picker" class="flex-1 flex items-center gap-2.5 min-w-0 cursor-pointer">
-                <span id="custom-highlight-dot" class="w-5 h-5 rounded-full border border-white/25 shrink-0" style="background: #468A9B;"></span>
+              <button id="btn-pick-custom-highlight" type="button" class="flex-1 flex items-center gap-2.5 min-w-0 text-left">
+                <span id="custom-highlight-dot" class="w-6 h-6 rounded-lg border border-white/25 shrink-0" style="background: #468A9B;"></span>
                 <div class="min-w-0">
                   <p class="text-xs font-semibold text-main">Cursor Highlight Color</p>
                   <p id="custom-highlight-hex" class="text-[11px] text-mut font-mono">Default (#468A9B)</p>
                 </div>
-              </label>
-              <div class="flex items-center gap-2 shrink-0">
-                <button id="btn-reset-custom-highlight" type="button" class="hidden text-[11px] font-semibold text-sec hover:text-main px-2 py-1 rounded-lg border border-theme">Reset</button>
-                <input id="custom-highlight-picker" type="color" value="#468a9b" aria-label="Cursor highlight color" class="w-8 h-8 rounded-lg cursor-pointer bg-transparent border border-theme p-0.5">
-              </div>
+              </button>
+              <button id="btn-reset-custom-highlight" type="button" class="hidden text-[11px] font-semibold text-sec hover:text-main px-2 py-1 rounded-lg border border-theme shrink-0">Reset</button>
             </div>
           </div>
         </div>
@@ -1917,7 +1927,7 @@
       </div>
 
       <div class="flex items-center justify-between pt-3 border-t border-theme">
-        <span id="app-version-badge" class="text-xs font-semibold text-mut select-none">Version v1.79</span>
+        <span id="app-version-badge" class="text-xs font-semibold text-mut select-none">Version v1.87</span>
         <button data-close-modal="modal-settings" type="button" class="btn-accent px-4 py-2 rounded-xl text-xs font-semibold">Done</button>
       </div>
     </div>
@@ -1943,6 +1953,74 @@
         </button>
       </div>
       <button data-close-modal="modal-notepad-actions" type="button" class="w-full btn-ghost py-2 rounded-xl text-xs font-semibold text-sec">Cancel</button>
+    </div>
+  </div>
+
+  <!-- CUSTOM SPECTRUM COLOR PICKER MODAL (skips Android preset squares menu) -->
+  <div id="modal-custom-color" class="hidden fixed inset-0 z-[70] modal-backdrop flex items-center justify-center p-4">
+    <div class="surface rounded-2xl w-full max-w-xs p-4 space-y-3.5 shadow-2xl border border-theme">
+      <div class="flex items-center justify-between">
+        <h3 id="custom-color-modal-title" class="text-sm font-bold text-main">Pick Color</h3>
+        <button data-close-modal="modal-custom-color" type="button" class="btn-ghost p-1 rounded-lg" aria-label="Close color picker">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg>
+        </button>
+      </div>
+      <div id="ccp-sv-wrap" class="relative w-full h-44 rounded-xl overflow-hidden border border-theme cursor-crosshair" style="touch-action: none;">
+        <canvas id="ccp-sv-canvas" width="280" height="176" class="w-full h-full block"></canvas>
+        <div id="ccp-sv-thumb" class="pointer-events-none absolute w-4 h-4 -ml-2 -mt-2 rounded-full border-2 border-white shadow-md" style="left: 50%; top: 50%;"></div>
+      </div>
+      <div class="space-y-1.5">
+        <input id="ccp-hue-slider" type="range" min="0" max="360" value="0" aria-label="Hue" class="w-full h-3 rounded-full appearance-none cursor-pointer" style="background: linear-gradient(to right, #ff0000 0%, #ffff00 17%, #00ff00 33%, #00ffff 50%, #0000ff 67%, #ff00ff 83%, #ff0000 100%);">
+      </div>
+      <div class="flex items-center gap-2.5">
+        <span id="ccp-preview" class="w-9 h-9 rounded-xl border border-white/25 shrink-0" style="background: #468A9B;"></span>
+        <input id="ccp-hex-input" type="text" maxlength="7" spellcheck="false" autocomplete="off" class="flex-1 px-3 py-2 rounded-xl text-xs font-mono uppercase subtle-bg border border-theme text-main focus:outline-none focus:border-[var(--accent)]" value="#468A9B" aria-label="Hex color code">
+      </div>
+      <div class="flex items-center justify-end gap-2 pt-1">
+        <button data-close-modal="modal-custom-color" type="button" class="btn-ghost px-3 py-1.5 rounded-xl text-xs font-semibold text-sec">Cancel</button>
+        <button id="btn-ccp-apply" type="button" class="btn-accent px-4 py-1.5 rounded-xl text-xs font-semibold">Apply</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- NAME / RENAME FOLDER MODAL -->
+  <div id="modal-folder-name" class="hidden fixed inset-0 z-[70] modal-backdrop flex items-center justify-center p-4">
+    <div class="surface rounded-2xl w-full max-w-xs p-4 space-y-3 shadow-2xl border border-theme">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <svg id="folder-modal-icon" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="currentColor" fill-opacity="0.2" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color: var(--accent);"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"></path></svg>
+          <h3 id="folder-name-modal-title" class="text-sm font-bold text-main">Name Folder</h3>
+        </div>
+        <button data-close-modal="modal-folder-name" type="button" class="btn-ghost p-1 rounded-lg" aria-label="Close folder dialog">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg>
+        </button>
+      </div>
+      <input id="folder-name-input" type="text" maxlength="48" placeholder="Folder name..." class="w-full px-3 py-2 rounded-xl text-sm subtle-bg border border-theme text-main focus:outline-none focus:border-[var(--accent)]">
+      <div>
+        <span class="block text-[11px] font-semibold text-sec mb-1.5">Folder Color</span>
+        <div id="folder-color-picker" class="flex items-center gap-1.5 flex-wrap"></div>
+      </div>
+      <div class="flex items-center justify-end gap-2 pt-1">
+        <button data-close-modal="modal-folder-name" type="button" class="btn-ghost px-3 py-1.5 rounded-xl text-xs font-semibold text-sec">Cancel</button>
+        <button id="btn-save-folder-name" type="button" class="btn-accent px-4 py-1.5 rounded-xl text-xs font-semibold">Save</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- PASTE FALLBACK MODAL (when browser blocks programmatic clipboard read) -->
+  <div id="modal-paste-fallback" class="hidden fixed inset-0 z-[70] modal-backdrop flex items-center justify-center p-4">
+    <div class="surface rounded-2xl w-full max-w-sm p-4 space-y-3 shadow-2xl border border-theme">
+      <div class="flex items-center justify-between">
+        <h3 class="text-sm font-bold text-main">Paste into Daily Note</h3>
+        <button data-close-modal="modal-paste-fallback" type="button" class="btn-ghost p-1 rounded-lg" aria-label="Close paste dialog">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg>
+        </button>
+      </div>
+      <textarea id="paste-fallback-input" rows="4" placeholder="Long-press here and tap Paste..." class="w-full p-3 rounded-xl text-xs subtle-bg border border-theme text-main focus:outline-none focus:border-[var(--accent)] resize-none"></textarea>
+      <div class="flex items-center justify-end gap-2">
+        <button data-close-modal="modal-paste-fallback" type="button" class="btn-ghost px-3 py-1.5 rounded-xl text-xs font-semibold text-sec">Cancel</button>
+        <button id="btn-paste-fallback-confirm" type="button" class="btn-accent px-4 py-1.5 rounded-xl text-xs font-semibold">Paste</button>
+      </div>
     </div>
   </div>
 
@@ -1980,9 +2058,9 @@
         { id: 'periwinkle', hex: '#6861D3', contrast: '#ffffff', name: 'Periwinkle' },
         { id: 'lavender', hex: '#B56CFF', contrast: '#181716', name: 'Lavender' },
         { id: 'lilac', hex: '#F480FF', contrast: '#181716', name: 'Lilac' },
-        { id: 'silver', hex: '#C9C9C9', contrast: '#181716', name: 'Silver' },
+        { id: 'silver', hex: '#FFFFFF', contrast: '#181716', name: 'Snow' },
         { id: 'storm', hex: '#7E7E7E', contrast: '#ffffff', name: 'Storm' },
-        { id: 'charcoal', hex: '#141312', contrast: '#f4f1ec', name: 'Shadow' }
+        { id: 'charcoal', hex: '#0F0F0F', contrast: '#f4f1ec', name: 'Shadow' }
       ];
 
       // Event & Note colors directly match Accent Colors
@@ -2008,7 +2086,7 @@
 
       const SURFACE_THEMES = [
         { id: 'light', label: 'Paper', bg: '#f7f6f2', fg: '#1f1e1c' },
-        { id: 'graphite', label: 'Graphite', bg: '#262626', fg: '#f2f2f2' },
+        { id: 'graphite', label: 'Graphite', bg: '#333333', fg: '#f2f2f2' },
         { id: 'dark', label: 'Slate', bg: '#1c1f24', fg: '#f1f3f5' },
         { id: 'cream', label: 'Cream', bg: '#f4ede0', fg: '#2b241b' },
         { id: 'charcoal', label: 'Charcoal', bg: '#22201e', fg: '#f4f1ec' },
@@ -2246,12 +2324,13 @@
             });
           }
         }
+        if (!Array.isArray(s.noteFolders)) s.noteFolders = [];
         if (!Array.isArray(s.standaloneNotes)) {
           const sa = createDefaultStandaloneNotes();
           s.standaloneNotes = sa.standaloneNotes;
           s.selectedStandaloneId = sa.selectedStandaloneId;
         } else {
-          s.standaloneNotes = s.standaloneNotes.map(n => Object.assign({ group: 'General', color: 'none', kind: 'note', pinned: false }, n, { kind: n && n.kind === 'checklist' ? 'checklist' : 'note', pinned: !!(n && n.pinned) }));
+          s.standaloneNotes = s.standaloneNotes.map(n => Object.assign({ group: 'General', folderId: '', color: 'none', kind: 'note', pinned: false }, n, { kind: n && n.kind === 'checklist' ? 'checklist' : 'note', pinned: !!(n && n.pinned), folderId: (n && typeof n.folderId === 'string') ? n.folderId : '' }));
         }
         if (!raw || !raw.holidaysV1Seeded) {
           const existingKeys = new Set((s.eventItems || []).filter(e => e && e.holidayKey).map(e => e.holidayKey));
@@ -2726,6 +2805,9 @@
       let appBackGuardDepth = 0;
       let suppressNextPopstate = false;
       const BACK_MODAL_PRIORITY = [
+        'modal-folder-name',
+        'modal-custom-color',
+        'modal-paste-fallback',
         'modal-recurring-scope',
         'modal-notepad-actions',
         'modal-link-note',
@@ -4255,7 +4337,7 @@
           const groupId = (type !== 'divider' && el.dataset.groupId) ? el.dataset.groupId : '';
           const rawText = type === 'divider' ? '' : extractDocLineRawText(el);
           const prevBlk = nextBlocks.length > 0 ? nextBlocks[nextBlocks.length - 1] : null;
-          if (type === 'text' && !groupId && prevBlk && prevBlk.type === 'text' && !prevBlk.groupId) {
+          if (type === 'text' && prevBlk && prevBlk.type === 'text' && (prevBlk.groupId || '') === groupId && !!prevBlk.checked === (groupId ? checked : false)) {
             prevBlk.text += '\n' + rawText;
           } else {
             const obj = { id, type, text: rawText, checked: (type === 'checkbox' || !!groupId) ? checked : false };
@@ -6032,6 +6114,237 @@
         return Array.from(set).sort((a, b) => a.localeCompare(b));
       }
 
+      let folderModalMode = 'create';
+      let folderModalTargetId = null;
+      let selectedFolderColor = 'none';
+
+      function renderFolderColorPicker() {
+        const wrap = document.getElementById('folder-color-picker');
+        const iconEl = document.getElementById('folder-modal-icon');
+        if (iconEl) {
+          iconEl.style.color = selectedFolderColor === 'none'
+            ? 'var(--text-secondary)'
+            : (getColorHex(selectedFolderColor) || 'var(--text-secondary)');
+        }
+        if (!wrap) return;
+        wrap.innerHTML = '';
+        const options = [{ id: 'none', name: 'No Color', hex: 'var(--border-color)' }].concat(EVENT_COLORS);
+        options.forEach(c => {
+          const active = selectedFolderColor === c.id;
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.title = c.name;
+          btn.setAttribute('aria-label', c.name);
+          btn.className = 'w-7 h-7 rounded-full flex items-center justify-center transition-transform active:scale-95';
+          btn.style.background = c.hex;
+          btn.style.boxShadow = active
+            ? `0 0 0 2px var(--bg-surface), 0 0 0 4px ${c.id === 'none' ? 'var(--accent)' : c.hex}`
+            : 'inset 0 0 0 1px rgba(255,255,255,0.22)';
+          if (c.id === 'none') {
+            btn.innerHTML = '<span class="text-xs text-main font-bold leading-none">×</span>';
+          } else if (active) {
+            const checkColor = (c.id === 'lemon' || c.id === 'silver' || c.id === 'blush' || c.id === 'sky') ? '#181716' : '#FFFFFF';
+            btn.innerHTML = `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="${checkColor}" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>`;
+          }
+          btn.addEventListener('click', () => {
+            selectedFolderColor = c.id;
+            renderFolderColorPicker();
+          });
+          wrap.appendChild(btn);
+        });
+      }
+
+      function openFolderNameModal(mode, folderId) {
+        folderModalMode = mode || 'create';
+        folderModalTargetId = folderId || null;
+        const titleEl = document.getElementById('folder-name-modal-title');
+        const inputEl = document.getElementById('folder-name-input');
+        const existing = folderModalTargetId ? (state.noteFolders || []).find(f => f.id === folderModalTargetId) : null;
+        selectedFolderColor = (existing && existing.color) ? existing.color : 'none';
+        if (titleEl) titleEl.textContent = (folderModalMode === 'rename' && existing) ? 'Edit Folder' : 'Name Folder';
+        if (inputEl) {
+          inputEl.value = existing ? (existing.name || '') : 'New Folder';
+        }
+        renderFolderColorPicker();
+        openModal('modal-folder-name');
+        if (inputEl) {
+          setTimeout(() => {
+            inputEl.focus();
+            inputEl.select();
+          }, 40);
+        }
+      }
+
+      function saveFolderNameModal() {
+        const inputEl = document.getElementById('folder-name-input');
+        const name = (inputEl ? inputEl.value : '').trim();
+        if (!name) {
+          showToast('Enter a folder name');
+          return;
+        }
+        if (!Array.isArray(state.noteFolders)) state.noteFolders = [];
+        if (folderModalTargetId) {
+          const f = state.noteFolders.find(x => x.id === folderModalTargetId);
+          if (f) {
+            f.name = name;
+            f.color = selectedFolderColor;
+          }
+          showToast(`Updated folder "${name}"`);
+        } else {
+          state.noteFolders.unshift({ id: 'fld_' + uid(), name, color: selectedFolderColor, collapsed: false });
+          showToast(`Created folder "${name}"`);
+        }
+        closeModal('modal-folder-name');
+        recordUndoPoint();
+        saveState();
+        renderStandaloneView();
+      }
+
+      function removeNoteFolder(folderId) {
+        if (!Array.isArray(state.noteFolders)) return;
+        const idx = state.noteFolders.findIndex(f => f.id === folderId);
+        if (idx < 0) return;
+        const prevFolders = JSON.parse(JSON.stringify(state.noteFolders));
+        const prevNoteMap = {};
+        state.standaloneNotes.forEach(n => {
+          if (n.folderId === folderId) {
+            prevNoteMap[n.id] = n.folderId;
+            n.folderId = '';
+          }
+        });
+        const removedName = state.noteFolders[idx].name || 'Folder';
+        state.noteFolders.splice(idx, 1);
+        recordUndoPoint();
+        saveState();
+        renderStandaloneView();
+        showDeleteUndoBar(`Removed folder "${removedName}"`, () => {
+          state.noteFolders = prevFolders;
+          state.standaloneNotes.forEach(n => {
+            if (prevNoteMap[n.id]) n.folderId = prevNoteMap[n.id];
+          });
+        });
+      }
+
+      function startNoteFolderDrag(startEvent, draggedNote, sourceBtn) {
+        if (!draggedNote || !sourceBtn) return;
+        const rect = sourceBtn.getBoundingClientRect();
+        const offsetX = startEvent.clientX - rect.left;
+        const offsetY = startEvent.clientY - rect.top;
+
+        const ghost = sourceBtn.cloneNode(true);
+        ghost.classList.add('note-drag-ghost', 'surface');
+        ghost.style.width = `${rect.width}px`;
+        ghost.style.left = `${rect.left}px`;
+        ghost.style.top = `${rect.top}px`;
+        document.body.appendChild(ghost);
+        sourceBtn.style.opacity = '0.35';
+
+        const ungroupZone = document.getElementById('note-ungroup-drop-zone');
+        if (ungroupZone && draggedNote.folderId) {
+          ungroupZone.classList.remove('hidden');
+        }
+
+        let currentTargetEl = null;
+
+        function clearHighlight() {
+          if (currentTargetEl) {
+            currentTargetEl.classList.remove('folder-drop-active');
+            currentTargetEl = null;
+          }
+        }
+
+        function findDropTarget(clientX, clientY) {
+          ghost.style.visibility = 'hidden';
+          const el = document.elementFromPoint(clientX, clientY);
+          ghost.style.visibility = '';
+          if (!el) return null;
+          const uZone = el.closest('[data-ungroup-drop="true"]');
+          if (uZone && !uZone.classList.contains('hidden')) return { type: 'ungroup', el: uZone };
+          const folderEl = el.closest('[data-folder-drop-id]');
+          if (folderEl) return { type: 'folder', id: folderEl.dataset.folderDropId, el: folderEl };
+          const noteEl = el.closest('[data-note-drop-id]');
+          if (noteEl && noteEl.dataset.noteDropId !== draggedNote.id) {
+            return { type: 'note', id: noteEl.dataset.noteDropId, el: noteEl };
+          }
+          return null;
+        }
+
+        function onMove(ev) {
+          ghost.style.left = `${ev.clientX - offsetX}px`;
+          ghost.style.top = `${ev.clientY - offsetY}px`;
+          const hit = findDropTarget(ev.clientX, ev.clientY);
+          if (hit && hit.el !== currentTargetEl) {
+            clearHighlight();
+            currentTargetEl = hit.el;
+            currentTargetEl.classList.add('folder-drop-active');
+          } else if (!hit) {
+            clearHighlight();
+          }
+        }
+
+        function cleanup() {
+          window.removeEventListener('pointermove', onMove);
+          window.removeEventListener('pointerup', onEnd);
+          window.removeEventListener('pointercancel', onEnd);
+          clearHighlight();
+          if (ghost && ghost.parentNode) ghost.parentNode.removeChild(ghost);
+          sourceBtn.style.opacity = '';
+          if (ungroupZone) ungroupZone.classList.add('hidden');
+        }
+
+        function onEnd(ev) {
+          const hit = findDropTarget(ev.clientX, ev.clientY);
+          cleanup();
+          if (!hit) return;
+          if (!Array.isArray(state.noteFolders)) state.noteFolders = [];
+
+          if (hit.type === 'ungroup') {
+            if (draggedNote.folderId) {
+              draggedNote.folderId = '';
+              recordUndoPoint();
+              saveState();
+              renderStandaloneView();
+              showToast('Moved out of folder');
+            }
+          } else if (hit.type === 'folder') {
+            const folder = state.noteFolders.find(f => f.id === hit.id);
+            if (folder && draggedNote.folderId !== folder.id) {
+              draggedNote.folderId = folder.id;
+              folder.collapsed = false;
+              recordUndoPoint();
+              saveState();
+              renderStandaloneView();
+              showToast(`Moved to "${folder.name || 'Folder'}"`);
+            }
+          } else if (hit.type === 'note') {
+            const targetNote = state.standaloneNotes.find(x => x.id === hit.id);
+            if (!targetNote) return;
+            if (targetNote.folderId && state.noteFolders.some(f => f.id === targetNote.folderId)) {
+              const folder = state.noteFolders.find(f => f.id === targetNote.folderId);
+              draggedNote.folderId = folder.id;
+              folder.collapsed = false;
+              recordUndoPoint();
+              saveState();
+              renderStandaloneView();
+              showToast(`Moved to "${folder.name || 'Folder'}"`);
+            } else {
+              const newFolder = { id: 'fld_' + uid(), name: 'New Folder', collapsed: false };
+              state.noteFolders.unshift(newFolder);
+              draggedNote.folderId = newFolder.id;
+              targetNote.folderId = newFolder.id;
+              recordUndoPoint();
+              saveState();
+              renderStandaloneView();
+              openFolderNameModal('rename', newFolder.id);
+            }
+          }
+        }
+
+        window.addEventListener('pointermove', onMove, { passive: true });
+        window.addEventListener('pointerup', onEnd);
+        window.addEventListener('pointercancel', onEnd);
+      }
+
       function deleteStandaloneFolder(folderName) {
         const target = (folderName || '').trim();
         if (!target || target === 'all' || target === 'Ungrouped') return;
@@ -6094,7 +6407,7 @@
 
         const wrap = document.getElementById('standalone-color-picker');
         wrap.innerHTML = '';
-        const options = [{ id: 'none', name: 'None', hex: 'var(--border-color)' }].concat(EVENT_COLORS);
+        const options = EVENT_COLORS.slice();
         options.forEach(c => {
           const active = (activeNote.color || 'none') === c.id;
           const btn = document.createElement('button');
@@ -6133,12 +6446,8 @@
         const grid = document.getElementById('sa-color-filter-grid');
         grid.innerHTML = '';
 
-        const baseChoices = isCalendar
-          ? [{ id: 'all', name: 'All Colors', hex: null }]
-          : [
-              { id: 'all', name: 'All Colors', hex: null },
-              { id: 'none', name: 'No Color', hex: 'var(--border-color)' }
-            ];
+        if (standaloneColorFilter === 'none') standaloneColorFilter = 'all';
+        const baseChoices = [{ id: 'all', name: 'All Colors', hex: null }];
         const choices = baseChoices.concat(EVENT_COLORS);
         const currentFilter = isCalendar ? calendarColorFilter : standaloneColorFilter;
 
@@ -6367,7 +6676,7 @@
           const hex = getColorHex(n.color);
           const btn = document.createElement('button');
           btn.type = 'button';
-          btn.className = `w-full text-left px-3 py-2 rounded-xl transition border flex items-center gap-2.5 select-none ${(active || isChecked) ? 'selected' : 'border-transparent hover:bg-white/5'}`;
+          btn.className = `w-full text-left px-3.5 py-3.5 rounded-xl transition border flex items-center gap-3 select-none ${(active || isChecked) ? 'selected' : 'border-transparent hover:bg-white/5'}`;
           const previewMode = (state.settings && state.settings.notePreviewTint) || 'tinted_only';
           const noteIsTinted = typeof n.tintBackground === 'boolean'
             ? n.tintBackground
@@ -6383,15 +6692,15 @@
           let swatch;
           if (isStandaloneSelectMode) {
             swatch = document.createElement('span');
-            swatch.className = 'w-4 h-4 rounded-full shrink-0 border-2 flex items-center justify-center transition-colors';
+            swatch.className = 'w-5 h-5 rounded-full shrink-0 border-2 flex items-center justify-center transition-colors';
             swatch.style.borderColor = isChecked ? 'var(--accent)' : 'var(--text-muted)';
             swatch.style.background = isChecked ? 'var(--accent)' : 'transparent';
             if (isChecked) {
-              swatch.innerHTML = '<svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="var(--accent-fg)" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>';
+              swatch.innerHTML = '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="var(--accent-fg)" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>';
             }
           } else {
             swatch = document.createElement('span');
-            swatch.className = 'w-2.5 h-2.5 rounded-full shrink-0';
+            swatch.className = 'w-3 h-3 rounded-full shrink-0';
             swatch.style.background = hex || 'var(--border-color)';
           }
 
@@ -6399,51 +6708,73 @@
           body.className = 'min-w-0 flex-1';
 
           const titleRow = document.createElement('div');
-          titleRow.className = 'flex items-center gap-1 min-w-0';
+          titleRow.className = 'flex items-center gap-1.5 min-w-0';
           if (n.pinned) {
             const pinBadge = document.createElement('span');
             pinBadge.className = 'shrink-0 inline-flex';
             pinBadge.style.color = 'var(--accent)';
             pinBadge.title = 'Pinned';
-            pinBadge.innerHTML = '<svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 17v5"></path><path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"></path></svg>';
+            pinBadge.innerHTML = '<svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 17v5"></path><path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"></path></svg>';
             titleRow.appendChild(pinBadge);
           }
           if (n.kind === 'checklist') {
             const cIcon = document.createElement('span');
             cIcon.className = 'shrink-0 text-mut inline-flex';
             cIcon.title = 'Checklist';
-            cIcon.innerHTML = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 17 2 2 4-4"></path><path d="m3 7 2 2 4-4"></path><path d="M13 6h8"></path><path d="M13 12h8"></path><path d="M13 18h8"></path></svg>';
+            cIcon.innerHTML = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 17 2 2 4-4"></path><path d="m3 7 2 2 4-4"></path><path d="M13 6h8"></path><path d="M13 12h8"></path><path d="M13 18h8"></path></svg>';
             titleRow.appendChild(cIcon);
           }
           const title = document.createElement('p');
-          title.className = 'text-xs font-bold text-main truncate';
+          title.className = 'text-base font-bold text-main truncate leading-snug';
           title.textContent = n.title || (n.kind === 'checklist' ? 'Untitled Checklist' : 'Untitled Note');
           titleRow.appendChild(title);
 
-          let metaParts = [];
+          body.appendChild(titleRow);
+
+          let subMetaParts = [];
           if (n.kind === 'checklist') {
             const items = (n.blocks || []).filter(b => b.text.trim());
             const doneCount = items.filter(b => b.checked).length;
-            metaParts.push(items.length === 0 ? '0 items' : (doneCount > 0 ? `${doneCount}/${items.length} done` : `${items.length} ${items.length === 1 ? 'item' : 'items'}`));
-          } else {
-            const count = (n.blocks || []).filter(b => b.text.trim()).length;
-            metaParts.push(`${count} ${count === 1 ? 'line' : 'lines'}`);
+            subMetaParts.push(items.length === 0 ? '0 items' : (doneCount > 0 ? `${doneCount}/${items.length} done` : `${items.length} ${items.length === 1 ? 'item' : 'items'}`));
           }
           if (showGroupInMeta) {
             const grp = (n.group || '').trim();
-            if (grp) metaParts.push(grp);
+            if (grp) subMetaParts.push(grp);
           }
-          const editedStr = formatShortEdited(n.updatedAt);
-          if (editedStr) metaParts.push(editedStr);
+          if (subMetaParts.length > 0) {
+            const meta = document.createElement('p');
+            meta.className = 'text-xs text-mut truncate mt-0.5';
+            meta.textContent = subMetaParts.join(' · ');
+            body.appendChild(meta);
+          }
 
-          const meta = document.createElement('p');
-          meta.className = 'text-[11px] text-mut truncate';
-          meta.textContent = metaParts.join(' · ');
-
-          body.appendChild(titleRow);
-          body.appendChild(meta);
           btn.appendChild(swatch);
           btn.appendChild(body);
+
+          const editedStr = formatShortEdited(n.updatedAt);
+          if (editedStr) {
+            const dateEl = document.createElement('span');
+            dateEl.className = 'text-xs font-medium text-mut shrink-0 ml-2 tabular-nums';
+            dateEl.textContent = editedStr;
+            btn.appendChild(dateEl);
+          }
+
+          if (!isStandaloneSelectMode) {
+            btn.dataset.noteDropId = n.id;
+            const dragHandle = document.createElement('span');
+            dragHandle.className = 'note-drag-handle shrink-0 p-1 -mr-1 rounded-lg text-mut hover:text-main cursor-grab active:cursor-grabbing inline-flex items-center justify-center';
+            dragHandle.style.touchAction = 'none';
+            dragHandle.title = 'Drag into a folder or onto another note';
+            dragHandle.setAttribute('aria-label', 'Drag note into folder');
+            dragHandle.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="6" r="1.2" fill="currentColor"></circle><circle cx="15" cy="6" r="1.2" fill="currentColor"></circle><circle cx="9" cy="12" r="1.2" fill="currentColor"></circle><circle cx="15" cy="12" r="1.2" fill="currentColor"></circle><circle cx="9" cy="18" r="1.2" fill="currentColor"></circle><circle cx="15" cy="18" r="1.2" fill="currentColor"></circle></svg>';
+            dragHandle.addEventListener('click', (ev) => { ev.stopPropagation(); ev.preventDefault(); });
+            dragHandle.addEventListener('pointerdown', (ev) => {
+              ev.stopPropagation();
+              ev.preventDefault();
+              startNoteFolderDrag(ev, n, btn);
+            });
+            btn.appendChild(dragHandle);
+          }
 
           let holdTimer = null;
           let holdTriggered = false;
@@ -6511,27 +6842,135 @@
           return btn;
         }
 
-        // Filter & Sort Notepads (unified list, pinned first)
+        // Filter & Sort Notepads with File Folders + Drag-and-Drop Grouping
         const listEl = document.getElementById('standalone-list');
         listEl.innerHTML = '';
+        if (!Array.isArray(state.noteFolders)) state.noteFolders = [];
+        const validFolderIds = new Set(state.noteFolders.map(f => f.id));
+
         const filtered = state.standaloneNotes.filter(n => {
           const col = n.color || 'none';
           if (standaloneColorFilter !== 'all' && col !== standaloneColorFilter) return false;
           return true;
         });
 
-        if (filtered.length === 0) {
+        // Hidden drop zone shown while dragging a note out of a folder
+        const ungroupZone = document.createElement('div');
+        ungroupZone.id = 'note-ungroup-drop-zone';
+        ungroupZone.dataset.ungroupDrop = 'true';
+        ungroupZone.className = 'hidden mb-2 px-3 py-2.5 rounded-xl border-2 border-dashed border-theme text-xs font-semibold text-sec text-center transition-colors';
+        ungroupZone.textContent = 'Drop here to move out of folder';
+        listEl.appendChild(ungroupZone);
+
+        if (filtered.length === 0 && state.noteFolders.length === 0) {
           const empty = document.createElement('p');
           empty.className = 'text-xs text-mut text-center py-6';
           empty.textContent = 'No notes match the current filter.';
           listEl.appendChild(empty);
         } else {
-          const section = document.createElement('div');
-          section.className = 'space-y-1';
-          sortNotesList(filtered).forEach(n => {
-            section.appendChild(buildStandaloneItemButton(n, false));
-          });
-          listEl.appendChild(section);
+          // 1) Folders
+          if (state.noteFolders.length > 0) {
+            const foldersWrap = document.createElement('div');
+            foldersWrap.className = 'space-y-2 mb-2.5';
+            state.noteFolders.forEach(folder => {
+              const folderNotes = sortNotesList(filtered.filter(n => n.folderId === folder.id));
+              if (standaloneColorFilter !== 'all' && folderNotes.length === 0) return;
+
+              const folderHex = getColorHex(folder.color);
+              const folderCard = document.createElement('div');
+              folderCard.className = 'rounded-2xl border border-theme subtle-bg overflow-hidden transition-colors';
+              folderCard.dataset.folderDropId = folder.id;
+              if (folderHex) {
+                folderCard.style.background = folderHex + '14';
+                folderCard.style.borderColor = folderHex + '42';
+              }
+
+              const hdrRow = document.createElement('div');
+              hdrRow.className = 'w-full px-3.5 py-3 flex items-center gap-2.5 cursor-pointer select-none hover:bg-white/5 transition-colors';
+              hdrRow.addEventListener('click', () => {
+                folder.collapsed = !folder.collapsed;
+                saveState();
+                renderStandaloneView();
+              });
+
+              const folderIcon = document.createElement('span');
+              folderIcon.className = 'shrink-0 inline-flex items-center justify-center';
+              folderIcon.style.color = folderHex || 'var(--text-secondary)';
+              folderIcon.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="currentColor" fill-opacity="0.18" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"></path></svg>';
+              hdrRow.appendChild(folderIcon);
+
+              const nameEl = document.createElement('span');
+              nameEl.className = 'flex-1 min-w-0 text-base font-bold text-main truncate';
+              nameEl.textContent = folder.name || 'Untitled Folder';
+              hdrRow.appendChild(nameEl);
+
+              const countEl = document.createElement('span');
+              countEl.className = 'text-xs font-semibold text-mut px-1.5 py-0.5 rounded-md border border-theme tabular-nums shrink-0';
+              countEl.textContent = String(folderNotes.length);
+              hdrRow.appendChild(countEl);
+
+              const renameBtn = document.createElement('button');
+              renameBtn.type = 'button';
+              renameBtn.className = 'btn-ghost p-1.5 rounded-lg text-mut hover:text-main shrink-0';
+              renameBtn.title = 'Edit folder name & color';
+              renameBtn.setAttribute('aria-label', 'Rename folder');
+              renameBtn.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"></path><path d="M16.376 3.622a1 1 0 0 1 3.002 3.002L7.368 18.635a2 2 0 0 1-.855.506l-2.872.838a.5.5 0 0 1-.62-.62l.838-2.872a2 2 0 0 1 .506-.854z"></path></svg>';
+              renameBtn.addEventListener('click', (ev) => {
+                ev.stopPropagation();
+                openFolderNameModal('rename', folder.id);
+              });
+              hdrRow.appendChild(renameBtn);
+
+              const delBtn = document.createElement('button');
+              delBtn.type = 'button';
+              delBtn.className = 'btn-ghost p-1.5 rounded-lg text-mut hover:text-red-400 shrink-0';
+              delBtn.title = 'Remove folder';
+              delBtn.setAttribute('aria-label', 'Remove folder');
+              delBtn.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"></path><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"></path><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"></path></svg>';
+              delBtn.addEventListener('click', (ev) => {
+                ev.stopPropagation();
+                removeNoteFolder(folder.id);
+              });
+              hdrRow.appendChild(delBtn);
+
+              const chev = document.createElement('span');
+              chev.className = 'shrink-0 text-mut transition-transform inline-flex';
+              chev.style.transform = folder.collapsed ? 'rotate(-90deg)' : 'rotate(0deg)';
+              chev.innerHTML = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"></path></svg>';
+              hdrRow.appendChild(chev);
+
+              folderCard.appendChild(hdrRow);
+
+              if (!folder.collapsed) {
+                const bodyWrap = document.createElement('div');
+                bodyWrap.className = 'px-2 pb-2 pt-0.5 space-y-1 border-t border-theme/60';
+                if (folderNotes.length === 0) {
+                  const emptyHint = document.createElement('p');
+                  emptyHint.className = 'text-xs text-mut text-center py-2.5';
+                  emptyHint.textContent = 'Drag notes here';
+                  bodyWrap.appendChild(emptyHint);
+                } else {
+                  folderNotes.forEach(n => {
+                    bodyWrap.appendChild(buildStandaloneItemButton(n, false));
+                  });
+                }
+                folderCard.appendChild(bodyWrap);
+              }
+              foldersWrap.appendChild(folderCard);
+            });
+            if (foldersWrap.children.length > 0) listEl.appendChild(foldersWrap);
+          }
+
+          // 2) Ungrouped (top-level) notes
+          const ungroupedNotes = sortNotesList(filtered.filter(n => !n.folderId || !validFolderIds.has(n.folderId)));
+          if (ungroupedNotes.length > 0) {
+            const section = document.createElement('div');
+            section.className = 'space-y-1';
+            ungroupedNotes.forEach(n => {
+              section.appendChild(buildStandaloneItemButton(n, false));
+            });
+            listEl.appendChild(section);
+          }
         }
 
         // Active Standalone Editor
@@ -8074,33 +8513,27 @@
         const advBadge = document.getElementById('theme-advanced-badge');
         if (advBadge) advBadge.classList.toggle('hidden', !(isCustomSurf || isCustomAcc || isCustomHighlight));
 
-        const surfPicker = document.getElementById('custom-surface-picker');
         const surfHexEl = document.getElementById('custom-surface-hex');
         const surfDotEl = document.getElementById('custom-surface-dot');
         const surfResetBtn = document.getElementById('btn-reset-custom-surface');
         const curSurfacePreset = SURFACE_THEMES.find(t => t.id === s.theme) || SURFACE_THEMES.find(t => t.id === 'charcoal') || SURFACE_THEMES[0];
         const activeSurfHex = isCustomSurf ? s.customSurfaceHex : curSurfacePreset.bg;
-        if (surfPicker) surfPicker.value = activeSurfHex;
         if (surfDotEl) surfDotEl.style.background = activeSurfHex;
         if (surfHexEl) surfHexEl.textContent = isCustomSurf ? s.customSurfaceHex.toUpperCase() : `Using ${curSurfacePreset.label}`;
         if (surfResetBtn) surfResetBtn.classList.toggle('hidden', !isCustomSurf);
 
-        const accPicker = document.getElementById('custom-accent-picker');
         const accHexEl = document.getElementById('custom-accent-hex');
         const accDotEl = document.getElementById('custom-accent-dot');
         const accResetBtn = document.getElementById('btn-reset-custom-accent');
         const activeAccHex = isCustomAcc ? s.customAccentHex : DEFAULT_ACCENT_HEX;
-        if (accPicker) accPicker.value = activeAccHex.toLowerCase();
         if (accDotEl) accDotEl.style.background = activeAccHex;
         if (accHexEl) accHexEl.textContent = isCustomAcc ? s.customAccentHex.toUpperCase() : `Default (${DEFAULT_ACCENT_HEX})`;
         if (accResetBtn) accResetBtn.classList.toggle('hidden', !isCustomAcc);
 
-        const hlPicker = document.getElementById('custom-highlight-picker');
         const hlHexEl = document.getElementById('custom-highlight-hex');
         const hlDotEl = document.getElementById('custom-highlight-dot');
         const hlResetBtn = document.getElementById('btn-reset-custom-highlight');
         const activeHlHex = isCustomHighlight ? s.customHighlightHex : DEFAULT_HIGHLIGHT_HEX;
-        if (hlPicker) hlPicker.value = activeHlHex.toLowerCase();
         if (hlDotEl) hlDotEl.style.background = activeHlHex;
         if (hlHexEl) hlHexEl.textContent = isCustomHighlight ? s.customHighlightHex.toUpperCase() : `Default (${DEFAULT_HIGHLIGHT_HEX})`;
         if (hlResetBtn) hlResetBtn.classList.toggle('hidden', !isCustomHighlight);
@@ -9120,17 +9553,7 @@
         e.stopPropagation();
         shiftCalendarJumpYear(1);
       });
-      document.getElementById('btn-cal-jump-today').addEventListener('click', (e) => {
-        e.stopPropagation();
-        const today = new Date();
-        state.selectedDate = toDateKey(today);
-        state.viewYear = today.getFullYear();
-        state.viewMonth = today.getMonth();
-        closeCalJumpPopover();
-        saveState();
-        renderCalendar();
-        renderNotepad();
-      });
+
       const DAILY_BAR_ACTIONS = [
         { key: 'templates', id: 'btn-apply-template', label: 'Templates' },
         { key: 'clearDone', id: 'btn-clear-done', label: 'Clear All Checked' },
@@ -9370,21 +9793,16 @@
       document.getElementById('btn-copy-day').addEventListener('click', () => {
         copyToClipboard(formatDayMarkdown(state.selectedDate), 'Copied day’s note');
       });
-      document.getElementById('btn-paste-day').addEventListener('click', async () => {
-        let text = '';
-        try {
-          if (navigator.clipboard && navigator.clipboard.readText) {
-            text = await navigator.clipboard.readText();
-          }
-        } catch (err) {}
-        if (!text && window.__plannerLastCopied && window.__plannerLastCopied.plain) {
-          text = window.__plannerLastCopied.plain;
-        }
-        if (!text || !text.trim()) {
-          showToast('Clipboard is empty or blocked');
-          return;
-        }
+      function appendPastedTextToDailyNote(text) {
+        if (!text || !text.trim()) return false;
         const blocks = ensureDayBlocks(state.selectedDate);
+        if (isEditingDailyNote) {
+          const dailyEd = document.querySelector('#notepad-blocks .note-doc-editor');
+          if (dailyEd) serializeDocEditorIntoBlocks(dailyEd, blocks, 'daily');
+        }
+        if (blocks.length === 1 && blocks[0].type === 'text' && !blocks[0].text.trim()) {
+          blocks.length = 0;
+        }
         const lines = text.replace(/\r\n/g, '\n').replace(/\r/g, '\n').split('\n');
         lines.forEach(rawLine => {
           const line = rawLine.replace(/[\u200b\ufeff]/g, '').replace(/\u00a0/g, ' ');
@@ -9407,7 +9825,53 @@
         renderCalendar();
         renderNotepad();
         showToast('Pasted into daily note');
+        return true;
+      }
+
+      document.getElementById('btn-paste-day').addEventListener('click', async () => {
+        let text = '';
+        try {
+          if (navigator.clipboard && navigator.clipboard.readText) {
+            text = await navigator.clipboard.readText();
+          }
+        } catch (err) {}
+        if (!text && window.__plannerLastCopied && window.__plannerLastCopied.plain) {
+          text = window.__plannerLastCopied.plain;
+        }
+        if (text && text.trim()) {
+          appendPastedTextToDailyNote(text);
+          return;
+        }
+        const ta = document.getElementById('paste-fallback-input');
+        if (ta) ta.value = '';
+        openModal('modal-paste-fallback');
+        if (ta) setTimeout(() => ta.focus(), 40);
       });
+
+      const pasteFallbackInput = document.getElementById('paste-fallback-input');
+      const pasteFallbackConfirm = document.getElementById('btn-paste-fallback-confirm');
+      if (pasteFallbackInput) {
+        pasteFallbackInput.addEventListener('paste', (e) => {
+          const clip = (e.clipboardData || window.clipboardData);
+          const pasted = clip ? clip.getData('text/plain') : '';
+          if (pasted && pasted.trim()) {
+            e.preventDefault();
+            closeModal('modal-paste-fallback');
+            appendPastedTextToDailyNote(pasted);
+          }
+        });
+      }
+      if (pasteFallbackConfirm) {
+        pasteFallbackConfirm.addEventListener('click', () => {
+          const val = pasteFallbackInput ? pasteFallbackInput.value : '';
+          if (!val.trim()) {
+            showToast('Nothing to paste');
+            return;
+          }
+          closeModal('modal-paste-fallback');
+          appendPastedTextToDailyNote(val);
+        });
+      }
       document.getElementById('btn-clear-day').addEventListener('click', clearDailyNote);
       document.getElementById('btn-clear-standalone').addEventListener('click', clearStandaloneNoteContents);
       [
@@ -9442,6 +9906,24 @@
       });
       document.getElementById('btn-create-regular-note').addEventListener('click', () => createStandaloneNote('note'));
       document.getElementById('btn-create-checklist-note').addEventListener('click', () => createStandaloneNote('checklist'));
+      const btnCreateFolder = document.getElementById('btn-create-note-folder');
+      if (btnCreateFolder) {
+        btnCreateFolder.addEventListener('click', () => {
+          closeNewStandaloneMenu();
+          openFolderNameModal('create', null);
+        });
+      }
+      const btnSaveFolderName = document.getElementById('btn-save-folder-name');
+      if (btnSaveFolderName) btnSaveFolderName.addEventListener('click', saveFolderNameModal);
+      const folderNameInp = document.getElementById('folder-name-input');
+      if (folderNameInp) {
+        folderNameInp.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            saveFolderNameModal();
+          }
+        });
+      }
       document.getElementById('btn-empty-new-standalone').addEventListener('click', () => createStandaloneNote('note'));
       document.getElementById('btn-empty-new-checklist').addEventListener('click', () => createStandaloneNote('checklist'));
       document.getElementById('btn-sa-checklist-add-item').addEventListener('click', () => {
@@ -10029,25 +10511,164 @@
           if (chev) chev.style.transform = opening ? 'rotate(180deg)' : '';
         });
       }
-      const customSurfPicker = document.getElementById('custom-surface-picker');
-      if (customSurfPicker) {
-        const applyPickedSurface = (persist) => {
-          const hex = customSurfPicker.value;
-          if (!parseHexRgb(hex)) return;
-          state.settings.theme = 'custom';
-          state.settings.customSurfaceHex = hex;
-          applyAppearance();
-          const surfHexEl = document.getElementById('custom-surface-hex');
-          const surfDotEl = document.getElementById('custom-surface-dot');
-          if (surfHexEl) surfHexEl.textContent = hex.toUpperCase();
-          if (surfDotEl) surfDotEl.style.background = hex;
-          if (persist) {
+      // Built-in Custom Spectrum Color Picker (goes straight to HSV/Hex picker, skipping Android's preset squares dialog)
+      let activeCustomColorTarget = null;
+      let ccpHue = 0, ccpSat = 1, ccpVal = 1;
+
+      function rgbToHsv(r, g, b) {
+        r /= 255; g /= 255; b /= 255;
+        const max = Math.max(r, g, b), min = Math.min(r, g, b), d = max - min;
+        let h = 0;
+        const s = max === 0 ? 0 : d / max;
+        const v = max;
+        if (d !== 0) {
+          if (max === r) h = ((g - b) / d + (g < b ? 6 : 0)) * 60;
+          else if (max === g) h = ((b - r) / d + 2) * 60;
+          else h = ((r - g) / d + 4) * 60;
+        }
+        return { h, s, v };
+      }
+
+      function hsvToHex(h, s, v) {
+        const c = v * s;
+        const x = c * (1 - Math.abs(((h / 60) % 2) - 1));
+        const m = v - c;
+        let r = 0, g = 0, b = 0;
+        if (h < 60) { r = c; g = x; }
+        else if (h < 120) { r = x; g = c; }
+        else if (h < 180) { g = c; b = x; }
+        else if (h < 240) { g = x; b = c; }
+        else if (h < 300) { r = x; b = c; }
+        else { r = c; b = x; }
+        const toH = (n) => Math.round((n + m) * 255).toString(16).padStart(2, '0');
+        return `#${toH(r)}${toH(g)}${toH(b)}`.toUpperCase();
+      }
+
+      function renderCustomColorPickerUI() {
+        const canvas = document.getElementById('ccp-sv-canvas');
+        const thumb = document.getElementById('ccp-sv-thumb');
+        const hueSlider = document.getElementById('ccp-hue-slider');
+        const preview = document.getElementById('ccp-preview');
+        const hexInput = document.getElementById('ccp-hex-input');
+        if (!canvas) return;
+        const ctx = canvas.getContext('2d');
+        const w = canvas.width, h = canvas.height;
+        ctx.fillStyle = `hsl(${Math.round(ccpHue)}, 100%, 50%)`;
+        ctx.fillRect(0, 0, w, h);
+        const whiteGrad = ctx.createLinearGradient(0, 0, w, 0);
+        whiteGrad.addColorStop(0, '#ffffff');
+        whiteGrad.addColorStop(1, 'rgba(255,255,255,0)');
+        ctx.fillStyle = whiteGrad;
+        ctx.fillRect(0, 0, w, h);
+        const blackGrad = ctx.createLinearGradient(0, 0, 0, h);
+        blackGrad.addColorStop(0, 'rgba(0,0,0,0)');
+        blackGrad.addColorStop(1, '#000000');
+        ctx.fillStyle = blackGrad;
+        ctx.fillRect(0, 0, w, h);
+        const hex = hsvToHex(ccpHue, ccpSat, ccpVal);
+        if (thumb) {
+          thumb.style.left = `${(ccpSat * 100).toFixed(1)}%`;
+          thumb.style.top = `${((1 - ccpVal) * 100).toFixed(1)}%`;
+          thumb.style.background = hex;
+        }
+        if (hueSlider) hueSlider.value = Math.round(ccpHue);
+        if (preview) preview.style.background = hex;
+        if (hexInput && document.activeElement !== hexInput) hexInput.value = hex;
+      }
+
+      function openCustomColorModal(target, title, initialHex) {
+        activeCustomColorTarget = target;
+        const titleEl = document.getElementById('custom-color-modal-title');
+        if (titleEl) titleEl.textContent = title;
+        const rgb = parseHexRgb(initialHex) || { r: 70, g: 138, b: 155 };
+        const hsv = rgbToHsv(rgb.r, rgb.g, rgb.b);
+        ccpHue = hsv.h;
+        ccpSat = hsv.s;
+        ccpVal = hsv.v;
+        openModal('modal-custom-color');
+        renderCustomColorPickerUI();
+      }
+
+      const ccpSvWrap = document.getElementById('ccp-sv-wrap');
+      if (ccpSvWrap) {
+        let draggingSV = false;
+        const updateSVFromClient = (clientX, clientY) => {
+          const rect = ccpSvWrap.getBoundingClientRect();
+          if (!rect.width || !rect.height) return;
+          ccpSat = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
+          ccpVal = Math.max(0, Math.min(1, 1 - (clientY - rect.top) / rect.height));
+          renderCustomColorPickerUI();
+        };
+        ccpSvWrap.addEventListener('pointerdown', (e) => {
+          draggingSV = true;
+          try { ccpSvWrap.setPointerCapture(e.pointerId); } catch (err) {}
+          updateSVFromClient(e.clientX, e.clientY);
+        });
+        ccpSvWrap.addEventListener('pointermove', (e) => {
+          if (!draggingSV) return;
+          updateSVFromClient(e.clientX, e.clientY);
+        });
+        const stopDragSV = () => { draggingSV = false; };
+        ccpSvWrap.addEventListener('pointerup', stopDragSV);
+        ccpSvWrap.addEventListener('pointercancel', stopDragSV);
+      }
+      const ccpHueSlider = document.getElementById('ccp-hue-slider');
+      if (ccpHueSlider) {
+        ccpHueSlider.addEventListener('input', () => {
+          ccpHue = Number(ccpHueSlider.value) || 0;
+          renderCustomColorPickerUI();
+        });
+      }
+      const ccpHexInput = document.getElementById('ccp-hex-input');
+      if (ccpHexInput) {
+        ccpHexInput.addEventListener('input', () => {
+          let v = ccpHexInput.value.trim();
+          if (v && !v.startsWith('#')) v = '#' + v;
+          const rgb = parseHexRgb(v);
+          if (rgb) {
+            const hsv = rgbToHsv(rgb.r, rgb.g, rgb.b);
+            ccpHue = hsv.h;
+            ccpSat = hsv.s;
+            ccpVal = hsv.v;
+            renderCustomColorPickerUI();
+          }
+        });
+      }
+      const btnCcpApply = document.getElementById('btn-ccp-apply');
+      if (btnCcpApply) {
+        btnCcpApply.addEventListener('click', () => {
+          const hex = hsvToHex(ccpHue, ccpSat, ccpVal);
+          if (activeCustomColorTarget === 'surface') {
+            state.settings.theme = 'custom';
+            state.settings.customSurfaceHex = hex;
+            applyAppearance();
+            saveState();
+            renderAppearanceModal();
+          } else if (activeCustomColorTarget === 'accent') {
+            state.settings.accent = 'custom';
+            state.settings.customAccentHex = hex;
+            applyAppearance();
+            saveState();
+            renderAppearanceModal();
+            renderAll();
+          } else if (activeCustomColorTarget === 'highlight') {
+            state.settings.customHighlightHex = hex;
+            applyAppearance();
             saveState();
             renderAppearanceModal();
           }
-        };
-        customSurfPicker.addEventListener('input', () => applyPickedSurface(false));
-        customSurfPicker.addEventListener('change', () => applyPickedSurface(true));
+          closeModal('modal-custom-color');
+        });
+      }
+
+      const btnPickSurf = document.getElementById('btn-pick-custom-surface');
+      if (btnPickSurf) {
+        btnPickSurf.addEventListener('click', () => {
+          const s = state.settings;
+          const curPreset = SURFACE_THEMES.find(t => t.id === s.theme) || SURFACE_THEMES.find(t => t.id === 'charcoal') || SURFACE_THEMES[0];
+          const initHex = (s.theme === 'custom' && parseHexRgb(s.customSurfaceHex)) ? s.customSurfaceHex : curPreset.bg;
+          openCustomColorModal('surface', 'Surface Theme', initHex);
+        });
       }
       const btnResetSurf = document.getElementById('btn-reset-custom-surface');
       if (btnResetSurf) {
@@ -10059,26 +10680,13 @@
           renderAppearanceModal();
         });
       }
-      const customAccPicker = document.getElementById('custom-accent-picker');
-      if (customAccPicker) {
-        const applyPickedAccent = (persist) => {
-          const hex = customAccPicker.value;
-          if (!parseHexRgb(hex)) return;
-          state.settings.accent = 'custom';
-          state.settings.customAccentHex = hex;
-          applyAppearance();
-          const accHexEl = document.getElementById('custom-accent-hex');
-          const accDotEl = document.getElementById('custom-accent-dot');
-          if (accHexEl) accHexEl.textContent = hex.toUpperCase();
-          if (accDotEl) accDotEl.style.background = hex;
-          if (persist) {
-            saveState();
-            renderAppearanceModal();
-            renderAll();
-          }
-        };
-        customAccPicker.addEventListener('input', () => applyPickedAccent(false));
-        customAccPicker.addEventListener('change', () => applyPickedAccent(true));
+      const btnPickAcc = document.getElementById('btn-pick-custom-accent');
+      if (btnPickAcc) {
+        btnPickAcc.addEventListener('click', () => {
+          const s = state.settings;
+          const initHex = (s.accent === 'custom' && parseHexRgb(s.customAccentHex)) ? s.customAccentHex : DEFAULT_ACCENT_HEX;
+          openCustomColorModal('accent', 'Accent Color', initHex);
+        });
       }
       const btnResetAcc = document.getElementById('btn-reset-custom-accent');
       if (btnResetAcc) {
@@ -10091,24 +10699,13 @@
           renderAll();
         });
       }
-      const customHlPicker = document.getElementById('custom-highlight-picker');
-      if (customHlPicker) {
-        const applyPickedHighlight = (persist) => {
-          const hex = customHlPicker.value;
-          if (!parseHexRgb(hex)) return;
-          state.settings.customHighlightHex = hex;
-          applyAppearance();
-          const hlHexEl = document.getElementById('custom-highlight-hex');
-          const hlDotEl = document.getElementById('custom-highlight-dot');
-          if (hlHexEl) hlHexEl.textContent = hex.toUpperCase();
-          if (hlDotEl) hlDotEl.style.background = hex;
-          if (persist) {
-            saveState();
-            renderAppearanceModal();
-          }
-        };
-        customHlPicker.addEventListener('input', () => applyPickedHighlight(false));
-        customHlPicker.addEventListener('change', () => applyPickedHighlight(true));
+      const btnPickHl = document.getElementById('btn-pick-custom-highlight');
+      if (btnPickHl) {
+        btnPickHl.addEventListener('click', () => {
+          const s = state.settings;
+          const initHex = parseHexRgb(s.customHighlightHex) ? s.customHighlightHex : DEFAULT_HIGHLIGHT_HEX;
+          openCustomColorModal('highlight', 'Cursor Highlight Color', initHex);
+        });
       }
       const btnResetHl = document.getElementById('btn-reset-custom-highlight');
       if (btnResetHl) {
@@ -10499,30 +11096,15 @@
       selMakeEventBtn.addEventListener('mousedown', triggerSelectionMakeEvent);
       selMakeEventBtn.addEventListener('click', triggerSelectionMakeEvent);
 
-      // Consistent-speed selection scroll for BOTH Daily Notes and Standalone Notes
-      // (steady speed when dragging near top edge or bottom/keyboard edge without sluggish ramping)
+      // Smooth desktop mouse-drag edge scrolling without interfering with native mobile touch scrolling
       function attachPrecisionSelectionScroll() {
-        const TOP_ZONE = 60;
-        const BOTTOM_ZONE = 72;
-        const EDGE_DWELL_MS = 60;
-        const CONSISTENT_SCROLL_PX_SEC = 280;
-        const HANDLE_MAX_PX_MS = CONSISTENT_SCROLL_PX_SEC / 1000;
-
+        const TOP_ZONE = 56;
+        const BOTTOM_ZONE = 68;
+        const SPEED_PX_SEC = 340;
         let rafId = null;
         let rafLastTs = 0;
-        let edgeEnterTs = 0;
         let edgeDir = 0;
-        let edgeIntensity = 0;
-        let subPixelAcc = 0;
-
         let isMouseSelectingNote = false;
-        let isTouchSelectingNote = false;
-        let lastNoteSelChangeTs = 0;
-        let noteSelScrollStartTs = 0;
-        let lastWindowScrollY = window.scrollY || 0;
-        let lastScrollTs = performance.now();
-        let lastClampedScrollTs = 0;
-        let isControlledScroll = false;
 
         function getNoteHosts() {
           return [
@@ -10530,195 +11112,47 @@
             document.getElementById('standalone-blocks')
           ].filter(Boolean);
         }
-
         function isTargetInAnyNote(target) {
-          if (!target) return false;
-          return getNoteHosts().some(h => h.contains(target));
+          return !!(target && getNoteHosts().some(h => h.contains(target)));
         }
-
         function isSelectionInAnyNote() {
           const sel = window.getSelection ? window.getSelection() : null;
           if (!sel || sel.rangeCount === 0 || sel.isCollapsed) return false;
-          const a = sel.anchorNode;
-          const f = sel.focusNode;
-          return getNoteHosts().some(h => (a && h.contains(a)) || (f && h.contains(f)));
+          return getNoteHosts().some(h => (sel.anchorNode && h.contains(sel.anchorNode)) || (sel.focusNode && h.contains(sel.focusNode)));
         }
-
-        function instantScrollTo(y) {
-          const maxY = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
-          const clampedY = Math.max(0, Math.min(maxY, y));
-          isControlledScroll = true;
-          try {
-            window.scrollTo({ left: window.scrollX, top: clampedY, behavior: 'instant' });
-          } catch (err) {
-            window.scrollTo(window.scrollX, clampedY);
-          }
-          lastWindowScrollY = window.scrollY || 0;
-          isControlledScroll = false;
-        }
-
         function stopEdgeScroll() {
           edgeDir = 0;
-          edgeIntensity = 0;
-          edgeEnterTs = 0;
-          subPixelAcc = 0;
-          if (rafId !== null) {
-            cancelAnimationFrame(rafId);
-            rafId = null;
-          }
+          if (rafId !== null) { cancelAnimationFrame(rafId); rafId = null; }
         }
-
-        function tickEdgeScroll(now) {
-          if (edgeDir === 0 || !isSelectionInAnyNote()) {
+        function tick(now) {
+          if (edgeDir === 0 || !isMouseSelectingNote || !isSelectionInAnyNote()) {
             stopEdgeScroll();
             return;
           }
           const dt = rafLastTs ? Math.min(50, Math.max(4, now - rafLastTs)) : 16.67;
           rafLastTs = now;
-          const heldMs = edgeEnterTs ? (now - edgeEnterTs) : 0;
-          if (heldMs < EDGE_DWELL_MS) {
-            rafId = requestAnimationFrame(tickEdgeScroll);
-            return;
-          }
-          const speedPxSec = CONSISTENT_SCROLL_PX_SEC;
-          subPixelAcc += edgeDir * speedPxSec * (dt / 1000);
-          const step = subPixelAcc > 0 ? Math.floor(subPixelAcc) : Math.ceil(subPixelAcc);
-          if (step !== 0) {
-            subPixelAcc -= step;
-            instantScrollTo((window.scrollY || 0) + step);
-          }
-          rafId = requestAnimationFrame(tickEdgeScroll);
+          window.scrollBy(0, edgeDir * SPEED_PX_SEC * (dt / 1000));
+          rafId = requestAnimationFrame(tick);
         }
-
-        function updateEdgeZoneFromClientY(clientY) {
-          const vv = window.visualViewport;
-          const vpTop = vv ? vv.offsetTop : 0;
-          const vpHeight = vv ? vv.height : window.innerHeight;
-          const relY = clientY - vpTop;
-          const prevDir = edgeDir;
-
-          if (relY < TOP_ZONE) {
-            edgeDir = -1;
-            edgeIntensity = Math.min(1, Math.max(0, (TOP_ZONE - relY) / TOP_ZONE));
-          } else if (relY > vpHeight - BOTTOM_ZONE) {
-            edgeDir = 1;
-            edgeIntensity = Math.min(1, Math.max(0, (relY - (vpHeight - BOTTOM_ZONE)) / BOTTOM_ZONE));
-          } else {
-            stopEdgeScroll();
-            return false;
-          }
-
-          if (prevDir !== edgeDir || !edgeEnterTs) {
-            edgeEnterTs = performance.now();
-          }
-
-          if (rafId === null) {
-            rafLastTs = performance.now();
-            rafId = requestAnimationFrame(tickEdgeScroll);
-          }
-          return true;
-        }
-
-        document.addEventListener('selectionchange', () => {
-          if (isSelectionInAnyNote()) {
-            lastNoteSelChangeTs = performance.now();
-          } else {
-            noteSelScrollStartTs = 0;
-            stopEdgeScroll();
-          }
-        });
-
-        document.addEventListener('touchstart', (e) => {
-          if (e.touches.length === 1 && isTargetInAnyNote(e.target)) {
-            isTouchSelectingNote = true;
-          }
-        }, { passive: true });
-
-        document.addEventListener('touchmove', (e) => {
-          if (e.touches.length !== 1 || !isSelectionInAnyNote()) {
-            stopEdgeScroll();
-            return;
-          }
-          isTouchSelectingNote = true;
-          const inZone = updateEdgeZoneFromClientY(e.touches[0].clientY);
-          if (inZone) e.preventDefault();
-        }, { passive: false });
-
-        const endTouch = () => {
-          isTouchSelectingNote = false;
-          stopEdgeScroll();
-        };
-        document.addEventListener('touchend', endTouch, { passive: true });
-        document.addEventListener('touchcancel', endTouch, { passive: true });
 
         document.addEventListener('mousedown', (e) => {
-          if (e.button === 0 && isTargetInAnyNote(e.target)) {
-            isMouseSelectingNote = true;
-          }
+          if (e.button === 0 && isTargetInAnyNote(e.target)) isMouseSelectingNote = true;
         });
-
         document.addEventListener('mousemove', (e) => {
-          if (!isMouseSelectingNote || (e.buttons & 1) === 0) {
-            if (isMouseSelectingNote) {
-              isMouseSelectingNote = false;
-              stopEdgeScroll();
-            }
-            return;
-          }
-          if (!isSelectionInAnyNote()) {
+          if (!isMouseSelectingNote || (e.buttons & 1) === 0 || !isSelectionInAnyNote()) {
+            if (isMouseSelectingNote && (e.buttons & 1) === 0) isMouseSelectingNote = false;
             stopEdgeScroll();
             return;
           }
-          updateEdgeZoneFromClientY(e.clientY);
+          const h = window.innerHeight;
+          if (e.clientY < TOP_ZONE) edgeDir = -1;
+          else if (e.clientY > h - BOTTOM_ZONE) edgeDir = 1;
+          else { stopEdgeScroll(); return; }
+          if (rafId === null) { rafLastTs = performance.now(); rafId = requestAnimationFrame(tick); }
         });
-
-        const endMouse = () => {
-          isMouseSelectingNote = false;
-          stopEdgeScroll();
-        };
+        const endMouse = () => { isMouseSelectingNote = false; stopEdgeScroll(); };
         document.addEventListener('mouseup', endMouse);
-        window.addEventListener('blur', () => {
-          isMouseSelectingNote = false;
-          isTouchSelectingNote = false;
-          stopEdgeScroll();
-        });
-
-        // Velocity limiter for native OS selection-handle autoscroll (Android/iOS Chrome)
-        window.addEventListener('scroll', () => {
-          const now = performance.now();
-          const curY = window.scrollY || 0;
-          if (isControlledScroll) {
-            lastWindowScrollY = curY;
-            lastScrollTs = now;
-            return;
-          }
-          const rawDelta = curY - lastWindowScrollY;
-          const activelySelectingNote = isSelectionInAnyNote() && (
-            (now - lastNoteSelChangeTs < 1100) || isMouseSelectingNote || isTouchSelectingNote
-          );
-
-          if (activelySelectingNote && rawDelta !== 0) {
-            if (noteSelScrollStartTs === 0 || (now - lastClampedScrollTs > 360)) {
-              noteSelScrollStartTs = now;
-            }
-            const maxPxPerMs = HANDLE_MAX_PX_MS;
-            const dt = Math.max(8, Math.min(48, now - lastScrollTs));
-            const maxDelta = Math.max(1, maxPxPerMs * dt);
-
-            lastClampedScrollTs = now;
-            lastScrollTs = now;
-
-            if (Math.abs(rawDelta) > maxDelta) {
-              instantScrollTo(lastWindowScrollY + Math.sign(rawDelta) * maxDelta);
-              return;
-            }
-          } else {
-            noteSelScrollStartTs = 0;
-          }
-
-          lastWindowScrollY = curY;
-          lastScrollTs = now;
-        }, { passive: true });
+        window.addEventListener('blur', endMouse);
       }
       attachPrecisionSelectionScroll();
 
@@ -10757,6 +11191,10 @@
         function selectNodeContents(el) {
           const sel = window.getSelection ? window.getSelection() : null;
           if (!sel || !el) return;
+          if (typeof sel.setBaseAndExtent === 'function') {
+            sel.setBaseAndExtent(el, 0, el, el.childNodes.length);
+            return;
+          }
           const r = document.createRange();
           r.selectNodeContents(el);
           sel.removeAllRanges();
@@ -10858,6 +11296,9 @@
           const x = e.clientX || startX;
           const y = e.clientY || startY;
           const target = e.target;
+          // Apply synchronously during native long-press so OS selection handles attach cleanly
+          trySelectSpecialAtPoint(x, y, target);
+          snapCollapsedEmojiSelectionAtPoint(x, y);
           setTimeout(() => {
             trySelectSpecialAtPoint(x, y, target);
             snapCollapsedEmojiSelectionAtPoint(x, y);
@@ -10871,25 +11312,6 @@
           startX = e.touches[0].clientX;
           startY = e.touches[0].clientY;
           startTarget = e.target;
-          clearTimeout(lpTimer);
-          const editBullet = startTarget && startTarget.closest ? startTarget.closest('.doc-line[data-type="bullet"]') : null;
-          const inEditBulletGutter = !!(editBullet && (startX - editBullet.getBoundingClientRect().left <= 34));
-          const viewRow = startTarget && startTarget.closest ? startTarget.closest('[data-view-block-idx]') : null;
-          const inViewBulletGutter = !!(viewRow && viewRow.querySelector('.bullet-dot') && (startX - viewRow.getBoundingClientRect().left <= 34));
-          const isStructuralToken = !!(
-            startTarget && startTarget.closest && (
-              startTarget.closest('.note-divider-row') ||
-              startTarget.closest('.doc-line[data-type="divider"]') ||
-              startTarget.closest('.bullet-dot') ||
-              inEditBulletGutter ||
-              inViewBulletGutter
-            )
-          );
-          if (!isStructuralToken) return;
-          lpTimer = setTimeout(() => {
-            if (startTarget) trySelectSpecialAtPoint(startX, startY, startTarget);
-            lpTimer = null;
-          }, 420);
         }, { passive: true });
 
         document.addEventListener('touchmove', (e) => {
