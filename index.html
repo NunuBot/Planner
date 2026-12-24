@@ -504,6 +504,12 @@
       padding: 0 2px;
       white-space: nowrap;
     }
+    html[data-tips="off"] .doc-line[data-type="toggle_end"]::after {
+      display: none;
+    }
+    html[data-tips="off"] .doc-line[data-type="toggle_end"] {
+      gap: 0;
+    }
     .doc-line[data-type="divider"] {
       min-height: 22px;
       padding: 0 4px;
@@ -1633,7 +1639,7 @@
 
   <!-- MODAL: Link a Saved Note / Checklist -->
   <div id="modal-link-note" class="fixed inset-0 z-[60] modal-backdrop flex items-center justify-center p-4 hidden">
-    <div class="surface rounded-2xl w-full max-w-sm p-4 space-y-3 shadow-2xl max-h-[80vh] flex flex-col">
+    <div class="surface rounded-2xl w-full max-w-sm p-4 space-y-3 shadow-2xl max-h-full flex flex-col">
       <div class="flex items-center justify-between gap-2">
         <h3 class="font-bold text-sm text-main">Link a Note or Checklist</h3>
         <button data-close-modal="modal-link-note" type="button" class="btn-ghost p-1 rounded-lg" aria-label="Close">
@@ -2010,7 +2016,7 @@
       </div>
 
       <div class="flex items-center justify-between pt-3 border-t border-theme">
-        <span id="app-version-badge" class="text-xs font-semibold text-mut select-none">Version v2.06</span>
+        <span id="app-version-badge" class="text-xs font-semibold text-mut select-none">Version v2.16</span>
         <button data-close-modal="modal-settings" type="button" class="btn-accent px-4 py-2 rounded-xl text-xs font-semibold">Done</button>
       </div>
     </div>
@@ -2149,13 +2155,13 @@
   </div>
 
   <!-- Quick Undo Bar (pops up above footer when a note or line is deleted) -->
-  <div id="delete-undo-bar" class="fixed bottom-20 left-1/2 -translate-x-1/2 z-[55] surface rounded-full pl-4 pr-2 py-1.5 shadow-2xl border border-theme flex items-center gap-3 hidden">
+  <div id="delete-undo-bar" class="fixed bottom-20 left-1/2 -translate-x-1/2 z-[75] surface rounded-full pl-4 pr-2 py-1.5 shadow-2xl border border-theme flex items-center gap-3 hidden">
     <span id="delete-undo-msg" class="text-xs font-semibold text-main whitespace-nowrap">Deleted "Farmers Market"</span>
     <button id="btn-delete-undo" type="button" class="btn-accent px-3 py-1 rounded-full text-xs font-semibold">Undo</button>
   </div>
 
   <!-- Toast Notification -->
-  <div id="toast" class="fixed bottom-20 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-full text-xs font-semibold shadow-lg toast-anim hidden" style="background: var(--text-primary); color: var(--bg-surface);"></div>
+  <div id="toast" class="fixed bottom-20 left-1/2 -translate-x-1/2 z-[74] px-4 py-2 rounded-full text-xs font-semibold shadow-lg toast-anim hidden" style="background: var(--text-primary); color: var(--bg-surface);"></div>
 
   <script>
     (function () {
@@ -2529,6 +2535,7 @@
         if (toast) toast.classList.add('hidden');
         if (msg) msg.textContent = message;
         if (bar) bar.classList.remove('hidden');
+        if (typeof positionDeleteUndoBar === 'function') positionDeleteUndoBar();
         clearTimeout(deleteUndoTimer);
         deleteUndoTimer = setTimeout(() => {
           if (bar) bar.classList.add('hidden');
@@ -2789,7 +2796,15 @@
                   if (targetLine.isConnected) targetLine.style.backgroundColor = '';
                 }, 700);
               }
-              if (shouldFocus) scheduleCenterCaret(targetLine);
+              if (shouldFocus) {
+                scheduleCenterCaret(targetLine);
+              } else if (changedLoc) {
+                requestAnimationFrame(() => {
+                  if (targetLine.isConnected) {
+                    targetLine.scrollIntoView({ behavior: 'smooth', block: 'center', inline: 'nearest' });
+                  }
+                });
+              }
               return;
             }
           }
@@ -2798,11 +2813,35 @@
           }
           return;
         }
+        // View mode (not actively editing): still highlight and scroll directly to the undone/redone line without opening keyboard
+        if (changedLoc && typeof changedLoc.lineIdx === 'number') {
+          const viewContainerSel = state.activeView === 'notepads'
+            ? '#standalone-blocks'
+            : (state.activeView === 'calendar' ? '#notepad-blocks' : null);
+          if (viewContainerSel) {
+            const viewRows = Array.from(document.querySelectorAll(viewContainerSel + ' [data-view-block-idx]'));
+            if (viewRows.length) {
+              const targetRow = viewRows[Math.min(Math.max(0, changedLoc.lineIdx), viewRows.length - 1)];
+              if (targetRow) {
+                targetRow.style.transition = 'background-color 0.6s ease';
+                targetRow.style.backgroundColor = 'color-mix(in srgb, var(--highlight-color, #468A9B) 22%, transparent)';
+                setTimeout(() => {
+                  if (targetRow.isConnected) targetRow.style.backgroundColor = '';
+                }, 700);
+                requestAnimationFrame(() => {
+                  if (targetRow.isConnected) {
+                    targetRow.scrollIntoView({ behavior: 'smooth', block: 'center', inline: 'nearest' });
+                  }
+                });
+              }
+            }
+          }
+        }
       }
 
       function performUndo() {
         if (undoStack.length <= 1) return;
-        const wasFocused = hasFocusedTextField();
+        const wasFocused = !!(getKeyboardOverlayState().open && hasFocusedTextField());
         const caretSnap = captureActiveEditorCaretForUndo();
         const currentStr = undoStack.pop();
         redoStack.push(currentStr);
@@ -2826,7 +2865,7 @@
 
       function performRedo() {
         if (redoStack.length === 0) return;
-        const wasFocused = hasFocusedTextField();
+        const wasFocused = !!(getKeyboardOverlayState().open && hasFocusedTextField());
         const caretSnap = captureActiveEditorCaretForUndo();
         const curObj = undoStack.length ? JSON.parse(undoStack[undoStack.length - 1]) : null;
         const nextSnap = redoStack.pop();
@@ -2893,8 +2932,8 @@
         findBar.style.bottom = `${kb.bottomPx}px`;
       }
 
-      function positionFolderNameModal() {
-        const modal = document.getElementById('modal-folder-name');
+      function positionModalAboveKeyboard(modalId) {
+        const modal = document.getElementById(modalId);
         if (!modal) return;
         if (modal.classList.contains('hidden')) {
           modal.style.top = '';
@@ -2932,6 +2971,32 @@
         }
       }
 
+      function positionFolderNameModal() {
+        positionModalAboveKeyboard('modal-folder-name');
+      }
+
+      function positionLinkNoteModal() {
+        positionModalAboveKeyboard('modal-link-note');
+      }
+
+      function positionDeleteUndoBar() {
+        const undoBar = document.getElementById('mobile-undo-bar');
+        const undoVisible = !!(undoBar && !undoBar.classList.contains('hidden'));
+        const kb = getKeyboardOverlayState();
+        let targetBottom = '';
+        if (undoVisible) {
+          const base = parseInt(undoBar.style.bottom || String(kb.bottomPx || 68), 10) || 68;
+          const h = undoBar.offsetHeight || 44;
+          targetBottom = `${base + h + 10}px`;
+        } else if (kb.open) {
+          targetBottom = `${kb.bottomPx + 8}px`;
+        }
+        const delBar = document.getElementById('delete-undo-bar');
+        if (delBar) delBar.style.bottom = targetBottom;
+        const toast = document.getElementById('toast');
+        if (toast) toast.style.bottom = targetBottom;
+      }
+
       function positionMobileUndoBar() {
         const bar = document.getElementById('mobile-undo-bar');
         const undoBtn = document.getElementById('btn-undo');
@@ -2956,6 +3021,8 @@
           bar.classList.add('hidden');
           positionNoteFindBar();
           positionFolderNameModal();
+          positionLinkNoteModal();
+          positionDeleteUndoBar();
           if (typeof positionSelectionMakeEventPill === 'function') positionSelectionMakeEventPill();
           return;
         }
@@ -2966,6 +3033,8 @@
         }
         positionNoteFindBar();
         positionFolderNameModal();
+        positionLinkNoteModal();
+        positionDeleteUndoBar();
         if (typeof positionSelectionMakeEventPill === 'function') positionSelectionMakeEventPill();
       }
 
@@ -3015,7 +3084,7 @@
         if (state && state.activeView === 'calendar' && calendarColorFilter !== 'all') depth += 1;
         if (state && state.activeView === 'notepads' && mobileNotepadsPane === 'editor' && window.innerWidth < 768) depth += 1;
         if (isEditingDailyNote || isEditingStandalone) depth += 1;
-        if (hasFocusedTextField()) depth += 1;
+        if (getKeyboardOverlayState().open && hasFocusedTextField()) depth += 1;
         if (isColorPopoverOpen()) depth += 1;
         if (isNewStandaloneMenuOpen()) depth += 1;
         if (isChecklistMenuOpen()) depth += 1;
@@ -3098,7 +3167,7 @@
         }
 
         // 3a. Back once closes the keyboard while staying in editing mode
-        if (hasFocusedTextField()) {
+        if (getKeyboardOverlayState().open && hasFocusedTextField()) {
           const savedY = window.scrollY || 0;
           if (document.activeElement && typeof document.activeElement.blur === 'function') {
             document.activeElement.blur();
@@ -3865,6 +3934,7 @@
             btn.appendChild(numWrap);
             btn.appendChild(dotsRow);
             btn.addEventListener('click', () => {
+              maybePlayNationalFartDaySound(key);
               state.selectedDate = key;
               state.viewYear = d.getFullYear();
               state.viewMonth = d.getMonth();
@@ -3932,6 +4002,7 @@
             btn.appendChild(numWrap);
             btn.appendChild(dotsRow);
             btn.addEventListener('click', () => {
+              maybePlayNationalFartDaySound(key);
               state.selectedDate = key;
               state.viewYear = d.getFullYear();
               state.viewMonth = d.getMonth();
@@ -3944,6 +4015,82 @@
         }
 
         renderSelectedDayEvents();
+      }
+
+      let __fartAudioCtx = null;
+      function maybePlayNationalFartDaySound(dateKey) {
+        if (!dateKey || !dateKey.endsWith('-02-05')) return;
+        try {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (!AudioCtx) return;
+          if (!__fartAudioCtx) __fartAudioCtx = new AudioCtx();
+          const ctx = __fartAudioCtx;
+          if (ctx.state === 'suspended') ctx.resume();
+
+          const now = ctx.currentTime;
+          const dur = 0.58;
+
+          // Primary low flutter oscillator
+          const osc = ctx.createOscillator();
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(118, now);
+          osc.frequency.exponentialRampToValueAtTime(64, now + 0.16);
+          osc.frequency.exponentialRampToValueAtTime(48, now + dur);
+
+          // Flutter / raspberry amplitude & pitch modulation
+          const lfo = ctx.createOscillator();
+          const lfoPitchGain = ctx.createGain();
+          lfo.type = 'triangle';
+          lfo.frequency.setValueAtTime(22, now);
+          lfo.frequency.linearRampToValueAtTime(13, now + dur);
+          lfoPitchGain.gain.setValueAtTime(24, now);
+          lfo.connect(lfoPitchGain);
+          lfoPitchGain.connect(osc.frequency);
+
+          // Resonant lowpass filter for squishy tone
+          const filter = ctx.createBiquadFilter();
+          filter.type = 'lowpass';
+          filter.frequency.setValueAtTime(360, now);
+          filter.frequency.exponentialRampToValueAtTime(140, now + dur);
+          filter.Q.setValueAtTime(4.2, now);
+
+          const gain = ctx.createGain();
+          gain.gain.setValueAtTime(0.001, now);
+          gain.gain.linearRampToValueAtTime(0.32, now + 0.03);
+          gain.gain.setValueAtTime(0.26, now + 0.18);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+
+          // Short airy puff noise layer
+          const bufLen = Math.floor(ctx.sampleRate * dur);
+          const buf = ctx.createBuffer(1, bufLen, ctx.sampleRate);
+          const data = buf.getChannelData(0);
+          for (let i = 0; i < bufLen; i++) data[i] = Math.random() * 2 - 1;
+          const noise = ctx.createBufferSource();
+          noise.buffer = buf;
+          const nFilter = ctx.createBiquadFilter();
+          nFilter.type = 'bandpass';
+          nFilter.frequency.setValueAtTime(220, now);
+          nFilter.Q.setValueAtTime(1.6, now);
+          const nGain = ctx.createGain();
+          nGain.gain.setValueAtTime(0.001, now);
+          nGain.gain.linearRampToValueAtTime(0.14, now + 0.04);
+          nGain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+
+          osc.connect(filter);
+          filter.connect(gain);
+          gain.connect(ctx.destination);
+
+          noise.connect(nFilter);
+          nFilter.connect(nGain);
+          nGain.connect(ctx.destination);
+
+          osc.start(now);
+          lfo.start(now);
+          noise.start(now);
+          osc.stop(now + dur + 0.02);
+          lfo.stop(now + dur + 0.02);
+          noise.stop(now + dur + 0.02);
+        } catch (err) {}
       }
 
       function renderSelectedDayEvents() {
@@ -4399,6 +4546,61 @@
         pre.selectNodeContents(lineEl);
         pre.setEnd(range.startContainer, range.startOffset);
         return pre.toString().length;
+      }
+
+      function getRawCaretOffsetInLine(lineEl) {
+        if (!lineEl) return 0;
+        const sel = window.getSelection();
+        if (!sel || sel.rangeCount === 0) return extractDocLineRawText(lineEl).length;
+        const range = sel.getRangeAt(0);
+        if (!lineEl.contains(range.startContainer)) return extractDocLineRawText(lineEl).length;
+        let offset = 0;
+        let done = false;
+        function walk(node) {
+          if (done || !node) return;
+          if (node === range.startContainer) {
+            if (node.nodeType === 3) {
+              offset += Math.min(range.startOffset, (node.textContent || '').length);
+            } else {
+              const kids = node.childNodes || [];
+              const limit = Math.min(range.startOffset, kids.length);
+              for (let i = 0; i < limit; i++) {
+                const k = kids[i];
+                if (k.nodeType === 3) offset += (k.textContent || '').length;
+                else if (k.nodeType === 1) {
+                  if (k.classList && k.classList.contains('note-link-chip') && k.dataset.noteLink) {
+                    offset += k.dataset.noteLink.length + 4; // [[ + title + ]]
+                  } else if (k.tagName !== 'BR') {
+                    offset += extractDocLineRawText(k).length;
+                  }
+                }
+              }
+            }
+            done = true;
+            return;
+          }
+          if (node.nodeType === 3) {
+            offset += (node.textContent || '').length;
+          } else if (node.nodeType === 1) {
+            if (node.classList && node.classList.contains('note-link-chip') && node.dataset.noteLink) {
+              if (node.contains(range.startContainer)) {
+                offset += node.dataset.noteLink.length + 4;
+                done = true;
+                return;
+              }
+              offset += node.dataset.noteLink.length + 4;
+              return;
+            }
+            if (node.tagName === 'BR') return;
+            for (let i = 0; i < node.childNodes.length; i++) {
+              walk(node.childNodes[i]);
+              if (done) return;
+            }
+          }
+        }
+        walk(lineEl);
+        const rawLen = extractDocLineRawText(lineEl).length;
+        return Math.max(0, Math.min(offset, rawLen));
       }
 
       let pendingEditTap = null;
@@ -5462,7 +5664,7 @@
                   sel.removeAllRanges();
                   sel.addRange(r);
                   const lineIdx = Array.from(editorEl.children).filter(el => el.classList && el.classList.contains('doc-line')).indexOf(curLine);
-                  const charOff = getCaretOffsetInLine(curLine);
+                  const charOff = getRawCaretOffsetInLine(curLine);
                   serializeDocEditorIntoBlocks(editorEl, blocks, scope);
                   recordUndoPoint();
                   saveState();
@@ -5946,12 +6148,7 @@
               lastDailyCaretDateKey = key;
               let charOffset = null;
               try {
-                const rawLine = extractDocLineRawText(line);
-                if (!line.querySelector('.note-link-chip')) {
-                  charOffset = getCaretOffsetInLine(line);
-                } else {
-                  charOffset = rawLine.length;
-                }
+                charOffset = getRawCaretOffsetInLine(line);
               } catch (err) {
                 charOffset = null;
               }
@@ -5982,6 +6179,9 @@
         renderLinkNoteColorGrid();
         renderLinkNoteList('');
         openModal('modal-link-note');
+        positionLinkNoteModal();
+        setTimeout(positionLinkNoteModal, 80);
+        setTimeout(positionLinkNoteModal, 220);
       }
 
       function renderLinkNoteList(filterStr) {
@@ -6041,8 +6241,17 @@
                     const pos = (typeof caretSnap.charOffset === 'number' && caretSnap.charOffset >= 0 && caretSnap.charOffset <= orig.length)
                       ? caretSnap.charOffset
                       : orig.length;
-                    const before = orig.slice(0, pos);
-                    const after = orig.slice(pos);
+                    let safePos = pos;
+                    const tokenRe = /\[\[[^\[\]]+\]\]/g;
+                    let tm;
+                    while ((tm = tokenRe.exec(orig)) !== null) {
+                      if (safePos > tm.index && safePos < tm.index + tm[0].length) {
+                        safePos = tm.index + tm[0].length;
+                        break;
+                      }
+                    }
+                    const before = orig.slice(0, safePos);
+                    const after = orig.slice(safePos);
                     const leadSpace = (before.length > 0 && !/\s$/.test(before)) ? ' ' : '';
                     const trailSpace = (after.length > 0 && !/^\s/.test(after)) ? ' ' : '';
                     targetLine.text = before + leadSpace + token + trailSpace + after;
@@ -6083,8 +6292,17 @@
                   const pos = (typeof caretSnap.charOffset === 'number' && caretSnap.charOffset >= 0 && caretSnap.charOffset <= orig.length)
                     ? caretSnap.charOffset
                     : orig.length;
-                  const before = orig.slice(0, pos);
-                  const after = orig.slice(pos);
+                  let safePos = pos;
+                  const tokenRe = /\[\[[^\[\]]+\]\]/g;
+                  let tm;
+                  while ((tm = tokenRe.exec(orig)) !== null) {
+                    if (safePos > tm.index && safePos < tm.index + tm[0].length) {
+                      safePos = tm.index + tm[0].length;
+                      break;
+                    }
+                  }
+                  const before = orig.slice(0, safePos);
+                  const after = orig.slice(safePos);
                   const leadSpace = (before.length > 0 && !/\s$/.test(before)) ? ' ' : '';
                   const trailSpace = (after.length > 0 && !/^\s/.test(after)) ? ' ' : '';
                   targetLine.text = before + leadSpace + token + trailSpace + after;
@@ -6379,9 +6597,80 @@
         const val = ed.value;
         if (tplUndoStack[tplUndoStack.length - 1] === val) return;
         tplUndoStack.push(val);
-        if (tplUndoStack.length > 80) tplUndoStack.shift();
+        if (tplUndoStack.length > MAX_HISTORY) tplUndoStack.shift();
         tplRedoStack = [];
         updateTemplateUndoRedoButtons();
+      }
+
+      function findTemplateDiffOffset(oldText, newText) {
+        const a = String(oldText || '');
+        const b = String(newText || '');
+        let start = 0;
+        const minLen = Math.min(a.length, b.length);
+        while (start < minLen && a[start] === b[start]) start++;
+        let endA = a.length;
+        let endB = b.length;
+        while (endA > start && endB > start && a[endA - 1] === b[endB - 1]) {
+          endA--;
+          endB--;
+        }
+        // Match Notes/Daily Notes: land at the end of the restored text chunk
+        return Math.min(endB, b.length);
+      }
+
+      function measureTextareaOffsetY(ed, charIdx) {
+        const cs = window.getComputedStyle(ed);
+        const mirror = document.createElement('div');
+        const props = [
+          'boxSizing', 'width', 'paddingTop', 'paddingRight', 'paddingBottom', 'paddingLeft',
+          'borderTopWidth', 'borderRightWidth', 'borderBottomWidth', 'borderLeftWidth',
+          'fontFamily', 'fontSize', 'fontWeight', 'fontStyle', 'letterSpacing',
+          'lineHeight', 'textIndent', 'textTransform', 'wordSpacing', 'tabSize'
+        ];
+        mirror.style.position = 'fixed';
+        mirror.style.left = '-9999px';
+        mirror.style.top = '0';
+        mirror.style.visibility = 'hidden';
+        mirror.style.whiteSpace = 'pre-wrap';
+        mirror.style.wordWrap = 'break-word';
+        mirror.style.overflowWrap = 'break-word';
+        props.forEach(p => { mirror.style[p] = cs[p]; });
+        const before = document.createTextNode(ed.value.slice(0, charIdx));
+        const marker = document.createElement('span');
+        marker.textContent = '\u200b';
+        mirror.appendChild(before);
+        mirror.appendChild(marker);
+        document.body.appendChild(mirror);
+        const y = marker.offsetTop;
+        const lh = parseFloat(cs.lineHeight) || (parseFloat(cs.fontSize) || 14) * 1.5;
+        document.body.removeChild(mirror);
+        return { y, lh };
+      }
+
+      function flashAndScrollTemplateEditor(ed, oldText, newText, shouldFocus) {
+        if (!ed) return;
+        const diffIdx = findTemplateDiffOffset(oldText, newText);
+        if (shouldFocus) {
+          try { ed.focus({ preventScroll: true }); } catch (err) { ed.focus(); }
+          try { ed.setSelectionRange(diffIdx, diffIdx); } catch (err) {}
+        }
+        const { y, lh } = measureTextareaOffsetY(ed, diffIdx);
+        const targetScroll = Math.max(0, y - ed.clientHeight / 2 + lh / 2);
+        ed.scrollTop = targetScroll;
+        ed.style.transition = 'box-shadow 0.55s ease, border-color 0.55s ease';
+        ed.style.borderColor = 'var(--highlight-color, #468A9B)';
+        ed.style.boxShadow = '0 0 0 2px color-mix(in srgb, var(--highlight-color, #468A9B) 28%, transparent)';
+        setTimeout(() => {
+          if (ed.isConnected) {
+            ed.style.borderColor = '';
+            ed.style.boxShadow = '';
+          }
+        }, 650);
+        if (shouldFocus) {
+          requestAnimationFrame(() => {
+            if (ed.isConnected) ed.scrollIntoView({ behavior: 'smooth', block: 'center', inline: 'nearest' });
+          });
+        }
       }
 
       function undoTemplateEdit() {
@@ -6393,9 +6682,9 @@
         const prev = tplUndoStack[tplUndoStack.length - 1];
         const ed = document.getElementById('weekly-template-day-editor');
         if (ed) {
-          const hadFocus = document.activeElement === ed;
+          const wasFocused = !!(getKeyboardOverlayState().open && hasFocusedTextField() && document.activeElement === ed);
           ed.value = prev;
-          if (hadFocus) ed.focus();
+          flashAndScrollTemplateEditor(ed, cur, prev, wasFocused);
         }
         saveActiveWeeklyTemplateFields();
         saveState();
@@ -6405,13 +6694,14 @@
       function redoTemplateEdit() {
         clearTimeout(tplUndoTimer);
         if (tplRedoStack.length === 0) return;
+        const cur = tplUndoStack.length ? tplUndoStack[tplUndoStack.length - 1] : '';
         const next = tplRedoStack.pop();
         tplUndoStack.push(next);
         const ed = document.getElementById('weekly-template-day-editor');
         if (ed) {
-          const hadFocus = document.activeElement === ed;
+          const wasFocused = !!(getKeyboardOverlayState().open && hasFocusedTextField() && document.activeElement === ed);
           ed.value = next;
-          if (hadFocus) ed.focus();
+          flashAndScrollTemplateEditor(ed, cur, next, wasFocused);
         }
         saveActiveWeeklyTemplateFields();
         saveState();
@@ -6639,8 +6929,22 @@
             f.name = name;
             f.color = selectedFolderColor;
           }
+          const pendingRev = window.__pendingNewFolderRevert;
           window.__pendingNewFolderRevert = null;
-          showToast(`Updated folder "${name}"`);
+          if (pendingRev && pendingRev.folderId === folderModalTargetId) {
+            showDeleteUndoBar(`Created folder "${name}"`, () => {
+              state.noteFolders = (state.noteFolders || []).filter(fld => fld.id !== pendingRev.folderId);
+              (pendingRev.notePrev || []).forEach(entry => {
+                const nt = (state.standaloneNotes || []).find(x => x.id === entry.id);
+                if (nt) nt.folderId = entry.folderId || '';
+              });
+              recordUndoPoint();
+              saveState();
+              renderStandaloneView();
+            });
+          } else {
+            showToast(`Updated folder "${name}"`);
+          }
         } else {
           const createdId = 'fld_' + uid();
           state.noteFolders.unshift({ id: createdId, name, color: selectedFolderColor, collapsed: false });
@@ -8703,6 +9007,9 @@
           positionMobileUndoBar();
           if (typeof updateUndoRedoButtons === 'function') updateUndoRedoButtons();
         }
+        if (id === 'modal-link-note') {
+          positionLinkNoteModal();
+        }
         if (id === 'modal-folder-name') {
           positionFolderNameModal();
         }
@@ -10072,7 +10379,7 @@
         } else {
           const uBtn = document.getElementById('btn-undo');
           if (uBtn && isTemplateModalOpen() && e.target.value !== tplUndoStack[tplUndoStack.length - 1]) uBtn.disabled = false;
-          tplUndoTimer = setTimeout(pushTemplateUndoPoint, 200);
+          tplUndoTimer = setTimeout(pushTemplateUndoPoint, 450);
         }
       });
       document.getElementById('weekly-template-day-editor').addEventListener('keydown', (e) => {
