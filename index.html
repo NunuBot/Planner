@@ -1852,6 +1852,8 @@
           <textarea id="weekly-template-day-editor" rows="7" placeholder="# Heading
 [ ] Checkbox
 * Bullet
+> Dropdown
+<
 ---" class="w-full p-3 rounded-xl border border-theme subtle-bg text-main text-sm font-mono outline-none leading-relaxed"></textarea>
         </div>
         <div id="template-pos-wrap" class="flex items-center gap-2 pt-1 border-t border-theme">
@@ -2172,7 +2174,7 @@
       </div>
 
       <div class="flex items-center justify-between pt-3 border-t border-theme">
-        <span id="app-version-badge" class="text-xs font-semibold text-mut select-none">Version v2.35</span>
+        <span id="app-version-badge" class="text-xs font-semibold text-mut select-none">Version v2.36</span>
         <button data-close-modal="modal-settings" type="button" class="btn-accent px-4 py-2 rounded-xl text-xs font-semibold">Done</button>
       </div>
     </div>
@@ -6847,6 +6849,10 @@
             out.push({ id: uid(), type: 'checkbox', text: trimmed.replace(/^(?:[-*•]\s*)?\[[ xX]?\]\s*/, ''), checked: isChecked });
           } else if (/^[*•]\s/.test(trimmed)) {
             out.push({ id: uid(), type: 'bullet', text: trimmed.replace(/^[*•]\s/, '') });
+          } else if (/^(?:>|▸|▾)\s+/.test(trimmed)) {
+            out.push({ id: uid(), type: 'toggle', text: trimmed.replace(/^(?:>|▸|▾)\s+/, ''), checked: false });
+          } else if (/^<$/.test(trimmed)) {
+            out.push({ id: uid(), type: 'toggle_end', text: '', checked: false });
           } else {
             out.push({ id: uid(), type: 'text', text: trimmed, checked: false });
           }
