@@ -2275,7 +2275,7 @@ Grouped item
       </div>
 
       <div class="flex items-center justify-between pt-3 border-t border-theme">
-        <span id="app-version-badge" class="text-xs font-semibold text-mut select-none">Version v2.38</span>
+        <span id="app-version-badge" class="text-xs font-semibold text-mut select-none">Version v2.40</span>
         <button data-close-modal="modal-settings" type="button" class="btn-accent px-4 py-2 rounded-xl text-xs font-semibold">Done</button>
       </div>
     </div>
@@ -2779,6 +2779,7 @@ Grouped item
       let mobileNotepadsPane = 'list';
       let isStandaloneSelectMode = false;
       let selectedStandaloneIds = new Set();
+      let selectedFolderIds = new Set();
       let actionSheetNotepadId = null;
       let calendarColorFilter = 'all';
       let globalSearchScope = 'all';
@@ -5867,6 +5868,26 @@ Grouped item
           const sel = window.getSelection();
           if (sel && sel.rangeCount > 0) {
             const range = sel.getRangeAt(0);
+            const allLinesNow = Array.from(editorEl.querySelectorAll('.doc-line'));
+            const toggleTreeToRemove = new Set();
+            allLinesNow.forEach((line, idx) => {
+              if ((line.dataset.type || 'text') !== 'toggle') return;
+              let hits = false;
+              try { hits = range.intersectsNode(line); } catch (err) {}
+              if (!hits) return;
+              const isCollapsed = line.dataset.collapsed === 'true';
+              const isSingleSelected = payload.blocks && payload.blocks.length >= 1 && payload.blocks[0].type === 'toggle';
+              if (isCollapsed || isSingleSelected) {
+                toggleTreeToRemove.add(line);
+                for (let j = idx + 1; j < allLinesNow.length; j++) {
+                  const nl = allLinesNow[j];
+                  const nt = nl.dataset.type || 'text';
+                  if (nt === 'toggle' || nt === 'heading' || nt === 'divider') break;
+                  toggleTreeToRemove.add(nl);
+                  if (nt === 'toggle_end') break;
+                }
+              }
+            });
             const specialToRemove = Array.from(editorEl.querySelectorAll('.doc-line[data-type="divider"], .doc-line[data-type="toggle_end"], .doc-line[data-type="group_end"]'))
               .filter(line => {
                 try { return range.intersectsNode(line); } catch (err) { return false; }
@@ -5876,6 +5897,9 @@ Grouped item
                 try { return range.intersectsNode(line); } catch (err) { return false; }
               });
             range.deleteContents();
+            toggleTreeToRemove.forEach(line => {
+              if (line.parentNode === editorEl) line.remove();
+            });
             specialToRemove.forEach(line => {
               if (line.parentNode === editorEl) line.remove();
             });
@@ -5991,7 +6015,9 @@ Grouped item
             if (!beforeText) {
               curLine.dataset.type = first.type;
               curLine.dataset.checked = first.checked ? 'true' : 'false';
+              if (first.type === 'toggle') curLine.dataset.collapsed = 'true';
               if (first.type === 'divider') curLine.textContent = '---';
+              else if (first.type === 'toggle_end' || first.type === 'group_end') curLine.textContent = '';
               else if (!first.text) curLine.innerHTML = '<br>';
               else curLine.textContent = first.text;
               startIdx = 1;
@@ -6009,10 +6035,10 @@ Grouped item
             for (let i = startIdx; i < parsedBlocks.length; i++) {
               const item = parsedBlocks[i];
               const isLast = i === parsedBlocks.length - 1;
-              if (item.type === 'divider') {
-                const divLine = createDocLineEl('divider', '', false, uid());
-                anchor.after(divLine);
-                anchor = divLine;
+              if (item.type === 'divider' || item.type === 'toggle_end' || item.type === 'group_end') {
+                const markerLine = createDocLineEl(item.type, '', false, uid());
+                anchor.after(markerLine);
+                anchor = markerLine;
                 if (isLast) {
                   const tailLine = createDocLineEl('text', afterText, false, uid());
                   anchor.after(tailLine);
@@ -6023,6 +6049,7 @@ Grouped item
               } else {
                 const txt = (item.text || '') + (isLast ? afterText : '');
                 const newLine = createDocLineEl(item.type, txt, !!item.checked, uid());
+                if (item.type === 'toggle') newLine.dataset.collapsed = 'true';
                 anchor.after(newLine);
                 anchor = newLine;
                 if (isLast) {
@@ -6478,7 +6505,7 @@ Grouped item
       }
 
       // Click outside note finishes & saves editing (ignoring clicks on the Undo/Redo bar!)
-      function triggerHaptic(ms = 18) {
+      function triggerHaptic(ms = 35) {
         try {
           if (state.settings && state.settings.hapticFeedback === false) return;
           if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
@@ -6492,7 +6519,8 @@ Grouped item
         let lingerTimer = null;
         let startX = 0;
         let startY = 0;
-        let fired = false;
+        let lingerReady = false;
+        let touchCanceled = false;
         let lastTouchFireTs = 0;
         const clear = () => {
           if (lingerTimer) { clearTimeout(lingerTimer); lingerTimer = null; }
@@ -6501,41 +6529,49 @@ Grouped item
         cbEl.addEventListener('touchstart', (e) => {
           if (!e.touches || e.touches.length !== 1) return;
           e.stopPropagation();
-          fired = false;
+          lingerReady = false;
+          touchCanceled = false;
           startX = e.touches[0].clientX;
           startY = e.touches[0].clientY;
           cbEl.classList.add('cb-lingering');
           clearTimeout(lingerTimer);
           lingerTimer = setTimeout(() => {
             lingerTimer = null;
-            fired = true;
-            lastTouchFireTs = Date.now();
-            cbEl.classList.remove('cb-lingering');
-            triggerHaptic(18);
-            onToggle(e);
-          }, 210);
+            lingerReady = true;
+          }, 200);
         }, { passive: true });
         cbEl.addEventListener('touchmove', (e) => {
-          if (!lingerTimer || !e.touches || e.touches.length !== 1) return;
-          if (Math.hypot(e.touches[0].clientX - startX, e.touches[0].clientY - startY) > 8) {
+          if (touchCanceled || !e.touches || e.touches.length !== 1) return;
+          if (Math.hypot(e.touches[0].clientX - startX, e.touches[0].clientY - startY) > 10) {
+            touchCanceled = true;
+            lingerReady = false;
             clear();
           }
         }, { passive: true });
         cbEl.addEventListener('touchend', (e) => {
-          if (fired) {
+          const shouldFire = lingerReady && !touchCanceled;
+          clear();
+          lingerReady = false;
+          if (shouldFire) {
+            lastTouchFireTs = Date.now();
             e.preventDefault();
             e.stopPropagation();
+            triggerHaptic(35);
+            onToggle(e);
           }
-          clear();
         }, { passive: false });
-        cbEl.addEventListener('touchcancel', clear, { passive: true });
+        cbEl.addEventListener('touchcancel', () => {
+          touchCanceled = true;
+          lingerReady = false;
+          clear();
+        }, { passive: true });
         cbEl.addEventListener('click', (e) => {
           e.stopPropagation();
           if (Date.now() - lastTouchFireTs < 450) {
             e.preventDefault();
             return;
           }
-          triggerHaptic(18);
+          triggerHaptic(35);
           onToggle(e);
         });
       }
@@ -8352,24 +8388,28 @@ Grouped item
         const bulkDelBtn = document.getElementById('btn-sa-bulk-delete');
         if (selBar) {
           const validIds = new Set(state.standaloneNotes.map(x => x.id));
+          const validFldIds = new Set((state.noteFolders || []).map(f => f.id));
           Array.from(selectedStandaloneIds).forEach(id => { if (!validIds.has(id)) selectedStandaloneIds.delete(id); });
-          if (selectedStandaloneIds.size === 0) isStandaloneSelectMode = false;
+          Array.from(selectedFolderIds).forEach(id => { if (!validFldIds.has(id)) selectedFolderIds.delete(id); });
+          const totalSel = selectedStandaloneIds.size + selectedFolderIds.size;
+          if (totalSel === 0) isStandaloneSelectMode = false;
 
           selBar.classList.toggle('hidden', !isStandaloneSelectMode);
-          if (selCountEl) selCountEl.textContent = `${selectedStandaloneIds.size} selected`;
-          const hasSel = selectedStandaloneIds.size > 0;
-          if (bulkDupBtn) bulkDupBtn.disabled = !hasSel;
+          if (selCountEl) selCountEl.textContent = `${totalSel} selected`;
+          const hasNotesSel = selectedStandaloneIds.size > 0;
+          const hasAnySel = totalSel > 0;
+          if (bulkDupBtn) bulkDupBtn.disabled = !hasNotesSel;
           if (bulkPinBtn) {
-            bulkPinBtn.disabled = !hasSel;
+            bulkPinBtn.disabled = !hasNotesSel;
             const selNotes = state.standaloneNotes.filter(x => selectedStandaloneIds.has(x.id));
             const allPinned = selNotes.length > 0 && selNotes.every(x => !!x.pinned);
             bulkPinBtn.style.color = allPinned ? 'var(--accent)' : '';
             bulkPinBtn.title = allPinned ? 'Unpin selected' : 'Pin selected';
             bulkPinBtn.setAttribute('aria-label', allPinned ? 'Unpin selected' : 'Pin selected');
           }
-          if (bulkDelBtn) bulkDelBtn.disabled = !hasSel;
+          if (bulkDelBtn) bulkDelBtn.disabled = !hasAnySel;
           const bulkFldBtn = document.getElementById('btn-sa-bulk-folder');
-          if (bulkFldBtn) bulkFldBtn.disabled = !hasSel;
+          if (bulkFldBtn) bulkFldBtn.disabled = !hasNotesSel;
         }
         updateFloatingNewNoteButton();
 
@@ -8618,42 +8658,130 @@ Grouped item
           empty.textContent = 'No notes match the current filter.';
           listEl.appendChild(empty);
         } else {
-          // 1) Folders
-          if (state.noteFolders.length > 0) {
-            const foldersWrap = document.createElement('div');
-            foldersWrap.className = 'space-y-3 mb-3';
-            const sortedFolders = state.noteFolders.slice().sort((a, b) => {
-              const maxForFolder = (fld) => {
-                const inside = state.standaloneNotes.filter(n => n.folderId === fld.id);
-                if (inside.length > 0) {
-                  return Math.max(...inside.map(n => getUpdatedMs(n)));
-                }
-                const fIso = fld.updatedAt || fld.createdAt || '';
-                const t = fIso ? Date.parse(fIso) : 0;
-                return isNaN(t) ? 0 : t;
-              };
-              return maxForFolder(b) - maxForFolder(a);
-            });
-            sortedFolders.forEach(folder => {
-              const folderNotes = sortNotesList(filtered.filter(n => n.folderId === folder.id));
-              if (standaloneColorFilter !== 'all' && folderNotes.length === 0) return;
+          const getFolderUpdatedMs = (fld) => {
+            const inside = state.standaloneNotes.filter(n => n.folderId === fld.id);
+            if (inside.length > 0) return Math.max(...inside.map(n => getUpdatedMs(n)));
+            const fIso = fld.updatedAt || fld.createdAt || '';
+            const t = fIso ? Date.parse(fIso) : 0;
+            return isNaN(t) ? 0 : t;
+          };
+          const getFolderCreatedMs = (fld) => {
+            const inside = state.standaloneNotes.filter(n => n.folderId === fld.id);
+            if (inside.length > 0) return Math.max(...inside.map(n => getCreatedMs(n)));
+            const fIso = fld.createdAt || fld.updatedAt || '';
+            const t = fIso ? Date.parse(fIso) : 0;
+            return isNaN(t) ? 0 : t;
+          };
 
+          const unifiedItems = [];
+          (state.noteFolders || []).forEach(folder => {
+            const folderNotes = sortNotesList(filtered.filter(n => n.folderId === folder.id));
+            if (standaloneColorFilter !== 'all' && folderNotes.length === 0) return;
+            unifiedItems.push({
+              kind: 'folder',
+              pinned: 0,
+              updatedMs: getFolderUpdatedMs(folder),
+              createdMs: getFolderCreatedMs(folder),
+              title: folder.name || 'Untitled Folder',
+              folder,
+              folderNotes
+            });
+          });
+          filtered.filter(n => !n.folderId || !validFolderIds.has(n.folderId)).forEach(n => {
+            unifiedItems.push({
+              kind: 'note',
+              pinned: n.pinned ? 1 : 0,
+              updatedMs: getUpdatedMs(n),
+              createdMs: getCreatedMs(n),
+              title: n.title || 'Untitled Note',
+              note: n
+            });
+          });
+
+          unifiedItems.sort((a, b) => {
+            if (a.pinned !== b.pinned) return b.pinned - a.pinned;
+            if (sortBy === 'created') return b.createdMs - a.createdMs;
+            if (sortBy === 'title') return a.title.localeCompare(b.title, undefined, { sensitivity: 'base' });
+            return b.updatedMs - a.updatedMs;
+          });
+
+          if (unifiedItems.length > 0) {
+            const mixedWrap = document.createElement('div');
+            mixedWrap.className = 'space-y-2.5';
+            unifiedItems.forEach(entry => {
+              if (entry.kind === 'note') {
+                mixedWrap.appendChild(buildStandaloneItemButton(entry.note, false));
+                return;
+              }
+              const folder = entry.folder;
+              const folderNotes = entry.folderNotes;
               const folderHex = getColorHex(folder.color);
+              const isFldChecked = isStandaloneSelectMode && selectedFolderIds.has(folder.id);
               const folderCard = document.createElement('div');
-              folderCard.className = 'rounded-2xl border border-theme subtle-bg overflow-hidden transition-colors';
+              folderCard.className = 'rounded-2xl border overflow-hidden transition-colors ' + (isFldChecked ? 'ring-2 ring-[var(--accent)] border-transparent' : 'border-theme subtle-bg');
               folderCard.dataset.folderDropId = folder.id;
               if (folderHex) {
                 folderCard.style.background = folderHex + '14';
-                folderCard.style.borderColor = folderHex + '42';
+                if (!isFldChecked) folderCard.style.borderColor = folderHex + '42';
               }
 
               const hdrRow = document.createElement('div');
               hdrRow.className = 'w-full px-3.5 py-3 flex items-center gap-2.5 cursor-pointer select-none hover:bg-white/5 transition-colors';
-              hdrRow.addEventListener('click', () => {
+
+              let fHoldTimer = null;
+              let fHoldTriggered = false;
+              let fHoldStartX = 0;
+              let fHoldStartY = 0;
+              const cancelFHold = () => { if (fHoldTimer) { clearTimeout(fHoldTimer); fHoldTimer = null; } };
+              hdrRow.addEventListener('pointerdown', (e) => {
+                if (e.target && e.target.closest && e.target.closest('button')) return;
+                if (isStandaloneSelectMode) return;
+                fHoldTriggered = false;
+                fHoldStartX = e.clientX;
+                fHoldStartY = e.clientY;
+                cancelFHold();
+                fHoldTimer = setTimeout(() => {
+                  fHoldTriggered = true;
+                  enterFolderSelectMode(folder.id);
+                }, 450);
+              });
+              hdrRow.addEventListener('pointermove', (e) => {
+                if (!fHoldTimer) return;
+                if (Math.abs(e.clientX - fHoldStartX) > 10 || Math.abs(e.clientY - fHoldStartY) > 10) cancelFHold();
+              });
+              hdrRow.addEventListener('pointerup', cancelFHold);
+              hdrRow.addEventListener('pointerleave', cancelFHold);
+              hdrRow.addEventListener('contextmenu', (e) => {
+                if (e.target && e.target.closest && e.target.closest('button')) return;
+                e.preventDefault();
+                cancelFHold();
+                enterFolderSelectMode(folder.id);
+              });
+              hdrRow.addEventListener('click', (e) => {
+                if (fHoldTriggered) {
+                  e.preventDefault();
+                  fHoldTriggered = false;
+                  return;
+                }
+                if (isStandaloneSelectMode) {
+                  toggleFolderSelection(folder.id);
+                  return;
+                }
                 folder.collapsed = !folder.collapsed;
                 saveState();
                 renderStandaloneView();
               });
+
+              if (isStandaloneSelectMode) {
+                const fSwatch = document.createElement('span');
+                fSwatch.className = 'w-5 h-5 rounded-full shrink-0 border-2 flex items-center justify-center transition-colors';
+                fSwatch.style.borderColor = isFldChecked ? 'var(--accent)' : 'var(--text-muted)';
+                fSwatch.style.background = isFldChecked ? 'var(--accent)' : 'transparent';
+                if (isFldChecked) {
+                  fSwatch.innerHTML = '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="var(--accent-fg)" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>';
+                }
+                hdrRow.appendChild(fSwatch);
+              }
 
               const folderIcon = document.createElement('span');
               folderIcon.className = 'shrink-0 inline-flex items-center justify-center';
@@ -8683,18 +8811,6 @@ Grouped item
               });
               hdrRow.appendChild(renameBtn);
 
-              const delBtn = document.createElement('button');
-              delBtn.type = 'button';
-              delBtn.className = 'btn-ghost p-1.5 rounded-lg text-mut hover:text-red-400 shrink-0';
-              delBtn.title = 'Remove folder';
-              delBtn.setAttribute('aria-label', 'Remove folder');
-              delBtn.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"></path><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"></path><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"></path></svg>';
-              delBtn.addEventListener('click', (ev) => {
-                ev.stopPropagation();
-                removeNoteFolder(folder.id);
-              });
-              hdrRow.appendChild(delBtn);
-
               const chev = document.createElement('span');
               chev.className = 'shrink-0 text-mut transition-transform inline-flex';
               chev.style.transform = folder.collapsed ? 'rotate(-90deg)' : 'rotate(0deg)';
@@ -8718,20 +8834,9 @@ Grouped item
                 }
                 folderCard.appendChild(bodyWrap);
               }
-              foldersWrap.appendChild(folderCard);
+              mixedWrap.appendChild(folderCard);
             });
-            if (foldersWrap.children.length > 0) listEl.appendChild(foldersWrap);
-          }
-
-          // 2) Ungrouped (top-level) notes
-          const ungroupedNotes = sortNotesList(filtered.filter(n => !n.folderId || !validFolderIds.has(n.folderId)));
-          if (ungroupedNotes.length > 0) {
-            const section = document.createElement('div');
-            section.className = 'space-y-2.5';
-            ungroupedNotes.forEach(n => {
-              section.appendChild(buildStandaloneItemButton(n, false));
-            });
-            listEl.appendChild(section);
+            listEl.appendChild(mixedWrap);
           }
         }
 
@@ -11337,7 +11442,19 @@ Grouped item
         window.__lastHoldSelectTs = Date.now();
         isStandaloneSelectMode = true;
         selectedStandaloneIds.clear();
+        selectedFolderIds.clear();
         selectedStandaloneIds.add(firstId);
+        renderStandaloneView();
+        syncAppBackGuard(false);
+        if (window.lucide) lucide.createIcons();
+      }
+
+      function enterFolderSelectMode(folderId) {
+        window.__lastHoldSelectTs = Date.now();
+        isStandaloneSelectMode = true;
+        selectedStandaloneIds.clear();
+        selectedFolderIds.clear();
+        selectedFolderIds.add(folderId);
         renderStandaloneView();
         syncAppBackGuard(false);
         if (window.lucide) lucide.createIcons();
@@ -11347,9 +11464,22 @@ Grouped item
         if (Date.now() - (window.__lastHoldSelectTs || 0) < 500) return;
         if (selectedStandaloneIds.has(id)) {
           selectedStandaloneIds.delete(id);
-          if (selectedStandaloneIds.size === 0) isStandaloneSelectMode = false;
+          if (selectedStandaloneIds.size === 0 && selectedFolderIds.size === 0) isStandaloneSelectMode = false;
         } else {
           selectedStandaloneIds.add(id);
+        }
+        renderStandaloneView();
+        syncAppBackGuard(false);
+        if (window.lucide) lucide.createIcons();
+      }
+
+      function toggleFolderSelection(folderId) {
+        if (Date.now() - (window.__lastHoldSelectTs || 0) < 500) return;
+        if (selectedFolderIds.has(folderId)) {
+          selectedFolderIds.delete(folderId);
+          if (selectedStandaloneIds.size === 0 && selectedFolderIds.size === 0) isStandaloneSelectMode = false;
+        } else {
+          selectedFolderIds.add(folderId);
         }
         renderStandaloneView();
         syncAppBackGuard(false);
@@ -11359,42 +11489,59 @@ Grouped item
       function exitStandaloneSelectMode() {
         isStandaloneSelectMode = false;
         selectedStandaloneIds.clear();
+        selectedFolderIds.clear();
         renderStandaloneView();
         syncAppBackGuard(false);
         if (window.lucide) lucide.createIcons();
       }
 
       function deleteSelectedStandaloneNotes() {
-        if (selectedStandaloneIds.size === 0) return;
+        const noteCount = selectedStandaloneIds.size;
+        const folderCount = selectedFolderIds.size;
+        if (noteCount === 0 && folderCount === 0) return;
+        if (noteCount === 0 && folderCount === 1) {
+          const singleFldId = Array.from(selectedFolderIds)[0];
+          exitStandaloneSelectMode();
+          removeNoteFolder(singleFldId);
+          return;
+        }
         const idsToDelete = new Set(selectedStandaloneIds);
-        const count = idsToDelete.size;
+        const fIdsToDelete = new Set(selectedFolderIds);
         const prevNotes = JSON.parse(JSON.stringify(state.standaloneNotes));
+        const prevFolders = JSON.parse(JSON.stringify(state.noteFolders || []));
         const prevSelectedId = state.selectedStandaloneId;
 
         const removedList = state.standaloneNotes.filter(n => idsToDelete.has(n.id));
-        state.standaloneNotes = state.standaloneNotes.filter(n => !idsToDelete.has(n.id));
-        pushNotesToTrash(removedList);
+        state.standaloneNotes = state.standaloneNotes
+          .filter(n => !idsToDelete.has(n.id))
+          .map(n => fIdsToDelete.has(n.folderId) ? Object.assign({}, n, { folderId: '' }) : n);
+        state.noteFolders = (state.noteFolders || []).filter(f => !fIdsToDelete.has(f.id));
+        if (removedList.length) pushNotesToTrash(removedList);
         if (idsToDelete.has(state.selectedStandaloneId)) {
           state.selectedStandaloneId = state.standaloneNotes[0] ? state.standaloneNotes[0].id : null;
         }
         isStandaloneSelectMode = false;
         selectedStandaloneIds.clear();
+        selectedFolderIds.clear();
         isEditingStandalone = false;
         recordUndoPoint();
         saveState();
         renderStandaloneView();
         if (window.lucide) lucide.createIcons();
 
-        const msg = count === 1 ? 'Deleted 1 note' : `Deleted ${count} notes`;
-        showDeleteUndoBar(msg, () => {
-          removeNoteIdsFromTrash(idsToDelete);
+        const parts = [];
+        if (noteCount) parts.push(`${noteCount} ${noteCount === 1 ? 'note' : 'notes'}`);
+        if (folderCount) parts.push(`${folderCount} ${folderCount === 1 ? 'folder' : 'folders'}`);
+        showDeleteUndoBar(`Deleted ${parts.join(' & ')}`, () => {
+          if (removedList.length) removeNoteIdsFromTrash(idsToDelete);
           state.standaloneNotes = prevNotes;
+          state.noteFolders = prevFolders;
           state.selectedStandaloneId = prevSelectedId;
           recordUndoPoint();
           saveState();
           renderStandaloneView();
           if (window.lucide) lucide.createIcons();
-          showToast(count === 1 ? 'Restored note' : `Restored ${count} notes`);
+          showToast('Restored selection');
         });
       }
 
@@ -13224,7 +13371,7 @@ Grouped item
           state.settings.hapticFeedback = true;
           saveState();
           renderAppearanceModal();
-          triggerHaptic(18);
+          triggerHaptic(35);
         });
       }
       ['off', 'dots', 'lined'].forEach(mode => {
@@ -14349,6 +14496,25 @@ Grouped item
         }
       }
 
+      function expandRangeForToggle(blocks, lo, hi) {
+        if (!blocks || !lo || !hi) return { lo, hi };
+        let endIdx = hi.blockIdx;
+        let endOff = hi.offset;
+        const loB = blocks[lo.blockIdx];
+        if (lo.blockIdx === hi.blockIdx && loB && loB.type === 'toggle') {
+          for (let i = lo.blockIdx + 1; i < blocks.length; i++) {
+            const nb = blocks[i];
+            if (!nb) continue;
+            if (nb.type === 'toggle' || nb.type === 'heading' || nb.type === 'divider') break;
+            endIdx = i;
+            endOff = getRangeBlockRawText(nb).length;
+            if (nb.type === 'toggle_end') break;
+          }
+          return { lo: { blockIdx: lo.blockIdx, offset: 0 }, hi: { blockIdx: endIdx, offset: endOff } };
+        }
+        return { lo, hi };
+      }
+
       function performRangeAction(action) {
         if (!rangeSelectState.active) return;
         const norm = getNormalizedRange();
@@ -14367,15 +14533,17 @@ Grouped item
         }
         if (action === 'cut') {
           if (collapsed) return;
+          const exp = expandRangeForToggle(blocks, lo, hi);
           const text = extractRangeText(blocks, lo, hi);
           copyTextReliable(text, () => {
-            replaceRangeWithText(scope, lo, hi, '', { undoLabel: 'Cut selection' });
+            replaceRangeWithText(scope, exp.lo, exp.hi, '', { undoLabel: 'Cut selection' });
           });
           return;
         }
         if (action === 'delete') {
           if (collapsed) return;
-          replaceRangeWithText(scope, lo, hi, '', { undoLabel: 'Deleted selection' });
+          const exp = expandRangeForToggle(blocks, lo, hi);
+          replaceRangeWithText(scope, exp.lo, exp.hi, '', { undoLabel: 'Deleted selection' });
           return;
         }
         if (action === 'paste') {
