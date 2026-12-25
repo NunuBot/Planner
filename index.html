@@ -1680,16 +1680,38 @@
           <select id="event-recurrence-select" class="w-full px-3 py-2 rounded-xl border border-theme subtle-bg text-main text-sm outline-none">
             <option value="none">Does not repeat</option>
             <option value="daily">Daily</option>
-            <option value="weekdays">Every weekday (Mon–Fri)</option>
             <option value="weekly">Weekly</option>
-            <option value="biweekly">Every other week (Biweekly)</option>
+            <option value="biweekly">Every 2 weeks</option>
             <option value="monthly">Monthly on this date</option>
             <option id="opt-rec-monthly-nth" value="monthly_nth">Monthly on the 1st Thursday</option>
             <option id="opt-rec-monthly-last" value="monthly_last_dow">Monthly on the last Thursday</option>
             <option value="yearly">Yearly on this date</option>
             <option value="holiday" hidden="">Yearly</option>
             <option value="custom_days">Specific days of the week</option>
+            <option value="custom">Custom...</option>
           </select>
+        </div>
+
+        <div id="event-custom-recurrence-wrap" class="hidden space-y-2.5 p-3 rounded-xl border border-theme subtle-bg">
+          <div class="flex items-center gap-2">
+            <span class="text-xs font-semibold text-sec shrink-0">Repeat every</span>
+            <input id="event-custom-interval" type="number" min="1" max="99" value="1" class="w-16 px-2 py-1.5 rounded-lg border border-theme surface text-main text-sm text-center outline-none">
+            <select id="event-custom-unit" class="flex-1 px-2.5 py-1.5 rounded-lg border border-theme surface text-main text-sm outline-none">
+              <option value="day">day(s)</option>
+              <option value="week">week(s)</option>
+              <option value="month">month(s)</option>
+              <option value="year">year(s)</option>
+            </select>
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="text-xs font-semibold text-sec shrink-0">Ends</span>
+            <select id="event-custom-end-type" class="flex-1 px-2.5 py-1.5 rounded-lg border border-theme surface text-main text-sm outline-none">
+              <option value="never">Never</option>
+              <option value="date">On date</option>
+              <option value="count">After occurrences</option>
+            </select>
+            <input id="event-custom-count" type="number" min="1" max="999" value="10" class="hidden w-20 px-2 py-1.5 rounded-lg border border-theme surface text-main text-sm text-center outline-none" aria-label="Number of occurrences">
+          </div>
         </div>
 
         <div id="event-custom-days-wrap" class="hidden">
@@ -1850,7 +1872,9 @@
           </div>
           <div id="weekly-template-day-tabs" class="grid grid-cols-7 gap-1"></div>
           <textarea id="weekly-template-day-editor" rows="7" placeholder="# Heading
-[ ] Checkbox
+[ ] Checkbox group start
+Grouped item
+][
 * Bullet
 > Dropdown
 <
@@ -2174,7 +2198,7 @@
       </div>
 
       <div class="flex items-center justify-between pt-3 border-t border-theme">
-        <span id="app-version-badge" class="text-xs font-semibold text-mut select-none">Version v2.36</span>
+        <span id="app-version-badge" class="text-xs font-semibold text-mut select-none">Version v2.37</span>
         <button data-close-modal="modal-settings" type="button" class="btn-accent px-4 py-2 rounded-xl text-xs font-semibold">Done</button>
       </div>
     </div>
@@ -2306,10 +2330,7 @@
 
   <!-- Selection Floating Actions: Group (floats above Undo/Redo bar) -->
   <div id="note-selection-bar" class="fixed left-1/2 -translate-x-1/2 z-[65] hidden flex items-center gap-2" style="bottom: 122px;">
-    <button id="btn-selection-group-checks" type="button" class="hidden surface border border-theme px-3.5 py-2 rounded-full text-xs font-bold text-main shadow-2xl inline-flex items-center gap-1.5 hover:opacity-95">
-      <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" class="w-3.5 h-3.5" style="color: var(--accent);"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg>
-      <span id="selection-group-label">Group</span>
-    </button>
+
   </div>
 
   <!-- Character Range Selector Overlay & Floating Bar -->
@@ -3903,6 +3924,51 @@
           const days = Array.isArray(rec.days) ? rec.days : [];
           return days.includes(targetDate.getDay());
         }
+        if (rec.type === 'custom') {
+          const interval = Math.max(1, parseInt(rec.interval, 10) || 1);
+          const unit = rec.unit || 'week';
+          const diff = diffDaysUTC(ev.startDate, dateKey);
+          if (diff < 0) return false;
+          let matches = false;
+          if (unit === 'day') {
+            matches = (diff % interval) === 0;
+          } else if (unit === 'week') {
+            const days = (Array.isArray(rec.days) && rec.days.length) ? rec.days : [startDate.getDay()];
+            const weekIdx = Math.floor((diff + startDate.getDay()) / 7);
+            matches = (weekIdx % interval === 0) && days.includes(targetDate.getDay());
+          } else if (unit === 'month') {
+            const monthsDiff = (targetDate.getFullYear() - startDate.getFullYear()) * 12 + (targetDate.getMonth() - startDate.getMonth());
+            matches = monthsDiff >= 0 && (monthsDiff % interval === 0) && targetDate.getDate() === startDate.getDate();
+          } else if (unit === 'year') {
+            const yearsDiff = targetDate.getFullYear() - startDate.getFullYear();
+            matches = yearsDiff >= 0 && (yearsDiff % interval === 0) && targetDate.getMonth() === startDate.getMonth() && targetDate.getDate() === startDate.getDate();
+          }
+          if (!matches) return false;
+          if (rec.endType === 'count' && (parseInt(rec.count, 10) || 0) > 0) {
+            const maxCount = Math.min(999, parseInt(rec.count, 10));
+            if (unit === 'day') {
+              return Math.floor(diff / interval) < maxCount;
+            }
+            if (unit === 'month') {
+              const monthsDiff = (targetDate.getFullYear() - startDate.getFullYear()) * 12 + (targetDate.getMonth() - startDate.getMonth());
+              return Math.floor(monthsDiff / interval) < maxCount;
+            }
+            if (unit === 'year') {
+              const yearsDiff = targetDate.getFullYear() - startDate.getFullYear();
+              return Math.floor(yearsDiff / interval) < maxCount;
+            }
+            if (unit === 'week') {
+              const days = (Array.isArray(rec.days) && rec.days.length) ? rec.days.slice().sort((a, b) => a - b) : [startDate.getDay()];
+              const weekIdx = Math.floor((diff + startDate.getDay()) / 7);
+              const fullCycles = Math.floor(weekIdx / interval);
+              const beforeInFirst = days.filter(d => d < startDate.getDay()).length;
+              const upToTargetInCur = days.filter(d => d <= targetDate.getDay()).length;
+              const occNum = fullCycles * days.length - beforeInFirst + upToTargetInCur;
+              return occNum <= maxCount;
+            }
+          }
+          return true;
+        }
         return false;
       }
 
@@ -3940,13 +4006,24 @@
           }
           return 'Monthly (Last weekday)';
         }
-        if (rec.type === 'biweekly') return 'Every 2 wks';
+        if (rec.type === 'biweekly') return 'Every 2 weeks';
         if (rec.type === 'monthly') return 'Monthly';
         if (rec.type === 'holiday') return 'Yearly';
         if (rec.type === 'yearly') return 'Yearly';
         if (rec.type === 'custom_days') {
           const days = (rec.days || []).slice().sort((a, b) => a - b).map(d => DAY_SHORT[d]).join('/');
           return days || 'Custom';
+        }
+        if (rec.type === 'custom') {
+          const n = Math.max(1, parseInt(rec.interval, 10) || 1);
+          const u = rec.unit || 'week';
+          const unitLbl = n === 1 ? u : (u + 's');
+          let out = `Every ${n === 1 ? '' : n + ' '}${unitLbl}`;
+          if (u === 'week' && Array.isArray(rec.days) && rec.days.length) {
+            out += ` (${rec.days.slice().sort((a, b) => a - b).map(d => DAY_SHORT[d]).join('/')})`;
+          }
+          if (rec.endType === 'count' && rec.count) out += `, ${rec.count}×`;
+          return out;
         }
         return '';
       }
@@ -4464,9 +4541,11 @@
 
       // Swipe Gesture Handler for Calendar (blocks mobile pull-to-refresh on swipe down)
       function attachCalendarSwipeGestures() {
+        const evStrip = document.getElementById('selected-day-events');
         const targets = [
           document.getElementById('calendar-swipe-area'),
-          document.getElementById('calendar-collapsed-bar')
+          document.getElementById('calendar-collapsed-bar'),
+          evStrip && evStrip.parentElement ? evStrip.parentElement : evStrip
         ].filter(Boolean);
         let startX = 0;
         let startY = 0;
@@ -5284,6 +5363,8 @@
                 : '';
               cb.addEventListener('click', (e) => {
                 e.stopPropagation();
+                const savedScrollY = window.scrollY || 0;
+                const savedScrollX = window.scrollX || 0;
                 const nextChecked = !block.checked;
                 if (block.groupId) {
                   blocks.forEach(b => {
@@ -5294,6 +5375,7 @@
                 }
                 recordUndoPoint();
                 onChange();
+                preserveScrollAfterRender(savedScrollY, savedScrollX);
               });
               row.appendChild(cb);
             } else if (block.type === 'bullet') {
@@ -5311,9 +5393,12 @@
               tBtn.setAttribute('aria-label', block.collapsed ? 'Expand section' : 'Collapse section');
               tBtn.addEventListener('click', (ev) => {
                 ev.stopPropagation();
+                const savedScrollY = window.scrollY || 0;
+                const savedScrollX = window.scrollX || 0;
                 block.collapsed = !block.collapsed;
                 recordUndoPoint();
                 onChange();
+                preserveScrollAfterRender(savedScrollY, savedScrollX);
               });
               row.appendChild(tBtn);
             } else if (block.type === 'heading') {
@@ -5610,7 +5695,7 @@
           }
           const tMatch = line.match(/^\s*>\s+(.*)$/);
           if (tMatch) {
-            return { type: 'toggle', text: tMatch[1], checked: false };
+            return { type: 'toggle', text: tMatch[1], checked: false, collapsed: true };
           }
           const hMatch = line.match(/^\s*#{1,6}\s+(.*)$/);
           if (hMatch) {
@@ -5667,7 +5752,14 @@
           const sel = window.getSelection();
           if (sel && sel.rangeCount > 0) {
             const range = sel.getRangeAt(0);
+            const dividersToRemove = Array.from(editorEl.querySelectorAll('.doc-line[data-type="divider"], .doc-line[data-type="toggle_end"]'))
+              .filter(line => {
+                try { return range.intersectsNode(line); } catch (err) { return false; }
+              });
             range.deleteContents();
+            dividersToRemove.forEach(line => {
+              if (line.parentNode === editorEl) line.remove();
+            });
           }
           normalizeDocEditorChildren(editorEl);
           serializeDocEditorIntoBlocks(editorEl, blocks, scope);
@@ -5947,8 +6039,8 @@
                   if (before) line.textContent = before;
                   else line.innerHTML = '<br>';
                 }
-                if (type === 'toggle') {
-                  line.dataset.collapsed = 'false';
+                if (type === 'toggle' && typeof line.dataset.collapsed === 'undefined') {
+                  line.dataset.collapsed = 'true';
                 }
                 const nextType = (type === 'checkbox' || type === 'bullet') ? type : 'text';
                 const nextLine = createDocLineEl(nextType, after, false, uid());
@@ -6108,11 +6200,45 @@
                 } else if (/^>\s/.test(txt)) {
                   const rest = txt.replace(/^>\s/, '');
                   curLine.dataset.type = 'toggle';
-                  curLine.dataset.collapsed = 'false';
+                  curLine.dataset.collapsed = 'true';
                   if (rest) curLine.textContent = rest;
                   else curLine.innerHTML = '<br>';
                   setCaretInLine(curLine, 0);
                   recordUndoPoint();
+                } else if (/^\]\[\s/.test(txt)) {
+                  const rest = txt.replace(/^\]\[\s/, '');
+                  const allLines = Array.from(editorEl.querySelectorAll('.doc-line'));
+                  const curIdx = allLines.indexOf(curLine);
+                  let cbIdx = -1;
+                  for (let i = curIdx - 1; i >= 0; i--) {
+                    const prevL = allLines[i];
+                    if (prevL.dataset.type === 'divider') break;
+                    if (prevL.dataset.type === 'checkbox') { cbIdx = i; break; }
+                  }
+                  if (cbIdx >= 0) {
+                    const cbLine = allLines[cbIdx];
+                    const grpId = cbLine.dataset.groupId || ('grp_' + uid());
+                    const syncedChecked = cbLine.dataset.checked === 'true' ? 'true' : 'false';
+                    let count = 0;
+                    for (let i = cbIdx; i < curIdx; i++) {
+                      const ln = allLines[i];
+                      if (ln.dataset.type === 'divider') continue;
+                      ln.dataset.groupId = grpId;
+                      ln.dataset.checked = syncedChecked;
+                      count++;
+                    }
+                    if (rest) curLine.textContent = rest;
+                    else curLine.innerHTML = '<br>';
+                    delete curLine.dataset.groupId;
+                    curLine.style.removeProperty('--group-color');
+                    setCaretInLine(curLine, 0);
+                    recordUndoPoint();
+                    showToast(`Grouped ${count} items`);
+                  } else {
+                    if (rest) curLine.textContent = rest;
+                    else curLine.innerHTML = '<br>';
+                    setCaretInLine(curLine, 0);
+                  }
                 } else if (/^<\s/.test(txt)) {
                   const rest = txt.replace(/^<\s/, '');
                   curLine.dataset.type = 'toggle_end';
@@ -6193,7 +6319,21 @@
       }
 
       // Click outside note finishes & saves editing (ignoring clicks on the Undo/Redo bar!)
+      function preserveScrollAfterRender(savedY, savedX) {
+        const restore = () => {
+          try { window.scrollTo({ left: savedX || 0, top: savedY, behavior: 'instant' }); }
+          catch (err) { window.scrollTo(savedX || 0, savedY); }
+        };
+        restore();
+        requestAnimationFrame(() => {
+          restore();
+          requestAnimationFrame(restore);
+        });
+      }
+
       function finishAllEditing() {
+        const savedScrollY = window.scrollY || 0;
+        const savedScrollX = window.scrollX || 0;
         let changed = false;
         if (isEditingDailyNote) {
           isEditingDailyNote = false;
@@ -6214,6 +6354,7 @@
         }
         updateUndoRedoBar();
         if (changed && window.lucide) lucide.createIcons();
+        if (changed) preserveScrollAfterRender(savedScrollY, savedScrollX);
       }
 
       document.addEventListener('pointerdown', (e) => {
@@ -6297,6 +6438,8 @@
           const card = document.getElementById('daily-notepad-card');
           const tplModal = document.getElementById('modal-template');
           if (card && !card.contains(e.target) && (!tplModal || !tplModal.contains(e.target)) && !e.target.closest('#app-footer, #mobile-undo-bar, #note-selection-bar')) {
+            const savedScrollY = window.scrollY || 0;
+            const savedScrollX = window.scrollX || 0;
             isEditingDailyNote = false;
             recordUndoPoint();
             saveState();
@@ -6304,15 +6447,19 @@
             renderNotepad();
             updateUndoRedoBar();
             if (window.lucide) lucide.createIcons();
+            preserveScrollAfterRender(savedScrollY, savedScrollX);
           }
         }
         if (isEditingStandalone && state.activeView === 'notepads') {
           const card = document.getElementById('standalone-card');
           if (card && !card.contains(e.target) && !e.target.closest('#app-footer, #mobile-undo-bar, #note-selection-bar')) {
+            const savedScrollY = window.scrollY || 0;
+            const savedScrollX = window.scrollX || 0;
             isEditingStandalone = false;
             recordUndoPoint();
             saveState();
             renderStandaloneView();
+            preserveScrollAfterRender(savedScrollY, savedScrollX);
             updateUndoRedoBar();
             if (window.lucide) lucide.createIcons();
           }
@@ -6836,21 +6983,39 @@
         while (lines.length && !lines[0].trim()) lines.shift();
         while (lines.length && !lines[lines.length - 1].trim()) lines.pop();
         const out = [];
+        let lastCbIdx = -1;
         lines.forEach(line => {
           const trimmed = line.trim();
           if (!trimmed) {
             out.push({ id: uid(), type: 'text', text: '', checked: false });
+          } else if (/^\]\[(?:\s+(.*))?$/.test(trimmed)) {
+            const m = trimmed.match(/^\]\[(?:\s+(.*))?$/);
+            if (lastCbIdx >= 0 && lastCbIdx < out.length) {
+              const grpId = 'grp_' + uid();
+              const syncedChecked = !!out[lastCbIdx].checked;
+              for (let i = lastCbIdx; i < out.length; i++) {
+                if (out[i].type === 'divider') continue;
+                out[i].groupId = grpId;
+                out[i].checked = syncedChecked;
+              }
+            }
+            lastCbIdx = -1;
+            if (m && m[1]) {
+              out.push({ id: uid(), type: 'text', text: m[1], checked: false });
+            }
           } else if (/^---+$/.test(trimmed)) {
             out.push({ id: uid(), type: 'divider', text: '' });
+            lastCbIdx = -1;
           } else if (/^#{1,6}\s+/.test(trimmed)) {
             out.push({ id: uid(), type: 'heading', text: trimmed.replace(/^#{1,6}\s+/, '').trim() });
           } else if (/^(?:[-*•]\s*)?\[[ xX]?\]\s*/.test(trimmed)) {
             const isChecked = /^(?:[-*•]\s*)?\[[xX]\]/.test(trimmed);
             out.push({ id: uid(), type: 'checkbox', text: trimmed.replace(/^(?:[-*•]\s*)?\[[ xX]?\]\s*/, ''), checked: isChecked });
+            lastCbIdx = out.length - 1;
           } else if (/^[*•]\s/.test(trimmed)) {
             out.push({ id: uid(), type: 'bullet', text: trimmed.replace(/^[*•]\s/, '') });
           } else if (/^(?:>|▸|▾)\s+/.test(trimmed)) {
-            out.push({ id: uid(), type: 'toggle', text: trimmed.replace(/^(?:>|▸|▾)\s+/, ''), checked: false });
+            out.push({ id: uid(), type: 'toggle', text: trimmed.replace(/^(?:>|▸|▾)\s+/, ''), checked: false, collapsed: true });
           } else if (/^<$/.test(trimmed)) {
             out.push({ id: uid(), type: 'toggle_end', text: '', checked: false });
           } else {
@@ -9509,11 +9674,25 @@
 
       function updateRecurrenceModalFields() {
         const recType = document.getElementById('event-recurrence-select').value;
-        document.getElementById('event-custom-days-wrap').classList.toggle('hidden', recType !== 'custom_days');
-        document.getElementById('event-end-date-wrap').classList.toggle('hidden', recType === 'none');
+        const isCustom = recType === 'custom';
+        const customWrap = document.getElementById('event-custom-recurrence-wrap');
+        if (customWrap) customWrap.classList.toggle('hidden', !isCustom);
+        const unitEl = document.getElementById('event-custom-unit');
+        const unit = unitEl ? unitEl.value : 'week';
+        const endTypeEl = document.getElementById('event-custom-end-type');
+        const endType = endTypeEl ? endTypeEl.value : 'never';
+        const countEl = document.getElementById('event-custom-count');
+        if (countEl) countEl.classList.toggle('hidden', !(isCustom && endType === 'count'));
+        document.getElementById('event-custom-days-wrap').classList.toggle('hidden', !(recType === 'custom_days' || (isCustom && unit === 'week')));
+        const showEndDate = recType !== 'none' && (!isCustom || endType === 'date');
+        document.getElementById('event-end-date-wrap').classList.toggle('hidden', !showEndDate);
         const spanWrap = document.getElementById('event-span-end-wrap');
         if (spanWrap) spanWrap.classList.toggle('hidden', recType !== 'none');
       }
+      ['event-custom-unit', 'event-custom-end-type'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.addEventListener('change', updateRecurrenceModalFields);
+      });
 
       function renderEventCustomDaysPicker() {
         const wrap = document.getElementById('event-custom-days-picker');
@@ -9622,7 +9801,16 @@
         }
         const detailsEl = document.getElementById('event-details-input');
         if (detailsEl) detailsEl.value = existingEvent ? (existingEvent.details || '') : '';
-        document.getElementById('event-recurrence-select').value = rec.type || 'none';
+        const safeRecType = rec.type === 'weekdays' ? 'custom_days' : (rec.type || 'none');
+        document.getElementById('event-recurrence-select').value = safeRecType;
+        const ciEl = document.getElementById('event-custom-interval');
+        const cuEl = document.getElementById('event-custom-unit');
+        const ceEl = document.getElementById('event-custom-end-type');
+        const ccEl = document.getElementById('event-custom-count');
+        if (ciEl) ciEl.value = String(Math.max(1, parseInt(rec.interval, 10) || 1));
+        if (cuEl) cuEl.value = rec.unit || 'week';
+        if (ceEl) ceEl.value = rec.endType || (rec.endDate ? 'date' : 'never');
+        if (ccEl) ccEl.value = String(Math.max(1, parseInt(rec.count, 10) || 10));
         const endRepeatEl = document.getElementById('event-end-date-input');
         endRepeatEl.min = activeDateKey;
         endRepeatEl.value = rec.endDate || '';
@@ -9870,10 +10058,18 @@
         const spanEndDate = (recType === 'none' && rawSpanEnd && rawSpanEnd > pickedDate) ? rawSpanEnd : '';
 
         if (!title) { showToast('Please enter an event title'); return; }
+        const customInterval = Math.max(1, parseInt((document.getElementById('event-custom-interval') || {}).value, 10) || 1);
+        const customUnit = (document.getElementById('event-custom-unit') || {}).value || 'week';
+        const customEndType = (document.getElementById('event-custom-end-type') || {}).value || 'never';
+        const customCount = Math.max(1, parseInt((document.getElementById('event-custom-count') || {}).value, 10) || 10);
         const recurrence = {
           type: recType,
-          days: recType === 'custom_days' ? eventCustomDays.slice().sort((a, b) => a - b) : [],
-          endDate: recType === 'none' ? '' : (endDate || '')
+          days: (recType === 'custom_days' || (recType === 'custom' && customUnit === 'week')) ? eventCustomDays.slice().sort((a, b) => a - b) : [],
+          endDate: (recType === 'none' || (recType === 'custom' && customEndType !== 'date')) ? '' : (endDate || ''),
+          interval: recType === 'custom' ? customInterval : 1,
+          unit: recType === 'custom' ? customUnit : 'week',
+          endType: recType === 'custom' ? customEndType : 'never',
+          count: (recType === 'custom' && customEndType === 'count') ? customCount : 0
         };
 
         let editUndoPayload = null;
@@ -10280,9 +10476,18 @@
             else if (rec.type === 'yearly') rrule = 'FREQ=YEARLY';
             else if (rec.type === 'custom_days' && Array.isArray(rec.days) && rec.days.length) {
               rrule = 'FREQ=WEEKLY;BYDAY=' + rec.days.map(d => dayMap[d]).filter(Boolean).join(',');
+            } else if (rec.type === 'custom') {
+              const freqMap = { day: 'DAILY', week: 'WEEKLY', month: 'MONTHLY', year: 'YEARLY' };
+              const freq = freqMap[rec.unit || 'week'] || 'WEEKLY';
+              const iv = Math.max(1, parseInt(rec.interval, 10) || 1);
+              rrule = `FREQ=${freq};INTERVAL=${iv}`;
+              if ((rec.unit || 'week') === 'week' && Array.isArray(rec.days) && rec.days.length) {
+                rrule += ';BYDAY=' + rec.days.map(d => dayMap[d]).filter(Boolean).join(',');
+              }
+              if (rec.endType === 'count' && rec.count) rrule += `;COUNT=${parseInt(rec.count, 10)}`;
             }
             if (rrule) {
-              if (rec.endDate) rrule += ';UNTIL=' + fmtIcsDate(rec.endDate) + 'T235959Z';
+              if (rec.endDate && rec.endType !== 'count') rrule += ';UNTIL=' + fmtIcsDate(rec.endDate) + 'T235959Z';
               lines.push('RRULE:' + rrule);
             }
           }
@@ -11542,19 +11747,27 @@
         el.addEventListener('click', () => addBlock(type, '', shouldFocus));
       });
       document.getElementById('btn-clear-done').addEventListener('click', () => {
-        const blocks = ensureDayBlocks(state.selectedDate);
+        const targetDate = state.selectedDate;
+        const blocks = ensureDayBlocks(targetDate);
         const checkedGroupIds = new Set(blocks.filter(b => b.type === 'checkbox' && b.checked && b.groupId).map(b => b.groupId));
         const shouldRemove = (b) => (b.type === 'checkbox' && b.checked) || (!!b.groupId && checkedGroupIds.has(b.groupId));
         const removedCount = blocks.filter(shouldRemove).length;
         if (removedCount === 0) {
           return;
         }
-        state.notes[state.selectedDate] = blocks.filter(b => !shouldRemove(b));
+        const prevBlocks = JSON.parse(JSON.stringify(blocks));
+        state.notes[targetDate] = blocks.filter(b => !shouldRemove(b));
         recordUndoPoint();
         saveState();
         renderCalendar();
         renderNotepad();
-        showToast('Cleared checked items');
+        showDeleteUndoBar(`Cleared ${removedCount} checked ${removedCount === 1 ? 'item' : 'items'}`, () => {
+          state.notes[targetDate] = prevBlocks;
+          recordUndoPoint();
+          saveState();
+          renderCalendar();
+          renderNotepad();
+        });
       });
 
       // Standalone Notepads Listeners
@@ -12808,8 +13021,8 @@
       let lastSelectedGroupEditor = null;
       const selBarWrap = document.getElementById('note-selection-bar');
       const selMakeEventBtn = document.getElementById('btn-selection-make-event');
-      const selGroupBtn = document.getElementById('btn-selection-group-checks');
-      const selGroupLabel = document.getElementById('selection-group-label');
+      const selGroupBtn = null;
+      const selGroupLabel = null;
 
       function clearHideMakeEventTimer() {
         if (hideMakeEventTimer) {
@@ -12913,9 +13126,9 @@
         }
 
         if (selMakeEventBtn) selMakeEventBtn.classList.toggle('hidden', !showMakeEvent);
-        if (selGroupBtn) selGroupBtn.classList.toggle('hidden', !showGroup);
-        selBarWrap.classList.toggle('hidden', !showGroup);
-        if (showMakeEvent || showGroup) {
+        if (selGroupBtn) selGroupBtn.classList.add('hidden');
+        selBarWrap.classList.add('hidden');
+        if (showMakeEvent) {
           positionMobileUndoBar();
         } else {
           hideSelectionMakeEventPill();
@@ -13106,8 +13319,7 @@
           const now = Date.now();
           const curY = window.scrollY || 0;
           const activeHandleDrag = isSelectionInAnyNote() && (
-            touchPointerActive ||
-            (now - lastSelectionDragTs < COLORNOTE_HANDLE_ACTIVE_MS)
+            now - lastSelectionDragTs < COLORNOTE_HANDLE_ACTIVE_MS
           );
           if (activeHandleDrag && !isMouseSelectingNote) {
             const delta = curY - lastClampedScrollY;
@@ -13438,13 +13650,25 @@
         const editor = container.querySelector('.note-doc-editor');
         let lineEl = null;
         let blockIdx = -1;
+        const rawTarget = e.target && e.target.nodeType === 1 ? e.target : (e.target && e.target.parentElement ? e.target.parentElement : null);
         if (editor) {
-          lineEl = e.target && e.target.closest ? e.target.closest('.doc-line') : null;
-          if (!lineEl) return null;
           const allLines = Array.prototype.slice.call(editor.querySelectorAll('.doc-line'));
+          lineEl = rawTarget && rawTarget.closest ? rawTarget.closest('.doc-line') : null;
+          if (!lineEl && typeof e.clientY === 'number') {
+            let best = null;
+            let bestDist = Infinity;
+            for (let i = 0; i < allLines.length; i++) {
+              const r = allLines[i].getBoundingClientRect();
+              if (e.clientY >= r.top && e.clientY <= r.bottom) { best = allLines[i]; break; }
+              const dist = Math.min(Math.abs(e.clientY - r.top), Math.abs(e.clientY - r.bottom));
+              if (dist < bestDist) { bestDist = dist; best = allLines[i]; }
+            }
+            if (best && bestDist <= 36) lineEl = best;
+          }
+          if (!lineEl) return null;
           blockIdx = allLines.indexOf(lineEl);
         } else {
-          const row = e.target && e.target.closest ? e.target.closest('[data-view-block-idx]') : null;
+          const row = rawTarget && rawTarget.closest ? rawTarget.closest('[data-view-block-idx]') : null;
           if (!row) return null;
           blockIdx = parseInt(row.dataset.viewBlockIdx, 10);
           lineEl = row.querySelector('.note-text-view') || row;
@@ -13590,7 +13814,7 @@
 
       function scheduleRangeSelectOverlay() {
         if (!rangeSelectState.active) return;
-        if (rangeSelectRafId) cancelAnimationFrame(rangeSelectRafId);
+        if (rangeSelectRafId) return;
         rangeSelectRafId = requestAnimationFrame(() => {
           rangeSelectRafId = null;
           renderRangeSelectOverlay();
@@ -13898,9 +14122,13 @@
         const container = document.getElementById(cid);
         if (!container) return;
         const scope = cid === 'standalone-blocks' ? 'standalone' : 'daily';
+        let rsTouchStartX = 0;
+        let rsTouchStartY = 0;
+        let rsTouchStartTs = 0;
+        let rsTouchMoved = false;
+        let rsLastTouchTapTs = 0;
         container.addEventListener('pointerdown', (e) => {
           if (!rangeSelectState.active || rangeSelectState.scope !== scope) return;
-          // Stop focus/blur transitions while allowing scroll
           if (e.pointerType === 'mouse') {
             e.preventDefault();
             e.stopPropagation();
@@ -13913,8 +14141,35 @@
         }, true);
         container.addEventListener('touchstart', (e) => {
           if (!rangeSelectState.active || rangeSelectState.scope !== scope) return;
-          // Allow scroll by not preventing touchstart unconditionally; handle tap on click
+          if (e.touches && e.touches.length === 1) {
+            rsTouchStartX = e.touches[0].clientX;
+            rsTouchStartY = e.touches[0].clientY;
+            rsTouchStartTs = Date.now();
+            rsTouchMoved = false;
+          } else {
+            rsTouchMoved = true;
+          }
         }, { capture: true, passive: true });
+        container.addEventListener('touchmove', (e) => {
+          if (!rangeSelectState.active || rangeSelectState.scope !== scope || rsTouchMoved) return;
+          if (e.touches && e.touches.length === 1) {
+            if (Math.hypot(e.touches[0].clientX - rsTouchStartX, e.touches[0].clientY - rsTouchStartY) > 10) {
+              rsTouchMoved = true;
+            }
+          }
+        }, { capture: true, passive: true });
+        container.addEventListener('touchend', (e) => {
+          if (!rangeSelectState.active || rangeSelectState.scope !== scope) return;
+          if (rsTouchMoved || !e.changedTouches || e.changedTouches.length !== 1) return;
+          if (Date.now() - rsTouchStartTs > 500) return;
+          const t = e.changedTouches[0];
+          const fakeEv = { target: e.target, clientX: t.clientX, clientY: t.clientY, preventDefault: () => {}, stopPropagation: () => {} };
+          if (handleRangeTap(fakeEv)) {
+            rsLastTouchTapTs = Date.now();
+            e.preventDefault();
+            e.stopPropagation();
+          }
+        }, { capture: true, passive: false });
         function getWordSpanAtPoint(blocks, pt) {
           const b = blocks && blocks[pt.blockIdx];
           if (!b) return { start: pt, end: pt };
@@ -13946,12 +14201,10 @@
           return { start: { blockIdx: pt.blockIdx, offset: s }, end: { blockIdx: pt.blockIdx, offset: en } };
         }
 
-        container.addEventListener('click', (e) => {
-          if (!rangeSelectState.active || rangeSelectState.scope !== scope) return;
+        function handleRangeTap(e) {
+          if (!rangeSelectState.active || rangeSelectState.scope !== scope) return false;
           const pt = resolveRangePointFromEvent(container, scope, e);
-          if (!pt) return;
-          e.preventDefault();
-          e.stopPropagation();
+          if (!pt) return false;
           const blocks = getRangeSelectBlocks(scope);
           if (rangeSelectState.mode === 'word') {
             const span = getWordSpanAtPoint(blocks, pt);
@@ -14003,6 +14256,19 @@
             }
           }
           syncRangeSelectUI();
+          return true;
+        }
+        container.addEventListener('click', (e) => {
+          if (!rangeSelectState.active || rangeSelectState.scope !== scope) return;
+          if (Date.now() - rsLastTouchTapTs < 450) {
+            e.preventDefault();
+            e.stopPropagation();
+            return;
+          }
+          if (handleRangeTap(e)) {
+            e.preventDefault();
+            e.stopPropagation();
+          }
         }, true);
       });
 
