@@ -522,20 +522,25 @@
       -webkit-user-select: none !important;
     }
     .rs-float-btn {
-      width: 2rem;
-      height: 2rem;
+      position: fixed;
+      right: 16px;
+      bottom: 68px;
+      z-index: 66;
+      width: 2.5rem;
+      height: 2.5rem;
       padding: 0;
       display: inline-flex;
       align-items: center;
       justify-content: center;
       border-radius: 9999px;
-      background: color-mix(in srgb, var(--bg-surface) 58%, transparent);
-      border: 1px solid color-mix(in srgb, var(--border-color) 72%, transparent);
-      color: var(--text-primary);
-      backdrop-filter: blur(8px);
-      -webkit-backdrop-filter: blur(8px);
-      opacity: 0.78;
-      transition: opacity 0.15s ease, background 0.15s ease, border-color 0.15s ease;
+      background: color-mix(in srgb, var(--highlight-color, #468A9B) 24%, var(--bg-surface) 58%);
+      border: 1.5px solid color-mix(in srgb, var(--highlight-color, #468A9B) 72%, transparent);
+      color: var(--highlight-color, #468A9B);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.28);
+      opacity: 0.88;
+      transition: opacity 0.15s ease, background 0.15s ease, border-color 0.15s ease, transform 0.15s ease, bottom 0.15s ease;
     }
     .rs-float-btn:hover,
     .rs-float-btn:active,
@@ -543,16 +548,18 @@
       opacity: 1;
     }
     .rs-float-btn.rs-is-active {
-      background: color-mix(in srgb, var(--highlight-color, #468A9B) 34%, transparent);
+      background: color-mix(in srgb, var(--highlight-color, #468A9B) 42%, var(--bg-surface) 40%);
       border-color: var(--highlight-color, #468A9B);
+      box-shadow: 0 0 0 2px color-mix(in srgb, var(--highlight-color, #468A9B) 38%, transparent), 0 6px 18px rgba(0, 0, 0, 0.32);
     }
     html[data-tips="off"] .rs-float-btn .rs-btn-label {
       display: none;
     }
     html[data-tips="on"] .rs-float-btn {
       width: auto;
-      padding: 0 0.65rem;
-      gap: 0.3rem;
+      height: 2.25rem;
+      padding: 0 0.75rem;
+      gap: 0.35rem;
     }
     html[data-tips="off"] #range-select-hint {
       display: none;
@@ -569,6 +576,16 @@
       width: 2px;
       background: var(--highlight-color, #468A9B);
       border-radius: 1px;
+    }
+    #daily-notepad-actions > button,
+    #sa-note-actions > button {
+      padding: 0.25rem;
+    }
+    @media (min-width: 640px) {
+      #daily-notepad-actions > button,
+      #sa-note-actions > button {
+        padding: 0.375rem;
+      }
     }
     .note-scroll-bar-pinned {
       position: fixed !important;
@@ -1149,12 +1166,12 @@
 
     <!-- 2) BELOW CALENDAR: DAILY NOTEPAD -->
     <section id="daily-notepad-card" class="surface rounded-2xl overflow-visible flex flex-col">
-        <div id="daily-notepad-header" class="note-scroll-bar relative z-20 px-3 sm:px-4 py-3 border-b border-theme flex items-center justify-between gap-1.5 sm:gap-2">
+        <div id="daily-notepad-header" class="note-scroll-bar relative z-20 px-2.5 sm:px-4 py-2.5 sm:py-3 border-b border-theme flex flex-nowrap items-center justify-between gap-1 sm:gap-2 min-w-0">
           <div class="min-w-0 flex-1">
-            <h3 id="notepad-date-title" class="font-bold text-base sm:text-lg tracking-tight truncate">Thursday, Dec 24</h3>
+            <h3 id="notepad-date-title" class="font-bold text-sm sm:text-lg tracking-tight truncate">Thursday, Dec 24</h3>
           </div>
 
-          <div id="daily-notepad-actions" class="relative flex items-center justify-end gap-0.5 sm:gap-1 shrink-0 ml-auto">
+          <div id="daily-notepad-actions" class="relative flex flex-nowrap items-center justify-end gap-0 sm:gap-1 shrink-0 ml-auto">
             
             
             
@@ -1329,9 +1346,9 @@
           </div>
 
           <!-- Standalone Header -->
-          <div id="standalone-note-header" class="note-scroll-bar relative z-20 px-3 sm:px-4 py-2.5 border-b border-theme space-y-2">
-            <div class="flex flex-wrap items-center justify-between gap-1.5 sm:gap-2">
-              <div class="flex items-center gap-1.5 min-w-[150px] flex-1">
+          <div id="standalone-note-header" class="note-scroll-bar relative z-20 px-2.5 sm:px-4 py-2.5 border-b border-theme space-y-2">
+            <div class="flex flex-nowrap items-center justify-between gap-1 sm:gap-2 min-w-0">
+              <div class="flex items-center gap-1 min-w-0 flex-1">
                 <button id="btn-sa-mobile-back" type="button" class="md:hidden btn-ghost p-1.5 rounded-lg inline-flex items-center justify-center shrink-0" aria-label="Back to notes list" title="Back">
                   <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="chevron-left" class="lucide lucide-chevron-left w-4 h-4"><path d="m15 18-6-6 6-6"></path></svg>
                 </button>
@@ -1340,7 +1357,7 @@
                 </div>
               </div>
 
-              <div id="sa-note-actions" class="relative flex items-center gap-0.5 sm:gap-1 shrink-0 ml-auto">
+              <div id="sa-note-actions" class="relative flex flex-nowrap items-center gap-0 sm:gap-1 shrink-0 ml-auto">
                 <button id="btn-sa-color-toggle" type="button" class="btn-ghost p-1.5 rounded-lg inline-flex items-center justify-center shrink-0" title="Choose note color" aria-label="Choose note color">
                   <span id="sa-current-color-dot" class="w-4 h-4 rounded-full border border-white/25 shrink-0" style="background: rgb(0, 116, 144);"></span>
                 </button>
@@ -1517,17 +1534,19 @@
       <span>Redo</span>
       <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="redo-2" class="lucide lucide-redo-2 w-3.5 h-3.5"><path d="m15 14 5-5-5-5"></path><path d="M20 9H9.5A5.5 5.5 0 0 0 4 14.5A5.5 5.5 0 0 0 9.5 20H13"></path></svg>
     </button>
-    <span id="mobile-undo-select-sep" class="hidden w-px h-4" style="background: var(--border-color);"></span>
-    <button id="btn-floating-range-select" type="button" class="rs-float-btn text-xs font-semibold whitespace-nowrap hidden" aria-label="Select" title="Character selector (Copy, Cut, Paste, Type over)">
-      <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-3.5 h-3.5 shrink-0" style="color: var(--accent);"><path d="M5 3a2 2 0 0 0-2 2"></path><path d="M19 3a2 2 0 0 1 2 2"></path><path d="M21 19a2 2 0 0 1-2 2"></path><path d="M5 21a2 2 0 0 1-2-2"></path><path d="M9 3h1"></path><path d="M9 21h1"></path><path d="M14 3h1"></path><path d="M14 21h1"></path><path d="M3 9v1"></path><path d="M21 9v1"></path><path d="M3 14v1"></path><path d="M21 14v1"></path></svg>
-      <span class="rs-btn-label">Select</span>
-    </button>
+
     <span id="mobile-undo-make-event-sep" class="hidden w-px h-4" style="background: var(--border-color);"></span>
     <button id="btn-selection-make-event" type="button" class="btn-accent px-3 py-1.5 rounded-full text-xs font-bold inline-flex items-center gap-1.5 whitespace-nowrap hidden">
       <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" class="w-3.5 h-3.5"><path d="M5 12h14"></path><path d="M12 5v14"></path></svg>
       <span>Make Event</span>
     </button>
   </div>
+
+  <!-- Standalone Floating Character Selector Button (always visible in edit & view modes) -->
+  <button id="btn-floating-range-select" type="button" class="rs-float-btn text-xs font-semibold whitespace-nowrap hidden" aria-label="Select" title="Character selector (Copy, Cut, Paste, Type over)">
+    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4 shrink-0"><path d="M5 3a2 2 0 0 0-2 2"></path><path d="M19 3a2 2 0 0 1 2 2"></path><path d="M21 19a2 2 0 0 1-2 2"></path><path d="M5 21a2 2 0 0 1-2-2"></path><path d="M9 3h1"></path><path d="M9 21h1"></path><path d="M14 3h1"></path><path d="M14 21h1"></path><path d="M3 9v1"></path><path d="M21 9v1"></path><path d="M3 14v1"></path><path d="M21 14v1"></path></svg>
+    <span class="rs-btn-label">Select</span>
+  </button>
 
   <!-- HEADER COLOR FILTER POPOVER (CALENDAR & NOTEPADS) -->
   <div id="sa-color-filter-popover" class="hidden fixed top-20 left-1/2 -translate-x-1/2 z-40 surface rounded-2xl p-3.5 w-[min(92vw,360px)] space-y-2.5 shadow-2xl border border-theme">
@@ -2119,7 +2138,7 @@
       </div>
 
       <div class="flex items-center justify-between pt-3 border-t border-theme">
-        <span id="app-version-badge" class="text-xs font-semibold text-mut select-none">Version v2.25</span>
+        <span id="app-version-badge" class="text-xs font-semibold text-mut select-none">Version v2.27</span>
         <button data-close-modal="modal-settings" type="button" class="btn-accent px-4 py-2 rounded-xl text-xs font-semibold">Done</button>
       </div>
     </div>
@@ -2264,7 +2283,9 @@
     <button id="btn-range-copy" type="button" class="btn-soft px-2.5 py-1 rounded-full text-[11px] font-semibold hidden">Copy</button>
     <button id="btn-range-cut" type="button" class="btn-accent px-2.5 py-1 rounded-full text-[11px] font-semibold hidden">Cut</button>
     <button id="btn-range-paste" type="button" class="btn-soft px-2.5 py-1 rounded-full text-[11px] font-semibold hidden">Paste</button>
-    <button id="btn-range-delete" type="button" class="btn-ghost px-2 py-1 rounded-full text-[11px] font-semibold text-red-400 hidden">Del</button>
+    <button id="btn-range-delete" type="button" class="btn-ghost p-1.5 rounded-full text-red-400 inline-flex items-center justify-center hidden" aria-label="Delete" title="Delete selection">
+      <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-3.5 h-3.5"><path d="M3 6h18"></path><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"></path><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"></path><line x1="10" x2="10" y1="11" y2="17"></line><line x1="14" x2="14" y1="11" y2="17"></line></svg>
+    </button>
     <button id="btn-range-cancel" type="button" class="btn-ghost px-2 py-1 rounded-full text-[11px] font-semibold text-sec">Cancel</button>
   </div>
 
@@ -3247,10 +3268,15 @@
         if (redoBtn) redoBtn.classList.toggle('hidden', !editingActive);
         if (urSep) urSep.classList.toggle('hidden', !editingActive);
         const selBtn = document.getElementById('btn-floating-range-select');
-        const selSep = document.getElementById('mobile-undo-select-sep');
-        const showSelectBtn = editingActive && !editingTemplate;
-        if (selBtn) selBtn.classList.toggle('hidden', !showSelectBtn);
-        if (selSep) selSep.classList.toggle('hidden', !showSelectBtn);
+        const isMobileWidth = (window.innerWidth || 0) < 768;
+        const onDailyNote = state.activeView === 'calendar';
+        const onStandaloneNote = state.activeView === 'notepads' && (!isMobileWidth || mobileNotepadsPane === 'editor');
+        const hasOpenStandalone = onStandaloneNote && typeof getActiveStandaloneNote === 'function' && !!getActiveStandaloneNote();
+        const showSelectBtn = !editingTemplate && (onDailyNote || hasOpenStandalone);
+        if (selBtn) {
+          selBtn.classList.toggle('hidden', !showSelectBtn);
+          selBtn.style.bottom = `${kb.bottomPx}px`;
+        }
         if (meSep) meSep.classList.toggle('hidden', !(editingActive && makeEventVisible));
         if (!editingActive && !makeEventVisible) {
           bar.classList.add('hidden');
