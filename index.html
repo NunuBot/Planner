@@ -514,6 +514,73 @@
     html[data-tips="off"] .doc-line[data-type="toggle_end"] {
       gap: 0;
     }
+    .doc-line[data-type="group_end"] {
+      position: relative;
+      min-height: 18px;
+      padding: 0 4px;
+      color: transparent;
+      caret-color: var(--highlight-color, #468A9B);
+      background: transparent !important;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .doc-line[data-type="group_end"]::before {
+      content: '';
+      flex: 1;
+      border-top: 1px dotted color-mix(in srgb, var(--text-muted) 45%, transparent);
+    }
+    .doc-line[data-type="group_end"]::after {
+      content: 'end group';
+      font-size: 9px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--text-mut, #888);
+      opacity: 0.75;
+      user-select: none;
+      pointer-events: none;
+      padding: 0 2px;
+      white-space: nowrap;
+    }
+    html[data-tips="off"] .doc-line[data-type="group_end"]::after {
+      display: none;
+    }
+    html[data-tips="off"] .doc-line[data-type="group_end"] {
+      gap: 0;
+    }
+    .doc-line:not([data-type="divider"]):not([data-type="toggle_end"]):not([data-type="group_end"]) {
+      letter-spacing: normal;
+    }
+    #modal-event select {
+      -webkit-appearance: none;
+      appearance: none;
+      padding-right: 2.25rem;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%239ca3af' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 0.75rem center;
+      background-size: 1rem 1rem;
+    }
+    #modal-event input[type="date"] {
+      color-scheme: dark;
+    }
+    html[data-theme="light"] #modal-event input[type="date"],
+    html[data-theme="paper"] #modal-event input[type="date"],
+    html[data-theme="cream"] #modal-event input[type="date"],
+    html[data-theme="sage"] #modal-event input[type="date"],
+    html[data-theme="sand"] #modal-event input[type="date"],
+    html[data-theme="latte"] #modal-event input[type="date"] {
+      color-scheme: light;
+    }
+    #modal-event input[type="date"]::-webkit-calendar-picker-indicator {
+      cursor: pointer;
+      opacity: 0.9;
+    }
+    .check-box.cb-lingering {
+      transform: scale(0.86);
+      opacity: 0.75;
+      transition: transform 0.16s ease, opacity 0.16s ease;
+    }
     .range-select-active-row {
       background: color-mix(in srgb, var(--highlight-color, #468A9B) 26%, transparent) !important;
       box-shadow: inset 3px 0 0 var(--highlight-color, #468A9B);
@@ -1661,7 +1728,7 @@
       </div>
       <div class="space-y-3">
         <div>
-          <label class="block text-xs font-semibold text-sec mb-1" for="event-title-input">Event or Appointment</label>
+          <label class="block text-xs font-semibold text-sec mb-1" for="event-title-input">Event</label>
           <input id="event-title-input" type="text" class="w-full px-3 py-2 rounded-xl border border-theme subtle-bg text-main text-sm outline-none focus:ring-2">
         </div>
         <div class="grid grid-cols-2 gap-3">
@@ -2062,6 +2129,16 @@ Grouped item
             <button id="btn-show-selector-show" type="button" class="px-2.5 py-1 rounded-lg text-xs font-semibold btn-accent">Show</button>
           </div>
         </div>
+        <div class="flex items-center justify-between pt-2 border-t border-theme">
+          <div>
+            <p class="text-xs font-semibold text-main">Checkbox Haptics</p>
+            <p class="text-[11px] text-mut">Subtle vibration when checking boxes (Android)</p>
+          </div>
+          <div class="flex items-center gap-1 subtle-bg p-1 rounded-xl border border-theme shrink-0">
+            <button id="btn-haptic-off" type="button" class="px-2.5 py-1 rounded-lg text-xs font-semibold text-sec">Off</button>
+            <button id="btn-haptic-on" type="button" class="px-2.5 py-1 rounded-lg text-xs font-semibold btn-accent">On</button>
+          </div>
+        </div>
       </section>
 
       <!-- Section 3: Calendar -->
@@ -2198,7 +2275,7 @@ Grouped item
       </div>
 
       <div class="flex items-center justify-between pt-3 border-t border-theme">
-        <span id="app-version-badge" class="text-xs font-semibold text-mut select-none">Version v2.37</span>
+        <span id="app-version-badge" class="text-xs font-semibold text-mut select-none">Version v2.38</span>
         <button data-close-modal="modal-settings" type="button" class="btn-accent px-4 py-2 rounded-xl text-xs font-semibold">Done</button>
       </div>
     </div>
@@ -2669,7 +2746,9 @@ Grouped item
           s.weeklyTemplates = def.weeklyTemplates;
           s.activeWeeklyTemplateId = s.weeklyTemplates[0].id;
         }
-        if (!s.calendarMode) s.calendarMode = 'week';
+        if (raw && typeof raw.calendarMode === 'string' && (raw.calendarMode === 'week' || raw.calendarMode === 'month')) s.calendarMode = raw.calendarMode;
+        else if (!s.calendarMode) s.calendarMode = 'week';
+        if (raw && typeof raw.calendarMinimized === 'boolean') s.calendarMinimized = raw.calendarMinimized;
         if (!s.activeView) s.activeView = 'calendar';
         return s;
       }
@@ -5219,8 +5298,8 @@ Grouped item
           const type = el.dataset.type || 'text';
           const checked = el.dataset.checked === 'true';
           const id = el.dataset.blockId || uid();
-          const groupId = (type !== 'divider' && type !== 'toggle_end' && el.dataset.groupId) ? el.dataset.groupId : '';
-          const rawText = (type === 'divider' || type === 'toggle_end') ? '' : extractDocLineRawText(el);
+          const groupId = (type !== 'divider' && type !== 'toggle_end' && type !== 'group_end' && el.dataset.groupId) ? el.dataset.groupId : '';
+          const rawText = (type === 'divider' || type === 'toggle_end' || type === 'group_end') ? '' : extractDocLineRawText(el);
           const prevBlk = nextBlocks.length > 0 ? nextBlocks[nextBlocks.length - 1] : null;
           if (type === 'text' && prevBlk && prevBlk.type === 'text' && (prevBlk.groupId || '') === groupId && !!prevBlk.checked === (groupId ? checked : false)) {
             prevBlk.text += '\n' + rawText;
@@ -5333,6 +5412,9 @@ Grouped item
               if (typeof window.__toggleViewHide !== 'undefined') window.__toggleViewHide = false;
               return;
             }
+            if (block.type === 'group_end') {
+              return;
+            }
             if (block.type === 'divider') {
               row.className = 'note-divider-row flex items-center gap-2 px-1 py-2 rounded-lg';
               const selSpan = document.createElement('span');
@@ -5361,14 +5443,13 @@ Grouped item
               cb.innerHTML = block.checked
                 ? '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>'
                 : '';
-              cb.addEventListener('click', (e) => {
-                e.stopPropagation();
+              bindCheckboxLinger(cb, () => {
                 const savedScrollY = window.scrollY || 0;
                 const savedScrollX = window.scrollX || 0;
                 const nextChecked = !block.checked;
                 if (block.groupId) {
                   blocks.forEach(b => {
-                    if (b.type !== 'divider' && b.groupId === block.groupId) b.checked = nextChecked;
+                    if (b.type !== 'divider' && b.type !== 'group_end' && b.groupId === block.groupId) b.checked = nextChecked;
                   });
                 } else {
                   block.checked = nextChecked;
@@ -5640,12 +5721,39 @@ Grouped item
             if (!isFullLine && type !== 'divider') {
               return { plain: selectedText, blocks: [{ type: 'text', text: selectedText, checked: false }], isPartialInline: true };
             }
+            if (type === 'toggle') {
+              const sIdx = allLines.indexOf(startLine);
+              const tBlocks = [];
+              for (let i = sIdx; i < allLines.length; i++) {
+                const ln = allLines[i];
+                const lt = ln.dataset.type || 'text';
+                if (i > sIdx && (lt === 'toggle' || lt === 'heading' || lt === 'divider')) break;
+                const txt = (lt === 'divider' || lt === 'toggle_end' || lt === 'group_end') ? '' : (ln.textContent || '').replace(/\u00a0/g, ' ');
+                const obj = { type: lt, text: txt, checked: ln.dataset.checked === 'true' };
+                if (lt === 'toggle') obj.collapsed = true;
+                tBlocks.push(obj);
+                if (i > sIdx && lt === 'toggle_end') break;
+              }
+              const mdLines = tBlocks.map(b =>
+                b.type === 'divider' ? '---'
+                : b.type === 'toggle_end' ? '<'
+                : b.type === 'group_end' ? ']['
+                : b.type === 'toggle' ? `> ${b.text}`
+                : b.type === 'heading' ? `### ${b.text}`
+                : b.type === 'checkbox' ? `- [${b.checked ? 'x' : ' '}] ${b.text}`
+                : b.type === 'bullet' ? `* ${b.text}`
+                : b.text
+              );
+              return { plain: mdLines.join('\n'), blocks: tBlocks, isPartialInline: false };
+            }
             const item = {
               type,
-              text: type === 'divider' ? '' : selectedText,
+              text: (type === 'divider' || type === 'toggle_end' || type === 'group_end') ? '' : selectedText,
               checked: startLine.dataset.checked === 'true'
             };
             const md = item.type === 'divider' ? '---'
+              : item.type === 'toggle_end' ? '<'
+              : item.type === 'group_end' ? ']['
               : item.type === 'heading' ? `### ${item.text}`
               : item.type === 'checkbox' ? `- [${item.checked ? 'x' : ' '}] ${item.text}`
               : item.type === 'bullet' ? `* ${item.text}`
@@ -5660,8 +5768,8 @@ Grouped item
             const type = line.dataset.type || 'text';
             const checked = line.dataset.checked === 'true';
             const fullText = (line.textContent || '').replace(/\u00a0/g, ' ');
-            if (type === 'divider') {
-              selectedBlocks.push({ type: 'divider', text: '', checked: false });
+            if (type === 'divider' || type === 'toggle_end' || type === 'group_end') {
+              selectedBlocks.push({ type, text: '', checked: false });
               return;
             }
             let sOff = 0;
@@ -5669,14 +5777,18 @@ Grouped item
             if (line === startLine) sOff = getOffsetWithinLine(line, range.startContainer, range.startOffset);
             if (line === endLine) eOff = getOffsetWithinLine(line, range.endContainer, range.endOffset);
             const slice = fullText.slice(sOff, eOff);
-            // If selection ends at offset 0 of the trailing line, skip that untouched trailing line
             if (line === endLine && eOff === 0 && selectedBlocks.length > 0) return;
-            selectedBlocks.push({ type, text: slice, checked });
+            const obj = { type, text: slice, checked };
+            if (type === 'toggle') obj.collapsed = true;
+            selectedBlocks.push(obj);
           });
 
           if (selectedBlocks.length === 0) return null;
           const plainLines = selectedBlocks.map(b => {
             if (b.type === 'divider') return '---';
+            if (b.type === 'toggle_end') return '<';
+            if (b.type === 'group_end') return '][';
+            if (b.type === 'toggle') return `> ${b.text}`;
             if (b.type === 'heading') return `### ${b.text}`;
             if (b.type === 'checkbox') return `- [${b.checked ? 'x' : ' '}] ${b.text}`;
             if (b.type === 'bullet') return `* ${b.text}`;
@@ -5693,7 +5805,10 @@ Grouped item
           if (/^\s*<\s*$/.test(line)) {
             return { type: 'toggle_end', text: '', checked: false };
           }
-          const tMatch = line.match(/^\s*>\s+(.*)$/);
+          if (/^\s*\]\[\s*$/.test(line)) {
+            return { type: 'group_end', text: '', checked: false };
+          }
+          const tMatch = line.match(/^\s*(?:>|▸|▾)\s+(.*)$/);
           if (tMatch) {
             return { type: 'toggle', text: tMatch[1], checked: false, collapsed: true };
           }
@@ -5706,9 +5821,9 @@ Grouped item
             const mark = (cbMatch[1] || '').toLowerCase();
             return { type: 'checkbox', text: cbMatch[2], checked: mark === 'x' || mark === '✓' || mark === '✔' };
           }
-          const bMatch = line.match(/^\s*[*•◦▪‣]\s+(.*)$/);
+          const bMatch = line.match(/^\s*(?:[*•◦▪‣]\s+)+(.*)$/);
           if (bMatch) {
-            return { type: 'bullet', text: bMatch[1], checked: false };
+            return { type: 'bullet', text: bMatch[1].replace(/^[*•◦▪‣]\s+/, ''), checked: false };
           }
           if (/^\s*[*•◦▪‣]\s*$/.test(line)) {
             return { type: 'bullet', text: '', checked: false };
@@ -5752,16 +5867,26 @@ Grouped item
           const sel = window.getSelection();
           if (sel && sel.rangeCount > 0) {
             const range = sel.getRangeAt(0);
-            const dividersToRemove = Array.from(editorEl.querySelectorAll('.doc-line[data-type="divider"], .doc-line[data-type="toggle_end"]'))
+            const specialToRemove = Array.from(editorEl.querySelectorAll('.doc-line[data-type="divider"], .doc-line[data-type="toggle_end"], .doc-line[data-type="group_end"]'))
+              .filter(line => {
+                try { return range.intersectsNode(line); } catch (err) { return false; }
+              });
+            const emptyBulletsToRemove = Array.from(editorEl.querySelectorAll('.doc-line[data-type="bullet"]'))
               .filter(line => {
                 try { return range.intersectsNode(line); } catch (err) { return false; }
               });
             range.deleteContents();
-            dividersToRemove.forEach(line => {
+            specialToRemove.forEach(line => {
               if (line.parentNode === editorEl) line.remove();
+            });
+            emptyBulletsToRemove.forEach(line => {
+              if (line.parentNode === editorEl && !(line.textContent || '').replace(/\u200b|\u00a0/g, '').trim()) {
+                line.remove();
+              }
             });
           }
           normalizeDocEditorChildren(editorEl);
+          applyToggleVisibilityInEditor(editorEl);
           serializeDocEditorIntoBlocks(editorEl, blocks, scope);
           updateCurrentToolbarState();
           recordUndoPoint();
@@ -5910,6 +6035,7 @@ Grouped item
           }
 
           normalizeDocEditorChildren(editorEl);
+          applyToggleVisibilityInEditor(editorEl);
           serializeDocEditorIntoBlocks(editorEl, blocks, scope);
           updateCurrentToolbarState();
           recordUndoPoint();
@@ -5934,7 +6060,42 @@ Grouped item
           const line = getLineElFromNode(editorEl, sel.anchorNode);
           if (!line) return false;
           const type = line.dataset.type || 'text';
-          if (type !== 'text' && type !== 'divider' && getCaretOffsetInLine(line) === 0) {
+          const caretAtStart = getCaretOffsetInLine(line) === 0;
+          if (caretAtStart && (type === 'divider' || type === 'toggle_end' || type === 'group_end')) {
+            e.preventDefault();
+            const prev = line.previousElementSibling;
+            const next = line.nextElementSibling;
+            line.remove();
+            if (editorEl.children.length === 0) {
+              const emptyL = createDocLineEl('text', '', false, uid());
+              editorEl.appendChild(emptyL);
+              setCaretInLine(emptyL, 0);
+            } else if (prev) {
+              setCaretInLine(prev, (prev.dataset.type === 'divider' || prev.dataset.type === 'toggle_end' || prev.dataset.type === 'group_end') ? 0 : (prev.textContent || '').length);
+            } else if (next) {
+              setCaretInLine(next, 0);
+            }
+            applyToggleVisibilityInEditor(editorEl);
+            serializeDocEditorIntoBlocks(editorEl, blocks, scope);
+            recordUndoPoint();
+            saveState();
+            return true;
+          }
+          if (caretAtStart && type === 'text') {
+            const prev = line.previousElementSibling;
+            const prevType = prev ? (prev.dataset.type || 'text') : '';
+            if (prev && (prevType === 'divider' || prevType === 'toggle_end' || prevType === 'group_end')) {
+              e.preventDefault();
+              prev.remove();
+              setCaretInLine(line, 0);
+              applyToggleVisibilityInEditor(editorEl);
+              serializeDocEditorIntoBlocks(editorEl, blocks, scope);
+              recordUndoPoint();
+              saveState();
+              return true;
+            }
+          }
+          if (type !== 'text' && type !== 'divider' && caretAtStart) {
             e.preventDefault();
             line.dataset.type = 'text';
             line.dataset.checked = 'false';
@@ -6212,9 +6373,13 @@ Grouped item
                   let cbIdx = -1;
                   for (let i = curIdx - 1; i >= 0; i--) {
                     const prevL = allLines[i];
-                    if (prevL.dataset.type === 'divider') break;
+                    if (prevL.dataset.type === 'divider' || prevL.dataset.type === 'group_end' || prevL.dataset.type === 'toggle_end') break;
                     if (prevL.dataset.type === 'checkbox') { cbIdx = i; break; }
                   }
+                  curLine.dataset.type = 'group_end';
+                  curLine.textContent = '';
+                  delete curLine.dataset.groupId;
+                  curLine.style.removeProperty('--group-color');
                   if (cbIdx >= 0) {
                     const cbLine = allLines[cbIdx];
                     const grpId = cbLine.dataset.groupId || ('grp_' + uid());
@@ -6222,23 +6387,17 @@ Grouped item
                     let count = 0;
                     for (let i = cbIdx; i < curIdx; i++) {
                       const ln = allLines[i];
-                      if (ln.dataset.type === 'divider') continue;
+                      if (ln.dataset.type === 'divider' || ln.dataset.type === 'group_end' || ln.dataset.type === 'toggle_end') continue;
                       ln.dataset.groupId = grpId;
                       ln.dataset.checked = syncedChecked;
                       count++;
                     }
-                    if (rest) curLine.textContent = rest;
-                    else curLine.innerHTML = '<br>';
-                    delete curLine.dataset.groupId;
-                    curLine.style.removeProperty('--group-color');
-                    setCaretInLine(curLine, 0);
-                    recordUndoPoint();
                     showToast(`Grouped ${count} items`);
-                  } else {
-                    if (rest) curLine.textContent = rest;
-                    else curLine.innerHTML = '<br>';
-                    setCaretInLine(curLine, 0);
                   }
+                  const nextTxt = createDocLineEl('text', rest, false, uid());
+                  curLine.after(nextTxt);
+                  setCaretInLine(nextTxt, 0);
+                  recordUndoPoint();
                 } else if (/^<\s/.test(txt)) {
                   const rest = txt.replace(/^<\s/, '');
                   curLine.dataset.type = 'toggle_end';
@@ -6319,6 +6478,68 @@ Grouped item
       }
 
       // Click outside note finishes & saves editing (ignoring clicks on the Undo/Redo bar!)
+      function triggerHaptic(ms = 18) {
+        try {
+          if (state.settings && state.settings.hapticFeedback === false) return;
+          if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
+            navigator.vibrate(ms);
+          }
+        } catch (err) {}
+      }
+
+      function bindCheckboxLinger(cbEl, onToggle) {
+        if (!cbEl) return;
+        let lingerTimer = null;
+        let startX = 0;
+        let startY = 0;
+        let fired = false;
+        let lastTouchFireTs = 0;
+        const clear = () => {
+          if (lingerTimer) { clearTimeout(lingerTimer); lingerTimer = null; }
+          cbEl.classList.remove('cb-lingering');
+        };
+        cbEl.addEventListener('touchstart', (e) => {
+          if (!e.touches || e.touches.length !== 1) return;
+          e.stopPropagation();
+          fired = false;
+          startX = e.touches[0].clientX;
+          startY = e.touches[0].clientY;
+          cbEl.classList.add('cb-lingering');
+          clearTimeout(lingerTimer);
+          lingerTimer = setTimeout(() => {
+            lingerTimer = null;
+            fired = true;
+            lastTouchFireTs = Date.now();
+            cbEl.classList.remove('cb-lingering');
+            triggerHaptic(18);
+            onToggle(e);
+          }, 210);
+        }, { passive: true });
+        cbEl.addEventListener('touchmove', (e) => {
+          if (!lingerTimer || !e.touches || e.touches.length !== 1) return;
+          if (Math.hypot(e.touches[0].clientX - startX, e.touches[0].clientY - startY) > 8) {
+            clear();
+          }
+        }, { passive: true });
+        cbEl.addEventListener('touchend', (e) => {
+          if (fired) {
+            e.preventDefault();
+            e.stopPropagation();
+          }
+          clear();
+        }, { passive: false });
+        cbEl.addEventListener('touchcancel', clear, { passive: true });
+        cbEl.addEventListener('click', (e) => {
+          e.stopPropagation();
+          if (Date.now() - lastTouchFireTs < 450) {
+            e.preventDefault();
+            return;
+          }
+          triggerHaptic(18);
+          onToggle(e);
+        });
+      }
+
       function preserveScrollAfterRender(savedY, savedX) {
         const restore = () => {
           try { window.scrollTo({ left: savedX || 0, top: savedY, behavior: 'instant' }); }
@@ -6994,11 +7215,12 @@ Grouped item
               const grpId = 'grp_' + uid();
               const syncedChecked = !!out[lastCbIdx].checked;
               for (let i = lastCbIdx; i < out.length; i++) {
-                if (out[i].type === 'divider') continue;
+                if (out[i].type === 'divider' || out[i].type === 'group_end' || out[i].type === 'toggle_end') continue;
                 out[i].groupId = grpId;
                 out[i].checked = syncedChecked;
               }
             }
+            out.push({ id: uid(), type: 'group_end', text: '', checked: false });
             lastCbIdx = -1;
             if (m && m[1]) {
               out.push({ id: uid(), type: 'text', text: m[1], checked: false });
@@ -8400,7 +8622,19 @@ Grouped item
           if (state.noteFolders.length > 0) {
             const foldersWrap = document.createElement('div');
             foldersWrap.className = 'space-y-3 mb-3';
-            state.noteFolders.forEach(folder => {
+            const sortedFolders = state.noteFolders.slice().sort((a, b) => {
+              const maxForFolder = (fld) => {
+                const inside = state.standaloneNotes.filter(n => n.folderId === fld.id);
+                if (inside.length > 0) {
+                  return Math.max(...inside.map(n => getUpdatedMs(n)));
+                }
+                const fIso = fld.updatedAt || fld.createdAt || '';
+                const t = fIso ? Date.parse(fIso) : 0;
+                return isNaN(t) ? 0 : t;
+              };
+              return maxForFolder(b) - maxForFolder(a);
+            });
+            sortedFolders.forEach(folder => {
               const folderNotes = sortNotesList(filtered.filter(n => n.folderId === folder.id));
               if (standaloneColorFilter !== 'all' && folderNotes.length === 0) return;
 
@@ -8719,8 +8953,9 @@ Grouped item
             if (blk.checked) {
               chk.innerHTML = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>';
             }
-            chk.addEventListener('click', (e) => {
-              e.stopPropagation();
+            bindCheckboxLinger(chk, () => {
+              const savedScrollY = window.scrollY || 0;
+              const savedScrollX = window.scrollX || 0;
               blk.checked = !blk.checked;
               if (activeNote.autoSortChecked) {
                 activeNote.blocks = activeNote.blocks.filter(b => !b.checked).concat(activeNote.blocks.filter(b => !!b.checked));
@@ -8732,6 +8967,7 @@ Grouped item
               if (typeof isNoteFindBarOpen === 'function' && isNoteFindBarOpen()) {
                 syncNoteFindMatches(false);
               }
+              preserveScrollAfterRender(savedScrollY, savedScrollX);
             });
 
             const txt = document.createElement('div');
@@ -8909,8 +9145,9 @@ Grouped item
           if (blk.checked) {
             chk.innerHTML = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>';
           }
-          chk.addEventListener('click', (e) => {
-            e.stopPropagation();
+          bindCheckboxLinger(chk, () => {
+            const savedScrollY = window.scrollY || 0;
+            const savedScrollX = window.scrollX || 0;
             blk.checked = !blk.checked;
             if (activeNote.autoSortChecked) {
               activeNote.blocks = activeNote.blocks.filter(b => !b.checked).concat(activeNote.blocks.filter(b => !!b.checked));
@@ -8919,6 +9156,7 @@ Grouped item
             recordUndoPoint();
             saveState();
             renderStandaloneView();
+            preserveScrollAfterRender(savedScrollY, savedScrollX);
           });
 
           // Text input
@@ -10278,6 +10516,12 @@ Grouped item
         const ssShow = document.getElementById('btn-show-selector-show');
         if (ssHide) ssHide.className = `px-2.5 py-1 rounded-lg text-xs font-semibold ${!showSelOn ? 'btn-accent' : 'text-sec'}`;
         if (ssShow) ssShow.className = `px-2.5 py-1 rounded-lg text-xs font-semibold ${showSelOn ? 'btn-accent' : 'text-sec'}`;
+
+        const hapticOn = s.hapticFeedback !== false;
+        const hOff = document.getElementById('btn-haptic-off');
+        const hOn = document.getElementById('btn-haptic-on');
+        if (hOff) hOff.className = `px-2.5 py-1 rounded-lg text-xs font-semibold ${!hapticOn ? 'btn-accent' : 'text-sec'}`;
+        if (hOn) hOn.className = `px-2.5 py-1 rounded-lg text-xs font-semibold ${hapticOn ? 'btn-accent' : 'text-sec'}`;
 
         const calSz = (s.calendarSize === 'compact' || s.calendarSize === 'large') ? s.calendarSize : 'default';
         ['compact', 'default', 'large'].forEach(sz => {
@@ -12966,6 +13210,23 @@ Grouped item
           positionMobileUndoBar();
         });
       }
+      const btnHapticOff = document.getElementById('btn-haptic-off');
+      const btnHapticOn = document.getElementById('btn-haptic-on');
+      if (btnHapticOff) {
+        btnHapticOff.addEventListener('click', () => {
+          state.settings.hapticFeedback = false;
+          saveState();
+          renderAppearanceModal();
+        });
+      }
+      if (btnHapticOn) {
+        btnHapticOn.addEventListener('click', () => {
+          state.settings.hapticFeedback = true;
+          saveState();
+          renderAppearanceModal();
+          triggerHaptic(18);
+        });
+      }
       ['off', 'dots', 'lined'].forEach(mode => {
         const b = document.getElementById('btn-note-texture-' + mode);
         if (b) {
@@ -13475,6 +13736,7 @@ Grouped item
         if (!b) return '';
         if (b.type === 'divider') return '---';
         if (b.type === 'toggle_end') return '< ';
+        if (b.type === 'group_end') return '][ ';
         return b.text || '';
       }
 
@@ -13482,6 +13744,7 @@ Grouped item
         if (!b) return '';
         if (b.type === 'divider') return '---';
         if (b.type === 'toggle_end') return '< ';
+        if (b.type === 'group_end') return '][ ';
         if (b.type === 'heading') return '# ' + (b.text || '');
         if (b.type === 'bullet') return '* ' + (b.text || '');
         if (b.type === 'toggle') return '> ' + (b.text || '');
@@ -13916,6 +14179,18 @@ Grouped item
           if (!b) return '';
           if (b.type === 'divider') return '---';
           if (b.type === 'toggle_end') return '< ';
+          if (b.type === 'group_end') return '][ ';
+          if (b.type === 'toggle') {
+            const parts = [formatBlockForClipboard(b)];
+            for (let i = lo.blockIdx + 1; i < blocks.length; i++) {
+              const nb = blocks[i];
+              if (!nb) continue;
+              if (nb.type === 'toggle' || nb.type === 'heading' || nb.type === 'divider') break;
+              parts.push(formatBlockForClipboard(nb));
+              if (nb.type === 'toggle_end') break;
+            }
+            return parts.join('\n');
+          }
           const raw = b.text || '';
           const [es, ee] = expandLinkOffsets(raw, lo.offset, hi.offset);
           if (es === 0 && ee >= raw.length) {
