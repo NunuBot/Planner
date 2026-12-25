@@ -515,10 +515,72 @@
       box-shadow: inset 3px 0 0 var(--highlight-color, #468A9B);
       border-radius: 0.5rem;
     }
-    .range-select-mode [data-view-block-idx] {
-      cursor: pointer !important;
+    .range-select-mode [data-view-block-idx],
+    .range-select-mode .doc-line {
+      cursor: crosshair !important;
       user-select: none !important;
       -webkit-user-select: none !important;
+    }
+    .rs-float-btn {
+      width: 2rem;
+      height: 2rem;
+      padding: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 9999px;
+      background: color-mix(in srgb, var(--bg-surface) 58%, transparent);
+      border: 1px solid color-mix(in srgb, var(--border-color) 72%, transparent);
+      color: var(--text-primary);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      opacity: 0.78;
+      transition: opacity 0.15s ease, background 0.15s ease, border-color 0.15s ease;
+    }
+    .rs-float-btn:hover,
+    .rs-float-btn:active,
+    .rs-float-btn.rs-is-active {
+      opacity: 1;
+    }
+    .rs-float-btn.rs-is-active {
+      background: color-mix(in srgb, var(--highlight-color, #468A9B) 34%, transparent);
+      border-color: var(--highlight-color, #468A9B);
+    }
+    html[data-tips="off"] .rs-float-btn .rs-btn-label {
+      display: none;
+    }
+    html[data-tips="on"] .rs-float-btn {
+      width: auto;
+      padding: 0 0.65rem;
+      gap: 0.3rem;
+    }
+    html[data-tips="off"] #range-select-hint {
+      display: none;
+    }
+    .rs-char-hl {
+      position: fixed;
+      pointer-events: none;
+      background: color-mix(in srgb, var(--highlight-color, #468A9B) 34%, transparent);
+      border-radius: 2px;
+    }
+    .rs-char-caret {
+      position: fixed;
+      pointer-events: none;
+      width: 2px;
+      background: var(--highlight-color, #468A9B);
+      border-radius: 1px;
+    }
+    .note-scroll-bar-pinned {
+      position: fixed !important;
+      z-index: 26 !important;
+      background: var(--bg-surface) !important;
+      border-bottom: 1px solid var(--border-color) !important;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.24);
+      animation: noteBarSlideDown 0.16s ease-out;
+    }
+    @keyframes noteBarSlideDown {
+      from { opacity: 0.7; transform: translateY(-100%); }
+      to { opacity: 1; transform: translateY(0); }
     }
     @keyframes tplDiffPulseAnim {
       0% { background-color: color-mix(in srgb, var(--highlight-color, #468A9B) 62%, transparent); }
@@ -1087,7 +1149,7 @@
 
     <!-- 2) BELOW CALENDAR: DAILY NOTEPAD -->
     <section id="daily-notepad-card" class="surface rounded-2xl overflow-visible flex flex-col">
-        <div id="daily-notepad-header" class="relative z-20 px-3 sm:px-4 py-3 border-b border-theme flex items-center justify-between gap-1.5 sm:gap-2">
+        <div id="daily-notepad-header" class="note-scroll-bar relative z-20 px-3 sm:px-4 py-3 border-b border-theme flex items-center justify-between gap-1.5 sm:gap-2">
           <div class="min-w-0 flex-1">
             <h3 id="notepad-date-title" class="font-bold text-base sm:text-lg tracking-tight truncate">Thursday, Dec 24</h3>
           </div>
@@ -1267,7 +1329,7 @@
           </div>
 
           <!-- Standalone Header -->
-          <div class="relative z-20 px-3 sm:px-4 py-2.5 border-b border-theme space-y-2">
+          <div id="standalone-note-header" class="note-scroll-bar relative z-20 px-3 sm:px-4 py-2.5 border-b border-theme space-y-2">
             <div class="flex flex-wrap items-center justify-between gap-1.5 sm:gap-2">
               <div class="flex items-center gap-1.5 min-w-[150px] flex-1">
                 <button id="btn-sa-mobile-back" type="button" class="md:hidden btn-ghost p-1.5 rounded-lg inline-flex items-center justify-center shrink-0" aria-label="Back to notes list" title="Back">
@@ -1456,9 +1518,9 @@
       <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="redo-2" class="lucide lucide-redo-2 w-3.5 h-3.5"><path d="m15 14 5-5-5-5"></path><path d="M20 9H9.5A5.5 5.5 0 0 0 4 14.5A5.5 5.5 0 0 0 9.5 20H13"></path></svg>
     </button>
     <span id="mobile-undo-select-sep" class="hidden w-px h-4" style="background: var(--border-color);"></span>
-    <button id="btn-floating-range-select" type="button" class="px-2.5 py-1.5 rounded-full text-xs font-semibold inline-flex items-center gap-1 whitespace-nowrap backdrop-blur-md transition opacity-75 hover:opacity-100 active:opacity-100 hidden" style="background: color-mix(in srgb, var(--bg-surface) 62%, transparent); border: 1px solid color-mix(in srgb, var(--border-color) 75%, transparent); color: var(--text-primary);" title="Two-tap select lines to Copy, Cut, or Delete">
-      <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-3.5 h-3.5" style="color: var(--accent);"><path d="M5 3a2 2 0 0 0-2 2"></path><path d="M19 3a2 2 0 0 1 2 2"></path><path d="M21 19a2 2 0 0 1-2 2"></path><path d="M5 21a2 2 0 0 1-2-2"></path><path d="M9 3h1"></path><path d="M9 21h1"></path><path d="M14 3h1"></path><path d="M14 21h1"></path><path d="M3 9v1"></path><path d="M21 9v1"></path><path d="M3 14v1"></path><path d="M21 14v1"></path></svg>
-      <span>Select</span>
+    <button id="btn-floating-range-select" type="button" class="rs-float-btn text-xs font-semibold whitespace-nowrap hidden" aria-label="Select" title="Character selector (Copy, Cut, Paste, Type over)">
+      <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-3.5 h-3.5 shrink-0" style="color: var(--accent);"><path d="M5 3a2 2 0 0 0-2 2"></path><path d="M19 3a2 2 0 0 1 2 2"></path><path d="M21 19a2 2 0 0 1-2 2"></path><path d="M5 21a2 2 0 0 1-2-2"></path><path d="M9 3h1"></path><path d="M9 21h1"></path><path d="M14 3h1"></path><path d="M14 21h1"></path><path d="M3 9v1"></path><path d="M21 9v1"></path><path d="M3 14v1"></path><path d="M21 14v1"></path></svg>
+      <span class="rs-btn-label">Select</span>
     </button>
     <span id="mobile-undo-make-event-sep" class="hidden w-px h-4" style="background: var(--border-color);"></span>
     <button id="btn-selection-make-event" type="button" class="btn-accent px-3 py-1.5 rounded-full text-xs font-bold inline-flex items-center gap-1.5 whitespace-nowrap hidden">
@@ -1742,7 +1804,7 @@
 
   <!-- MODAL: Templates (Apply to Day / Week / Month) -->
   <div id="modal-template" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4">
-    <div class="surface rounded-2xl w-full max-w-lg p-5 space-y-4 max-h-[90vh] overflow-y-auto">
+    <div class="surface rounded-2xl w-full max-w-lg p-5 space-y-4 max-h-full overflow-y-auto">
       <div class="flex items-center justify-between gap-2">
         <h3 class="font-bold text-base">Templates</h3>
         <div class="flex items-center gap-1">
@@ -2057,7 +2119,7 @@
       </div>
 
       <div class="flex items-center justify-between pt-3 border-t border-theme">
-        <span id="app-version-badge" class="text-xs font-semibold text-mut select-none">Version v2.22</span>
+        <span id="app-version-badge" class="text-xs font-semibold text-mut select-none">Version v2.25</span>
         <button data-close-modal="modal-settings" type="button" class="btn-accent px-4 py-2 rounded-xl text-xs font-semibold">Done</button>
       </div>
     </div>
@@ -2195,11 +2257,13 @@
     </button>
   </div>
 
-  <!-- Two-Tap Range Select Floating Bar (Copy / Cut / Delete without fighting Android drag handles) -->
-  <div id="range-select-bar" class="fixed bottom-20 left-1/2 -translate-x-1/2 z-[76] surface rounded-full px-3 py-1.5 shadow-2xl border border-theme flex items-center gap-1.5 max-w-[95vw] hidden">
-    <span id="range-select-status" class="text-[11px] font-semibold text-main whitespace-nowrap px-1">Tap start line</span>
+  <!-- Character Range Selector Overlay & Floating Bar -->
+  <div id="range-select-highlight-layer" class="fixed inset-0 pointer-events-none z-[45] hidden" aria-hidden="true"></div>
+  <div id="range-select-bar" class="fixed bottom-20 left-1/2 -translate-x-1/2 z-[76] surface rounded-full px-2.5 py-1.5 shadow-2xl border border-theme flex items-center gap-1 max-w-[95vw] hidden">
+    <span id="range-select-hint" class="text-[11px] font-semibold text-sec whitespace-nowrap px-1.5">Tap start</span>
     <button id="btn-range-copy" type="button" class="btn-soft px-2.5 py-1 rounded-full text-[11px] font-semibold hidden">Copy</button>
     <button id="btn-range-cut" type="button" class="btn-accent px-2.5 py-1 rounded-full text-[11px] font-semibold hidden">Cut</button>
+    <button id="btn-range-paste" type="button" class="btn-soft px-2.5 py-1 rounded-full text-[11px] font-semibold hidden">Paste</button>
     <button id="btn-range-delete" type="button" class="btn-ghost px-2 py-1 rounded-full text-[11px] font-semibold text-red-400 hidden">Del</button>
     <button id="btn-range-cancel" type="button" class="btn-ghost px-2 py-1 rounded-full text-[11px] font-semibold text-sec">Cancel</button>
   </div>
@@ -3032,10 +3096,18 @@
 
       function positionNoteFindBar() {
         const findBar = document.getElementById('note-find-bar');
+        const undoBar = document.getElementById('mobile-undo-bar');
         const kb = getKeyboardOverlayState();
         document.body.classList.toggle('keyboard-open', kb.open);
         if (!findBar || findBar.classList.contains('hidden')) return;
-        findBar.style.bottom = `${kb.bottomPx}px`;
+        const undoVisible = !!(undoBar && !undoBar.classList.contains('hidden'));
+        if (undoVisible) {
+          const base = parseInt(undoBar.style.bottom || String(kb.bottomPx || 68), 10) || 68;
+          const h = undoBar.offsetHeight || 44;
+          findBar.style.bottom = `${base + h + 10}px`;
+        } else {
+          findBar.style.bottom = `${kb.bottomPx}px`;
+        }
       }
 
       function positionModalAboveKeyboard(modalId) {
@@ -3085,6 +3157,56 @@
         positionModalAboveKeyboard('modal-link-note');
       }
 
+      function positionTemplateModal() {
+        const modal = document.getElementById('modal-template');
+        if (!modal) return;
+        if (modal.classList.contains('hidden')) {
+          modal.style.top = '';
+          modal.style.height = '';
+          modal.style.bottom = '';
+          modal.style.paddingTop = '';
+          modal.style.paddingBottom = '';
+          modal.style.alignItems = '';
+          return;
+        }
+        const kb = getKeyboardOverlayState();
+        const vv = window.visualViewport;
+        const innerH = window.innerHeight || 0;
+        const undoBar = document.getElementById('mobile-undo-bar');
+        const undoVisible = !!(undoBar && !undoBar.classList.contains('hidden'));
+        const undoReserve = undoVisible ? ((undoBar.offsetHeight || 44) + 18) : 0;
+        const isMobile = (window.innerWidth || 0) < 768 || (window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
+        if (vv && kb.open && vv.height < innerH - 60) {
+          modal.style.top = `${Math.max(0, Math.round(vv.offsetTop))}px`;
+          modal.style.height = `${Math.max(120, Math.round(vv.height))}px`;
+          modal.style.bottom = 'auto';
+          modal.style.paddingTop = '12px';
+          modal.style.paddingBottom = `${Math.max(12, undoReserve)}px`;
+          modal.style.alignItems = 'flex-start';
+        } else if (kb.open) {
+          modal.style.top = '';
+          modal.style.height = '';
+          modal.style.bottom = '';
+          modal.style.paddingTop = '12px';
+          modal.style.paddingBottom = `${Math.max(16, (kb.bottomPx || 0) + undoReserve)}px`;
+          modal.style.alignItems = 'flex-start';
+        } else if (isMobile) {
+          modal.style.top = '';
+          modal.style.height = '';
+          modal.style.bottom = '';
+          modal.style.paddingTop = '16px';
+          modal.style.paddingBottom = `${Math.max(16, undoReserve + 12)}px`;
+          modal.style.alignItems = 'flex-start';
+        } else {
+          modal.style.top = '';
+          modal.style.height = '';
+          modal.style.bottom = '';
+          modal.style.paddingTop = '';
+          modal.style.paddingBottom = '';
+          modal.style.alignItems = '';
+        }
+      }
+
       function positionDeleteUndoBar() {
         const undoBar = document.getElementById('mobile-undo-bar');
         const undoVisible = !!(undoBar && !undoBar.classList.contains('hidden'));
@@ -3101,6 +3223,8 @@
         if (delBar) delBar.style.bottom = targetBottom;
         const toast = document.getElementById('toast');
         if (toast) toast.style.bottom = targetBottom;
+        const rsBar = document.getElementById('range-select-bar');
+        if (rsBar) rsBar.style.bottom = targetBottom;
       }
 
       function positionMobileUndoBar() {
@@ -3133,6 +3257,7 @@
           positionNoteFindBar();
           positionFolderNameModal();
           positionLinkNoteModal();
+          positionTemplateModal();
           positionDeleteUndoBar();
           if (typeof positionSelectionMakeEventPill === 'function') positionSelectionMakeEventPill();
           return;
@@ -3145,6 +3270,7 @@
         positionNoteFindBar();
         positionFolderNameModal();
         positionLinkNoteModal();
+        positionTemplateModal();
         positionDeleteUndoBar();
         if (typeof positionSelectionMakeEventPill === 'function') positionSelectionMakeEventPill();
       }
@@ -4797,11 +4923,21 @@
             charOffset = (splitLines[subLineIdx] || '').length;
           }
         }
+        let capturedBlockIdx = null;
+        if (viewEl && viewEl.closest) {
+          const idxRow = viewEl.closest('[data-view-block-idx]');
+          if (idxRow && idxRow.dataset.viewBlockIdx !== undefined) {
+            const parsedIdx = parseInt(idxRow.dataset.viewBlockIdx, 10);
+            if (!Number.isNaN(parsedIdx)) capturedBlockIdx = parsedIdx;
+          }
+        }
         pendingEditTap = {
           clientX: pt ? pt.x : null,
           clientY: pt ? pt.y : null,
           subLineIdx,
           charOffset,
+          blockIdx: capturedBlockIdx,
+          fromSpacer: false,
           scrollY
         };
       }
@@ -4973,12 +5109,18 @@
 
         if (type === 'divider' || type === 'toggle_end') {
           const lastLine = selLines[selLines.length - 1];
+          const existingNext = lastLine.nextElementSibling;
+          const nextHasText = !!(existingNext && (existingNext.textContent || '').trim().length > 0);
           const markerLine = createDocLineEl(type, '', false, uid());
-          const nextTxt = createDocLineEl('text', '', false, uid());
           lastLine.after(markerLine);
-          markerLine.after(nextTxt);
-          editorEl.focus();
-          setCaretInLine(nextTxt, 0);
+          let focusTarget = existingNext;
+          if (!nextHasText) {
+            const nextTxt = createDocLineEl('text', '', false, uid());
+            markerLine.after(nextTxt);
+            focusTarget = nextTxt;
+          }
+          editorEl.focus({ preventScroll: true });
+          if (focusTarget) setCaretInLine(focusTarget, 0);
           if (type === 'toggle_end') applyToggleVisibilityInEditor(editorEl);
           updateFormatToolbarHighlight(scope, 'text');
         } else {
@@ -5161,7 +5303,7 @@
           const tailArea = document.createElement('div');
           tailArea.className = 'min-h-[120px] w-full rounded-xl cursor-text';
           attachDoubleTap(tailArea, (ev) => {
-            pendingEditTap = { clientX: null, clientY: null, subLineIdx: null, charOffset: null, scrollY: window.scrollY || 0 };
+            pendingEditTap = { clientX: null, clientY: null, subLineIdx: null, charOffset: null, blockIdx: null, fromSpacer: true, scrollY: window.scrollY || 0 };
             const last = blocks[blocks.length - 1];
             if (last && last.type !== 'divider') {
               onUnlockEdit(last.id);
@@ -5241,13 +5383,16 @@
           editorEl.appendChild(line);
           targetLineEl = line;
         } else {
-          blocks.forEach(block => {
+          blocks.forEach((block, bIdx) => {
+            const matchesTap = (tapInfo && typeof tapInfo.blockIdx === 'number')
+              ? (bIdx === tapInfo.blockIdx)
+              : (focusBlockId && block.id === focusBlockId && !targetLineEl);
             if (block.type === 'text') {
               const splitLines = (block.text || '').split('\n');
               splitLines.forEach((txt, lIdx) => {
                 const line = createDocLineEl('text', txt, !!block.checked, lIdx === 0 ? block.id : uid(), block.groupId || '');
                 editorEl.appendChild(line);
-                if (focusBlockId && block.id === focusBlockId) {
+                if (matchesTap) {
                   if (tapInfo && tapInfo.subLineIdx !== null) {
                     if (lIdx === Math.min(tapInfo.subLineIdx, splitLines.length - 1)) targetLineEl = line;
                   } else if (lIdx === 0 && !targetLineEl) {
@@ -5258,7 +5403,7 @@
             } else {
               const line = createDocLineEl(block.type, block.text || '', !!block.checked, block.id, block.groupId || '');
               editorEl.appendChild(line);
-              if (focusBlockId && block.id === focusBlockId) targetLineEl = line;
+              if (matchesTap && !targetLineEl) targetLineEl = line;
             }
           });
         }
@@ -5418,7 +5563,14 @@
 
         // Format-preserving Copy
         editorEl.addEventListener('copy', (e) => {
-          const payload = serializeSelectedLinesForClipboard();
+          let payload = serializeSelectedLinesForClipboard();
+          if (!payload) {
+            const sel = window.getSelection();
+            const anchorLine = sel && sel.anchorNode ? getLineElFromNode(editorEl, sel.anchorNode) : null;
+            if (anchorLine && anchorLine.dataset.type === 'divider') {
+              payload = { plain: '---', blocks: [{ type: 'divider', text: '', checked: false }], isPartialInline: false };
+            }
+          }
           if (!payload || !e.clipboardData) return;
           e.preventDefault();
           e.clipboardData.setData('text/plain', payload.plain);
@@ -5497,20 +5649,38 @@
               if (!curLine.textContent) curLine.innerHTML = '<br>';
               setCaretInLine(curLine, beforeText.length + (item.text || '').length);
             } else if (item.type === 'divider') {
+              const existingNext = curLine.nextElementSibling;
+              const nextHasText = !!(existingNext && (existingNext.textContent || '').trim().length > 0);
               if (!beforeText) {
                 curLine.dataset.type = 'divider';
                 curLine.dataset.checked = 'false';
                 curLine.textContent = '---';
-                const nextLine = createDocLineEl('text', afterText, false, uid());
-                curLine.after(nextLine);
-                setCaretInLine(nextLine, 0);
+                if (afterText) {
+                  const nextLine = createDocLineEl('text', afterText, false, uid());
+                  curLine.after(nextLine);
+                  setCaretInLine(nextLine, 0);
+                } else if (!nextHasText) {
+                  const nextLine = createDocLineEl('text', '', false, uid());
+                  curLine.after(nextLine);
+                  setCaretInLine(nextLine, 0);
+                } else {
+                  setCaretInLine(existingNext, 0);
+                }
               } else {
                 curLine.textContent = beforeText;
                 const divLine = createDocLineEl('divider', '', false, uid());
-                const nextLine = createDocLineEl('text', afterText, false, uid());
                 curLine.after(divLine);
-                divLine.after(nextLine);
-                setCaretInLine(nextLine, 0);
+                if (afterText) {
+                  const nextLine = createDocLineEl('text', afterText, false, uid());
+                  divLine.after(nextLine);
+                  setCaretInLine(nextLine, 0);
+                } else if (!nextHasText) {
+                  const nextLine = createDocLineEl('text', '', false, uid());
+                  divLine.after(nextLine);
+                  setCaretInLine(nextLine, 0);
+                } else {
+                  setCaretInLine(existingNext, 0);
+                }
               }
             } else {
               if (!beforeText) {
@@ -5883,11 +6053,17 @@
                   setCaretInLine(nextTxt, 0);
                   recordUndoPoint();
                 } else if (/^---\s$/.test(txt)) {
+                  const existingNext = curLine.nextElementSibling;
+                  const nextHasText = !!(existingNext && (existingNext.textContent || '').trim().length > 0);
                   curLine.dataset.type = 'divider';
                   curLine.textContent = '---';
-                  const nextTxt = createDocLineEl('text', '', false, uid());
-                  curLine.after(nextTxt);
-                  setCaretInLine(nextTxt, 0);
+                  if (!nextHasText) {
+                    const nextTxt = createDocLineEl('text', '', false, uid());
+                    curLine.after(nextTxt);
+                    setCaretInLine(nextTxt, 0);
+                  } else {
+                    setCaretInLine(existingNext, 0);
+                  }
                   recordUndoPoint();
                 }
               }
@@ -5907,7 +6083,7 @@
           const savedScrollY = (tapInfo && typeof tapInfo.scrollY === 'number') ? tapInfo.scrollY : (window.scrollY || 0);
           window.__lastEditEnterTs = Date.now();
           try { editorEl.focus({ preventScroll: true }); } catch (err) { editorEl.focus(); }
-          const focusEl = targetLineEl || editorEl.lastElementChild;
+          const focusEl = targetLineEl || ((tapInfo && tapInfo.fromSpacer) ? editorEl.lastElementChild : editorEl.firstElementChild);
           let placedByPoint = false;
           if (tapInfo && tapInfo.charOffset !== null && focusEl) {
             const len = focusEl.dataset.type === 'divider' ? 0 : (focusEl.textContent || '').length;
@@ -9188,7 +9364,12 @@
         if (typeof hideSelectionMakeEventPill === 'function') hideSelectionMakeEventPill();
         if (id === 'modal-search' && isNoteFindBarOpen()) closeNoteFindBar();
         document.getElementById(id).classList.remove('hidden');
-        if (id === 'modal-template') positionMobileUndoBar();
+        if (id === 'modal-template') {
+          positionMobileUndoBar();
+          positionTemplateModal();
+          setTimeout(positionTemplateModal, 80);
+          setTimeout(positionTemplateModal, 220);
+        }
         renderNav();
         syncAppBackGuard();
       }
@@ -9199,6 +9380,7 @@
         }
         if (id === 'modal-template') {
           positionMobileUndoBar();
+          positionTemplateModal();
           if (typeof updateUndoRedoButtons === 'function') updateUndoRedoButtons();
         }
         if (id === 'modal-link-note') {
@@ -12770,8 +12952,94 @@
       }
       attachPrecisionSelectionScroll();
 
-      // Two-Tap Range Select Mode (reliable multi-paragraph Copy / Cut / Delete on Android without drag handles)
-      const rangeSelectState = { active: false, scope: null, startIdx: null, endIdx: null };
+      // Reveal top note bar when scrolling UP inside a note
+      (function initNoteTopBarScrollReveal() {
+        let lastY = window.scrollY || 0;
+        let pinnedId = null;
+        let spacerEl = null;
+
+        function unpinNoteBar() {
+          if (pinnedId) {
+            const el = document.getElementById(pinnedId);
+            if (el) {
+              el.classList.remove('note-scroll-bar-pinned');
+              el.style.top = '';
+              el.style.left = '';
+              el.style.width = '';
+            }
+            pinnedId = null;
+          }
+          if (spacerEl && spacerEl.parentNode) {
+            spacerEl.parentNode.removeChild(spacerEl);
+          }
+          spacerEl = null;
+        }
+
+        function getActiveNoteBarInfo() {
+          if (state.activeView === 'calendar') {
+            const hdr = document.getElementById('daily-notepad-header');
+            const card = document.getElementById('daily-notepad-card');
+            if (hdr && card && !hdr.classList.contains('hidden')) return { hdr, card };
+          } else if (state.activeView === 'notepads') {
+            const hdr = document.getElementById('standalone-note-header');
+            const card = document.getElementById('standalone-editor-wrap');
+            if (hdr && card && card.offsetParent !== null) return { hdr, card };
+          }
+          return null;
+        }
+
+        function updateNoteTopBarOnScroll() {
+          const y = window.scrollY || 0;
+          const delta = y - lastY;
+          lastY = y;
+          const info = getActiveNoteBarInfo();
+          if (!info) { unpinNoteBar(); return; }
+          const { hdr, card } = info;
+          const appHdr = document.querySelector('header');
+          const topOffset = appHdr ? Math.round(appHdr.getBoundingClientRect().height) : 0;
+          const cardRect = card.getBoundingClientRect();
+          const refTop = spacerEl && spacerEl.isConnected ? spacerEl.getBoundingClientRect().top : hdr.getBoundingClientRect().top;
+
+          if (refTop >= topOffset - 4 || cardRect.bottom < topOffset + 80) {
+            unpinNoteBar();
+            return;
+          }
+          if (delta < -4) {
+            if (pinnedId !== hdr.id) {
+              unpinNoteBar();
+              const h = Math.round(hdr.getBoundingClientRect().height);
+              spacerEl = document.createElement('div');
+              spacerEl.style.height = `${h}px`;
+              spacerEl.style.flexShrink = '0';
+              hdr.parentNode.insertBefore(spacerEl, hdr);
+              hdr.classList.add('note-scroll-bar-pinned');
+              pinnedId = hdr.id;
+            }
+            hdr.style.top = `${topOffset}px`;
+            hdr.style.left = `${Math.round(cardRect.left)}px`;
+            hdr.style.width = `${Math.round(cardRect.width)}px`;
+          } else if (delta > 6) {
+            unpinNoteBar();
+          }
+        }
+
+        window.addEventListener('scroll', updateNoteTopBarOnScroll, { passive: true });
+        window.addEventListener('resize', () => {
+          if (!pinnedId) return;
+          const info = getActiveNoteBarInfo();
+          if (!info || info.hdr.id !== pinnedId) { unpinNoteBar(); return; }
+          const appHdr = document.querySelector('header');
+          const topOffset = appHdr ? Math.round(appHdr.getBoundingClientRect().height) : 0;
+          const cardRect = info.card.getBoundingClientRect();
+          info.hdr.style.top = `${topOffset}px`;
+          info.hdr.style.left = `${Math.round(cardRect.left)}px`;
+          info.hdr.style.width = `${Math.round(cardRect.width)}px`;
+        });
+      })();
+
+      // Individual Character Range Selector (does not open/close keyboard; Copy / Cut / Paste / Delete / Type over)
+      const rangeSelectState = { active: false, scope: null, start: null, end: null };
+      let rangeSelectRafId = null;
 
       function isRangeSelectActive() {
         return !!rangeSelectState.active;
@@ -12790,17 +13058,41 @@
         return ensureDayBlocks(state.selectedDate);
       }
 
+      function getRangeBlockRawText(b) {
+        if (!b) return '';
+        if (b.type === 'divider') return '---';
+        if (b.type === 'toggle_end') return '< ';
+        return b.text || '';
+      }
+
+      function formatBlockForClipboard(b) {
+        if (!b) return '';
+        if (b.type === 'divider') return '---';
+        if (b.type === 'toggle_end') return '< ';
+        if (b.type === 'heading') return '# ' + (b.text || '');
+        if (b.type === 'bullet') return '* ' + (b.text || '');
+        if (b.type === 'toggle') return '> ' + (b.text || '');
+        if (b.type === 'checkbox') return (b.checked ? '[x] ' : '[ ] ') + (b.text || '');
+        return b.text || '';
+      }
+
       function formatBlocksForClipboard(slice) {
-        return slice.map(b => {
-          if (!b) return '';
-          if (b.type === 'divider') return '---';
-          if (b.type === 'toggle_end') return '< ';
-          if (b.type === 'heading') return '# ' + (b.text || '');
-          if (b.type === 'bullet') return '* ' + (b.text || '');
-          if (b.type === 'toggle') return '> ' + (b.text || '');
-          if (b.type === 'checkbox') return (b.checked ? '[x] ' : '[ ] ') + (b.text || '');
-          return b.text || '';
-        }).join('\n');
+        return slice.map(formatBlockForClipboard).join('\n');
+      }
+
+      function compareRangePos(a, b) {
+        if (a.blockIdx !== b.blockIdx) return a.blockIdx - b.blockIdx;
+        return a.offset - b.offset;
+      }
+
+      function getNormalizedRange() {
+        if (!rangeSelectState.start) return null;
+        if (!rangeSelectState.end) return { lo: rangeSelectState.start, hi: rangeSelectState.start, collapsed: true };
+        const cmp = compareRangePos(rangeSelectState.start, rangeSelectState.end);
+        if (cmp === 0) return { lo: rangeSelectState.start, hi: rangeSelectState.end, collapsed: true };
+        return cmp < 0
+          ? { lo: rangeSelectState.start, hi: rangeSelectState.end, collapsed: false }
+          : { lo: rangeSelectState.end, hi: rangeSelectState.start, collapsed: false };
       }
 
       function copyTextReliable(text, onDone) {
@@ -12822,8 +13114,8 @@
           ta.style.position = 'fixed';
           ta.style.left = '-9999px';
           ta.style.top = '0';
+          ta.setAttribute('readonly', 'readonly');
           document.body.appendChild(ta);
-          ta.focus();
           ta.select();
           const ok = document.execCommand('copy');
           document.body.removeChild(ta);
@@ -12833,116 +13125,484 @@
         }
       }
 
+      function getRawLineEl(container, blockIdx) {
+        if (!container) return null;
+        const editor = container.querySelector('.note-doc-editor');
+        if (editor) {
+          const lines = editor.querySelectorAll('.doc-line');
+          return lines[blockIdx] || null;
+        }
+        const row = container.querySelector(`[data-view-block-idx="${blockIdx}"]`);
+        if (!row) return null;
+        return row.querySelector('.note-text-view') || row;
+      }
+
+      function computeRawOffsetInEl(rootEl, targetNode, targetOffset) {
+        if (!rootEl) return 0;
+        let offset = 0;
+        let done = false;
+        function walk(node) {
+          if (done || !node) return;
+          if (node === targetNode) {
+            if (node.nodeType === 3) {
+              offset += Math.min(targetOffset, (node.textContent || '').length);
+            } else {
+              const kids = node.childNodes || [];
+              const limit = Math.min(targetOffset, kids.length);
+              for (let i = 0; i < limit; i++) {
+                const k = kids[i];
+                if (k.nodeType === 3) offset += (k.textContent || '').length;
+                else if (k.nodeType === 1) {
+                  if (k.classList && k.classList.contains('note-link-chip') && k.dataset.noteLink) {
+                    offset += k.dataset.noteLink.length + 4;
+                  } else if (k.tagName !== 'BR') {
+                    offset += (k.textContent || '').length;
+                  }
+                }
+              }
+            }
+            done = true;
+            return;
+          }
+          if (node.nodeType === 3) {
+            offset += (node.textContent || '').length;
+          } else if (node.nodeType === 1) {
+            if (node.classList && node.classList.contains('note-link-chip') && node.dataset.noteLink) {
+              if (node.contains(targetNode)) {
+                offset += node.dataset.noteLink.length + 4;
+                done = true;
+                return;
+              }
+              offset += node.dataset.noteLink.length + 4;
+              return;
+            }
+            if (node.tagName === 'BR') return;
+            const kids = node.childNodes || [];
+            for (let i = 0; i < kids.length; i++) {
+              walk(kids[i]);
+              if (done) return;
+            }
+          }
+        }
+        walk(rootEl);
+        return offset;
+      }
+
+      function resolveDomPointFromRawOffset(rootEl, rawOffset) {
+        if (!rootEl) return null;
+        let rem = Math.max(0, rawOffset);
+        let result = null;
+        let lastValid = null;
+        function walk(node) {
+          if (result || !node) return;
+          if (node.nodeType === 3) {
+            const len = (node.textContent || '').length;
+            lastValid = { node, offset: len };
+            if (rem <= len) {
+              result = { node, offset: rem };
+              return;
+            }
+            rem -= len;
+          } else if (node.nodeType === 1) {
+            if (node.classList && node.classList.contains('note-link-chip') && node.dataset.noteLink) {
+              const chipLen = node.dataset.noteLink.length + 4;
+              const parent = node.parentNode;
+              const idx = parent ? Array.prototype.indexOf.call(parent.childNodes, node) : 0;
+              lastValid = { node: parent, offset: idx + 1 };
+              if (rem < chipLen) {
+                result = { node: parent, offset: rem === 0 ? idx : idx + 1 };
+                return;
+              }
+              rem -= chipLen;
+              return;
+            }
+            if (node.tagName === 'BR') return;
+            const kids = node.childNodes || [];
+            for (let i = 0; i < kids.length; i++) {
+              walk(kids[i]);
+              if (result) return;
+            }
+          }
+        }
+        walk(rootEl);
+        if (result) return result;
+        if (lastValid) return lastValid;
+        return { node: rootEl, offset: 0 };
+      }
+
+      function resolveRangePointFromEvent(container, scope, e) {
+        const blocks = getRangeSelectBlocks(scope);
+        if (!blocks || blocks.length === 0) return null;
+        const editor = container.querySelector('.note-doc-editor');
+        let lineEl = null;
+        let blockIdx = -1;
+        if (editor) {
+          lineEl = e.target && e.target.closest ? e.target.closest('.doc-line') : null;
+          if (!lineEl) return null;
+          const allLines = Array.prototype.slice.call(editor.querySelectorAll('.doc-line'));
+          blockIdx = allLines.indexOf(lineEl);
+        } else {
+          const row = e.target && e.target.closest ? e.target.closest('[data-view-block-idx]') : null;
+          if (!row) return null;
+          blockIdx = parseInt(row.dataset.viewBlockIdx, 10);
+          lineEl = row.querySelector('.note-text-view') || row;
+        }
+        if (blockIdx < 0 || blockIdx >= blocks.length) return null;
+        const b = blocks[blockIdx];
+        const rawText = getRangeBlockRawText(b);
+        if (b.type === 'divider' || b.type === 'toggle_end') {
+          const r = lineEl.getBoundingClientRect();
+          const cx = e.clientX || (r.left + r.width / 2);
+          return { blockIdx, offset: cx >= r.left + r.width / 2 ? rawText.length : 0 };
+        }
+        let caretNode = null;
+        let caretOffset = 0;
+        if (typeof document.caretRangeFromPoint === 'function') {
+          const cr = document.caretRangeFromPoint(e.clientX, e.clientY);
+          if (cr && lineEl.contains(cr.startContainer)) {
+            caretNode = cr.startContainer;
+            caretOffset = cr.startOffset;
+          }
+        } else if (typeof document.caretPositionFromPoint === 'function') {
+          const cp = document.caretPositionFromPoint(e.clientX, e.clientY);
+          if (cp && lineEl.contains(cp.offsetNode)) {
+            caretNode = cp.offsetNode;
+            caretOffset = cp.offset;
+          }
+        }
+        let offset = caretNode ? computeRawOffsetInEl(lineEl, caretNode, caretOffset) : 0;
+        if (!caretNode) {
+          const r = lineEl.getBoundingClientRect();
+          offset = (e.clientX || 0) >= r.left + r.width / 2 ? rawText.length : 0;
+        }
+        offset = Math.max(0, Math.min(rawText.length, offset));
+        return { blockIdx, offset };
+      }
+
+      function renderRangeSelectOverlay() {
+        const layer = document.getElementById('range-select-highlight-layer');
+        if (!layer) return;
+        layer.innerHTML = '';
+        if (!rangeSelectState.active || !rangeSelectState.start) {
+          layer.classList.add('hidden');
+          return;
+        }
+        const container = getRangeSelectContainer(rangeSelectState.scope);
+        const blocks = getRangeSelectBlocks(rangeSelectState.scope);
+        if (!container || !blocks) {
+          layer.classList.add('hidden');
+          return;
+        }
+        const norm = getNormalizedRange();
+        if (!norm) {
+          layer.classList.add('hidden');
+          return;
+        }
+        layer.classList.remove('hidden');
+        const { lo, hi, collapsed } = norm;
+
+        if (collapsed) {
+          const lineEl = getRawLineEl(container, lo.blockIdx);
+          if (!lineEl) return;
+          const b = blocks[lo.blockIdx];
+          const rLine = lineEl.getBoundingClientRect();
+          let x = rLine.left;
+          let y = rLine.top;
+          let h = Math.max(16, rLine.height);
+          if (b && b.type !== 'divider' && b.type !== 'toggle_end') {
+            const pt = resolveDomPointFromRawOffset(lineEl, lo.offset);
+            if (pt) {
+              try {
+                const rng = document.createRange();
+                rng.setStart(pt.node, pt.offset);
+                rng.setEnd(pt.node, pt.offset);
+                const rects = rng.getClientRects();
+                if (rects && rects.length > 0) {
+                  x = rects[0].left;
+                  y = rects[0].top;
+                  h = Math.max(16, rects[0].height);
+                }
+              } catch (err) {}
+            }
+          } else if (lo.offset > 0) {
+            x = rLine.right - 2;
+          }
+          const mk = document.createElement('div');
+          mk.className = 'rs-char-caret';
+          mk.style.left = `${Math.round(x)}px`;
+          mk.style.top = `${Math.round(y)}px`;
+          mk.style.height = `${Math.round(h)}px`;
+          layer.appendChild(mk);
+          return;
+        }
+
+        for (let idx = lo.blockIdx; idx <= hi.blockIdx; idx++) {
+          const b = blocks[idx];
+          if (!b) continue;
+          const lineEl = getRawLineEl(container, idx);
+          if (!lineEl) continue;
+          const rawLen = getRangeBlockRawText(b).length;
+          const sOff = idx === lo.blockIdx ? Math.max(0, Math.min(rawLen, lo.offset)) : 0;
+          const eOff = idx === hi.blockIdx ? Math.max(0, Math.min(rawLen, hi.offset)) : rawLen;
+
+          if (b.type === 'divider' || b.type === 'toggle_end' || rawLen === 0) {
+            const r = lineEl.getBoundingClientRect();
+            const d = document.createElement('div');
+            d.className = 'rs-char-hl';
+            d.style.left = `${Math.round(r.left)}px`;
+            d.style.top = `${Math.round(r.top)}px`;
+            d.style.width = `${Math.max(8, Math.round(r.width))}px`;
+            d.style.height = `${Math.max(14, Math.round(r.height))}px`;
+            layer.appendChild(d);
+            continue;
+          }
+          if (eOff <= sOff) continue;
+          const pStart = resolveDomPointFromRawOffset(lineEl, sOff);
+          const pEnd = resolveDomPointFromRawOffset(lineEl, eOff);
+          if (!pStart || !pEnd) continue;
+          try {
+            const rng = document.createRange();
+            rng.setStart(pStart.node, pStart.offset);
+            rng.setEnd(pEnd.node, pEnd.offset);
+            const rects = rng.getClientRects();
+            for (let i = 0; i < rects.length; i++) {
+              const rc = rects[i];
+              if (rc.width < 0.5 || rc.height < 0.5) continue;
+              const d = document.createElement('div');
+              d.className = 'rs-char-hl';
+              d.style.left = `${Math.round(rc.left)}px`;
+              d.style.top = `${Math.round(rc.top)}px`;
+              d.style.width = `${Math.max(2, Math.round(rc.width))}px`;
+              d.style.height = `${Math.max(12, Math.round(rc.height))}px`;
+              layer.appendChild(d);
+            }
+          } catch (err) {}
+        }
+      }
+
+      function scheduleRangeSelectOverlay() {
+        if (!rangeSelectState.active) return;
+        if (rangeSelectRafId) cancelAnimationFrame(rangeSelectRafId);
+        rangeSelectRafId = requestAnimationFrame(() => {
+          rangeSelectRafId = null;
+          renderRangeSelectOverlay();
+        });
+      }
+
+      window.addEventListener('scroll', scheduleRangeSelectOverlay, true);
+      window.addEventListener('resize', scheduleRangeSelectOverlay);
+      if (window.visualViewport) {
+        window.visualViewport.addEventListener('resize', scheduleRangeSelectOverlay);
+        window.visualViewport.addEventListener('scroll', scheduleRangeSelectOverlay);
+      }
+
       function syncRangeSelectUI() {
         const bar = document.getElementById('range-select-bar');
-        const statusEl = document.getElementById('range-select-status');
+        const hintEl = document.getElementById('range-select-hint');
         const copyBtn = document.getElementById('btn-range-copy');
         const cutBtn = document.getElementById('btn-range-cut');
+        const pasteBtn = document.getElementById('btn-range-paste');
         const delBtn = document.getElementById('btn-range-delete');
+        const floatBtn = document.getElementById('btn-floating-range-select');
+
+        if (floatBtn) floatBtn.classList.toggle('rs-is-active', !!rangeSelectState.active);
+
         ['notepad-blocks', 'standalone-blocks'].forEach(cid => {
           const c = document.getElementById(cid);
           if (!c) return;
           const isThisScope = rangeSelectState.active && ((cid === 'standalone-blocks' && rangeSelectState.scope === 'standalone') || (cid === 'notepad-blocks' && rangeSelectState.scope === 'daily'));
           c.classList.toggle('range-select-mode', isThisScope);
           c.querySelectorAll('[data-view-block-idx]').forEach(row => {
-            const idx = parseInt(row.dataset.viewBlockIdx, 10);
-            let sel = false;
-            if (isThisScope && rangeSelectState.startIdx !== null) {
-              const eIdx = rangeSelectState.endIdx !== null ? rangeSelectState.endIdx : rangeSelectState.startIdx;
-              const lo = Math.min(rangeSelectState.startIdx, eIdx);
-              const hi = Math.max(rangeSelectState.startIdx, eIdx);
-              sel = idx >= lo && idx <= hi;
-            }
-            row.classList.toggle('range-select-active-row', sel);
+            row.classList.remove('range-select-active-row');
           });
         });
+
+        renderRangeSelectOverlay();
+
         if (!bar) return;
         if (!rangeSelectState.active) {
           bar.classList.add('hidden');
           return;
         }
         bar.classList.remove('hidden');
-        const hasRange = rangeSelectState.startIdx !== null;
-        if (copyBtn) copyBtn.classList.toggle('hidden', !hasRange);
-        if (cutBtn) cutBtn.classList.toggle('hidden', !hasRange);
-        if (delBtn) delBtn.classList.toggle('hidden', !hasRange);
-        if (statusEl) {
-          if (!hasRange) {
-            statusEl.textContent = 'Tap start line';
-          } else {
-            const eIdx = rangeSelectState.endIdx !== null ? rangeSelectState.endIdx : rangeSelectState.startIdx;
-            const cnt = Math.abs(eIdx - rangeSelectState.startIdx) + 1;
-            statusEl.textContent = rangeSelectState.endIdx === null
-              ? 'Tap end line (1)'
-              : `${cnt} ${cnt === 1 ? 'line' : 'lines'}`;
-          }
+        if (typeof positionDeleteUndoBar === 'function') positionDeleteUndoBar();
+        const norm = getNormalizedRange();
+        const hasStart = !!norm;
+        const hasNonEmpty = !!(norm && !norm.collapsed);
+        if (copyBtn) copyBtn.classList.toggle('hidden', !hasNonEmpty);
+        if (cutBtn) cutBtn.classList.toggle('hidden', !hasNonEmpty);
+        if (pasteBtn) pasteBtn.classList.toggle('hidden', !hasStart);
+        if (delBtn) delBtn.classList.toggle('hidden', !hasNonEmpty);
+        if (hintEl) {
+          if (!hasStart) hintEl.textContent = 'Tap start';
+          else if (!hasNonEmpty) hintEl.textContent = 'Tap end';
+          else hintEl.textContent = '';
+          hintEl.classList.toggle('hidden', hasNonEmpty);
         }
       }
 
       function enterRangeSelectMode(scope) {
-        const savedY = window.scrollY || 0;
-        if (isEditingDailyNote || isEditingStandalone) {
-          finishAllEditing();
-          try { window.scrollTo({ left: window.scrollX, top: savedY, behavior: 'instant' }); } catch (err) {}
+        if (rangeSelectState.active && rangeSelectState.scope === scope) {
+          exitRangeSelectMode();
+          return;
         }
+        // Do NOT call finishAllEditing() or focus()/blur() — preserve current keyboard state!
         rangeSelectState.active = true;
         rangeSelectState.scope = scope;
-        rangeSelectState.startIdx = null;
-        rangeSelectState.endIdx = null;
-        if (scope === 'standalone') renderStandaloneView();
-        else renderNotepad();
+        rangeSelectState.start = null;
+        rangeSelectState.end = null;
         syncRangeSelectUI();
         syncAppBackGuard();
-        try { window.scrollTo({ left: window.scrollX, top: savedY, behavior: 'instant' }); } catch (err) {}
       }
 
       function exitRangeSelectMode() {
         rangeSelectState.active = false;
         rangeSelectState.scope = null;
-        rangeSelectState.startIdx = null;
-        rangeSelectState.endIdx = null;
+        rangeSelectState.start = null;
+        rangeSelectState.end = null;
         syncRangeSelectUI();
         syncAppBackGuard(false);
       }
 
-      function performRangeAction(action) {
-        if (!rangeSelectState.active || rangeSelectState.startIdx === null) return;
-        const scope = rangeSelectState.scope;
-        const blocks = getRangeSelectBlocks(scope);
-        if (!blocks || blocks.length === 0) { exitRangeSelectMode(); return; }
-        const eIdx = rangeSelectState.endIdx !== null ? rangeSelectState.endIdx : rangeSelectState.startIdx;
-        const lo = Math.max(0, Math.min(rangeSelectState.startIdx, eIdx));
-        const hi = Math.min(blocks.length - 1, Math.max(rangeSelectState.startIdx, eIdx));
-        const slice = blocks.slice(lo, hi + 1);
-        const count = slice.length;
-        const text = formatBlocksForClipboard(slice);
+      function extractRangeText(blocks, lo, hi) {
+        if (lo.blockIdx === hi.blockIdx) {
+          const b = blocks[lo.blockIdx];
+          if (!b) return '';
+          if (b.type === 'divider') return '---';
+          if (b.type === 'toggle_end') return '< ';
+          const raw = b.text || '';
+          if (lo.offset === 0 && hi.offset >= raw.length) {
+            return formatBlockForClipboard(b);
+          }
+          return raw.slice(lo.offset, hi.offset);
+        }
+        const parts = [];
+        for (let i = lo.blockIdx; i <= hi.blockIdx; i++) {
+          const b = blocks[i];
+          if (!b) continue;
+          const raw = getRangeBlockRawText(b);
+          if (i === lo.blockIdx) {
+            if (lo.offset === 0) parts.push(formatBlockForClipboard(b));
+            else parts.push(raw.slice(lo.offset));
+          } else if (i === hi.blockIdx) {
+            if (hi.offset >= raw.length) parts.push(formatBlockForClipboard(b));
+            else parts.push(raw.slice(0, hi.offset));
+          } else {
+            parts.push(formatBlockForClipboard(b));
+          }
+        }
+        return parts.join('\n');
+      }
 
-        if (action === 'copy') {
-          copyTextReliable(text, () => {
-            showToast(`Copied ${count} ${count === 1 ? 'line' : 'lines'}`);
-          });
-          exitRangeSelectMode();
+      function syncEditorDOMFromBlocks(scope, blocks, caretBlockIdx, caretOffset) {
+        const container = getRangeSelectContainer(scope);
+        const editor = container ? container.querySelector('.note-doc-editor') : null;
+        if (!editor) {
+          if (scope === 'standalone') renderStandaloneView();
+          else renderNotepad();
           return;
         }
+        editor.innerHTML = '';
+        blocks.forEach(b => {
+          editor.appendChild(createDocLineEl(b.type || 'text', b.text || '', !!b.checked, b.id || uid(), b.groupId || ''));
+        });
+        const lines = editor.querySelectorAll('.doc-line');
+        const targetLine = lines[Math.max(0, Math.min(lines.length - 1, caretBlockIdx || 0))];
+        if (targetLine && document.activeElement === editor) {
+          const pt = resolveDomPointFromRawOffset(targetLine, caretOffset || 0);
+          if (pt) {
+            try {
+              const sel = window.getSelection();
+              const rng = document.createRange();
+              rng.setStart(pt.node, pt.offset);
+              rng.collapse(true);
+              sel.removeAllRanges();
+              sel.addRange(rng);
+            } catch (err) {}
+          }
+        }
+      }
 
+      function replaceRangeWithText(scope, lo, hi, replacementText, opts = {}) {
+        const blocks = getRangeSelectBlocks(scope);
+        if (!blocks || blocks.length === 0) return;
+        const container = getRangeSelectContainer(scope);
+        const wasEditing = !!(container && container.querySelector('.note-doc-editor'));
         const prevBlocks = JSON.parse(JSON.stringify(blocks));
         const targetDateKey = state.selectedDate;
         const activeSa = scope === 'standalone' ? getActiveStandaloneNote() : null;
         const targetSaId = activeSa ? activeSa.id : null;
 
-        const doRemove = () => {
-          blocks.splice(lo, hi - lo + 1);
-          if (blocks.length === 0) blocks.push({ id: uid(), type: 'text', text: '', checked: false });
-          if (activeSa) activeSa.updatedAt = new Date().toISOString();
-          recordUndoPoint();
-          saveState();
-          exitRangeSelectMode();
+        const loB = blocks[lo.blockIdx];
+        const hiB = blocks[hi.blockIdx];
+        if (!loB || !hiB) return;
+
+        const loIsSpecial = loB.type === 'divider' || loB.type === 'toggle_end';
+        const hiIsSpecial = hiB.type === 'divider' || hiB.type === 'toggle_end';
+        const prefix = loIsSpecial ? (lo.offset > 0 ? getRangeBlockRawText(loB) : '') : (loB.text || '').slice(0, lo.offset);
+        const suffix = hiIsSpecial ? (hi.offset < getRangeBlockRawText(hiB).length ? getRangeBlockRawText(hiB) : '') : (hiB.text || '').slice(hi.offset);
+
+        const rawLines = (replacementText || '').replace(/\r\n?/g, '\n').split('\n');
+        let newBlocks = [];
+        let caretBlockIdx = lo.blockIdx;
+        let caretOffset = 0;
+
+        if (rawLines.length === 1) {
+          const ins = rawLines[0];
+          const combined = prefix + ins + suffix;
+          if (loIsSpecial && lo.blockIdx === hi.blockIdx && lo.offset === 0 && hi.offset >= getRangeBlockRawText(loB).length) {
+            const parsed = typeof parsePastedLineToBlock === 'function' ? parsePastedLineToBlock(ins) : { type: 'text', text: ins, checked: false };
+            newBlocks = [{ id: loB.id || uid(), type: parsed.type, text: parsed.text, checked: !!parsed.checked }];
+          } else {
+            const keepType = loIsSpecial ? 'text' : (loB.type || 'text');
+            newBlocks = [{ id: loB.id || uid(), type: keepType, text: combined, checked: keepType === 'checkbox' ? !!loB.checked : false }];
+          }
+          caretOffset = prefix.length + ins.length;
+        } else {
+          rawLines.forEach((ln, idx) => {
+            if (idx === 0) {
+              const keepType = loIsSpecial ? 'text' : (loB.type || 'text');
+              if (prefix === '' && typeof parsePastedLineToBlock === 'function') {
+                const parsed = parsePastedLineToBlock(ln);
+                newBlocks.push({ id: loB.id || uid(), type: parsed.type, text: parsed.text, checked: !!parsed.checked });
+              } else {
+                newBlocks.push({ id: loB.id || uid(), type: keepType, text: prefix + ln, checked: keepType === 'checkbox' ? !!loB.checked : false });
+              }
+            } else if (idx === rawLines.length - 1) {
+              const parsed = typeof parsePastedLineToBlock === 'function' ? parsePastedLineToBlock(ln) : { type: 'text', text: ln, checked: false };
+              if (parsed.type === 'divider' || parsed.type === 'toggle_end') {
+                newBlocks.push({ id: uid(), type: parsed.type, text: '', checked: false });
+                if (suffix) newBlocks.push({ id: uid(), type: 'text', text: suffix, checked: false });
+                caretBlockIdx = lo.blockIdx + newBlocks.length - 1;
+                caretOffset = 0;
+              } else {
+                newBlocks.push({ id: uid(), type: parsed.type, text: parsed.text + suffix, checked: !!parsed.checked });
+                caretBlockIdx = lo.blockIdx + newBlocks.length - 1;
+                caretOffset = parsed.text.length;
+              }
+            } else {
+              const parsed = typeof parsePastedLineToBlock === 'function' ? parsePastedLineToBlock(ln) : { type: 'text', text: ln, checked: false };
+              newBlocks.push({ id: uid(), type: parsed.type, text: parsed.text, checked: !!parsed.checked });
+            }
+          });
+        }
+
+        blocks.splice(lo.blockIdx, hi.blockIdx - lo.blockIdx + 1, ...newBlocks);
+        if (blocks.length === 0) blocks.push({ id: uid(), type: 'text', text: '', checked: false });
+        if (activeSa) activeSa.updatedAt = new Date().toISOString();
+        recordUndoPoint();
+        saveState();
+        exitRangeSelectMode();
+
+        if (wasEditing) {
+          syncEditorDOMFromBlocks(scope, blocks, caretBlockIdx, caretOffset);
+        } else {
           if (scope === 'standalone') renderStandaloneView();
           else renderNotepad();
-          const label = action === 'cut'
-            ? `Cut ${count} ${count === 1 ? 'line' : 'lines'}`
-            : `Deleted ${count} ${count === 1 ? 'line' : 'lines'}`;
-          showDeleteUndoBar(label, () => {
+        }
+
+        if (opts.undoLabel) {
+          showDeleteUndoBar(opts.undoLabel, () => {
             if (scope === 'standalone' && targetSaId) {
               const nt = (state.standaloneNotes || []).find(x => x.id === targetSaId);
               if (nt) {
@@ -12954,63 +13614,169 @@
             }
             recordUndoPoint();
             saveState();
-            if (scope === 'standalone') renderStandaloneView();
-            else renderNotepad();
+            if (scope === 'standalone') {
+              const c = getRangeSelectContainer('standalone');
+              if (c && c.querySelector('.note-doc-editor')) syncEditorDOMFromBlocks('standalone', prevBlocks, lo.blockIdx, lo.offset);
+              else renderStandaloneView();
+            } else {
+              const c = getRangeSelectContainer('daily');
+              if (c && c.querySelector('.note-doc-editor')) syncEditorDOMFromBlocks('daily', prevBlocks, lo.blockIdx, lo.offset);
+              else renderNotepad();
+            }
           });
-        };
-
-        if (action === 'cut') {
-          copyTextReliable(text, () => doRemove());
-        } else {
-          doRemove();
         }
       }
 
+      function performRangeAction(action) {
+        if (!rangeSelectState.active) return;
+        const norm = getNormalizedRange();
+        if (!norm) return;
+        const scope = rangeSelectState.scope;
+        const blocks = getRangeSelectBlocks(scope);
+        if (!blocks || blocks.length === 0) { exitRangeSelectMode(); return; }
+        const { lo, hi, collapsed } = norm;
+
+        if (action === 'copy') {
+          if (collapsed) return;
+          const text = extractRangeText(blocks, lo, hi);
+          copyTextReliable(text, () => showToast('Copied'));
+          exitRangeSelectMode();
+          return;
+        }
+        if (action === 'cut') {
+          if (collapsed) return;
+          const text = extractRangeText(blocks, lo, hi);
+          copyTextReliable(text, () => {
+            replaceRangeWithText(scope, lo, hi, '', { undoLabel: 'Cut selection' });
+          });
+          return;
+        }
+        if (action === 'delete') {
+          if (collapsed) return;
+          replaceRangeWithText(scope, lo, hi, '', { undoLabel: 'Deleted selection' });
+          return;
+        }
+        if (action === 'paste') {
+          if (navigator.clipboard && typeof navigator.clipboard.readText === 'function') {
+            navigator.clipboard.readText().then((clipText) => {
+              if (clipText == null) { showToast('Clipboard is empty'); return; }
+              replaceRangeWithText(scope, lo, hi, clipText, { undoLabel: 'Pasted text' });
+            }).catch(() => {
+              showToast('Clipboard blocked — use keyboard Paste');
+            });
+          } else {
+            showToast('Use keyboard Paste');
+          }
+        }
+      }
+
+      // Tap handling for individual character selection (capture phase prevents keyboard open/close)
       ['notepad-blocks', 'standalone-blocks'].forEach(cid => {
         const container = document.getElementById(cid);
         if (!container) return;
         const scope = cid === 'standalone-blocks' ? 'standalone' : 'daily';
-        container.addEventListener('click', (e) => {
+        container.addEventListener('mousedown', (e) => {
           if (!rangeSelectState.active || rangeSelectState.scope !== scope) return;
-          const row = e.target && e.target.closest ? e.target.closest('[data-view-block-idx]') : null;
-          if (!row) return;
           e.preventDefault();
           e.stopPropagation();
-          const idx = parseInt(row.dataset.viewBlockIdx, 10);
-          if (Number.isNaN(idx)) return;
-          if (rangeSelectState.startIdx === null) {
-            rangeSelectState.startIdx = idx;
-            rangeSelectState.endIdx = null;
-          } else if (rangeSelectState.endIdx === null && idx === rangeSelectState.startIdx) {
-            rangeSelectState.startIdx = null;
-            rangeSelectState.endIdx = null;
+        }, true);
+        container.addEventListener('touchstart', (e) => {
+          if (!rangeSelectState.active || rangeSelectState.scope !== scope) return;
+          // Allow scroll by not preventing touchstart unconditionally; handle tap on click
+        }, { capture: true, passive: true });
+        container.addEventListener('click', (e) => {
+          if (!rangeSelectState.active || rangeSelectState.scope !== scope) return;
+          const pt = resolveRangePointFromEvent(container, scope, e);
+          if (!pt) return;
+          e.preventDefault();
+          e.stopPropagation();
+          if (!rangeSelectState.start) {
+            rangeSelectState.start = pt;
+            rangeSelectState.end = null;
+          } else if (!rangeSelectState.end && pt.blockIdx === rangeSelectState.start.blockIdx && pt.offset === rangeSelectState.start.offset) {
+            rangeSelectState.start = null;
+            rangeSelectState.end = null;
           } else {
-            rangeSelectState.endIdx = idx;
+            rangeSelectState.end = pt;
           }
           syncRangeSelectUI();
         }, true);
       });
 
-      const btnFloatingRS = document.getElementById('btn-floating-range-select');
-      if (btnFloatingRS) {
-        btnFloatingRS.addEventListener('mousedown', (e) => e.preventDefault());
-        btnFloatingRS.addEventListener('touchstart', (e) => e.preventDefault(), { passive: false });
-        btnFloatingRS.addEventListener('touchend', (e) => {
+      // Type-over, Backspace/Delete, Enter, and Paste support when a character range is selected
+      document.addEventListener('keydown', (e) => {
+        if (!rangeSelectState.active) return;
+        const norm = getNormalizedRange();
+        if (!norm || norm.collapsed) return;
+        if (e.ctrlKey || e.metaKey || e.altKey) return;
+        if (e.key === 'Backspace' || e.key === 'Delete') {
           e.preventDefault();
-          enterRangeSelectMode(state.activeView === 'notepads' ? 'standalone' : 'daily');
+          e.stopPropagation();
+          replaceRangeWithText(rangeSelectState.scope, norm.lo, norm.hi, '', { undoLabel: 'Deleted selection' });
+        } else if (e.key === 'Enter') {
+          e.preventDefault();
+          e.stopPropagation();
+          replaceRangeWithText(rangeSelectState.scope, norm.lo, norm.hi, '\n');
+        } else if (e.key && e.key.length === 1) {
+          e.preventDefault();
+          e.stopPropagation();
+          replaceRangeWithText(rangeSelectState.scope, norm.lo, norm.hi, e.key);
+        }
+      }, true);
+
+      document.addEventListener('beforeinput', (e) => {
+        if (!rangeSelectState.active) return;
+        const norm = getNormalizedRange();
+        if (!norm || norm.collapsed) return;
+        const t = e.inputType || '';
+        if (t === 'deleteContentBackward' || t === 'deleteContentForward') {
+          e.preventDefault();
+          e.stopPropagation();
+          replaceRangeWithText(rangeSelectState.scope, norm.lo, norm.hi, '', { undoLabel: 'Deleted selection' });
+        } else if (t === 'insertParagraph' || t === 'insertLineBreak') {
+          e.preventDefault();
+          e.stopPropagation();
+          replaceRangeWithText(rangeSelectState.scope, norm.lo, norm.hi, '\n');
+        } else if ((t === 'insertText' || t === 'insertReplacementText') && typeof e.data === 'string' && e.data.length > 0) {
+          e.preventDefault();
+          e.stopPropagation();
+          replaceRangeWithText(rangeSelectState.scope, norm.lo, norm.hi, e.data);
+        }
+      }, true);
+
+      document.addEventListener('paste', (e) => {
+        if (!rangeSelectState.active) return;
+        const norm = getNormalizedRange();
+        if (!norm) return;
+        const txt = e.clipboardData ? e.clipboardData.getData('text/plain') : null;
+        if (txt === null) return;
+        e.preventDefault();
+        e.stopPropagation();
+        replaceRangeWithText(rangeSelectState.scope, norm.lo, norm.hi, txt, { undoLabel: 'Pasted text' });
+      }, true);
+
+      function bindRangeBarButton(btn, handler) {
+        if (!btn) return;
+        btn.addEventListener('mousedown', (e) => e.preventDefault());
+        btn.addEventListener('touchstart', (e) => e.preventDefault(), { passive: false });
+        btn.addEventListener('touchend', (e) => {
+          e.preventDefault();
+          handler();
         }, { passive: false });
-        btnFloatingRS.addEventListener('click', () => {
-          enterRangeSelectMode(state.activeView === 'notepads' ? 'standalone' : 'daily');
+        btn.addEventListener('click', (e) => {
+          e.preventDefault();
+          handler();
         });
       }
-      const btnRSCopy = document.getElementById('btn-range-copy');
-      if (btnRSCopy) btnRSCopy.addEventListener('click', () => performRangeAction('copy'));
-      const btnRSCut = document.getElementById('btn-range-cut');
-      if (btnRSCut) btnRSCut.addEventListener('click', () => performRangeAction('cut'));
-      const btnRSDel = document.getElementById('btn-range-delete');
-      if (btnRSDel) btnRSDel.addEventListener('click', () => performRangeAction('delete'));
-      const btnRSCancel = document.getElementById('btn-range-cancel');
-      if (btnRSCancel) btnRSCancel.addEventListener('click', exitRangeSelectMode);
+
+      bindRangeBarButton(document.getElementById('btn-floating-range-select'), () => {
+        enterRangeSelectMode(state.activeView === 'notepads' ? 'standalone' : 'daily');
+      });
+      bindRangeBarButton(document.getElementById('btn-range-copy'), () => performRangeAction('copy'));
+      bindRangeBarButton(document.getElementById('btn-range-cut'), () => performRangeAction('cut'));
+      bindRangeBarButton(document.getElementById('btn-range-paste'), () => performRangeAction('paste'));
+      bindRangeBarButton(document.getElementById('btn-range-delete'), () => performRangeAction('delete'));
+      bindRangeBarButton(document.getElementById('btn-range-cancel'), () => exitRangeSelectMode());
 
       // Long-press selection helper for emojis, bullets, and dividers in both edit & view modes
       function attachSpecialTokenLongPressSelect() {
