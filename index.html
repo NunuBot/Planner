@@ -2172,7 +2172,7 @@
       </div>
 
       <div class="flex items-center justify-between pt-3 border-t border-theme">
-        <span id="app-version-badge" class="text-xs font-semibold text-mut select-none">Version v2.34</span>
+        <span id="app-version-badge" class="text-xs font-semibold text-mut select-none">Version v2.35</span>
         <button data-close-modal="modal-settings" type="button" class="btn-accent px-4 py-2 rounded-xl text-xs font-semibold">Done</button>
       </div>
     </div>
@@ -13074,7 +13074,7 @@
         // ColorNote-style gentle touch selection clamping:
         // Android captures native selection handle drags so touchmove may stop firing.
         // Track active handle dragging via selectionchange + scroll delta clamping (no competing JS scrollBy).
-        const COLORNOTE_MAX_STEP_PX = 8;
+        const COLORNOTE_MAX_STEP_PX = 3;
         const COLORNOTE_HANDLE_ACTIVE_MS = 220;
         let lastClampedScrollY = window.scrollY || 0;
         let lastScrollTs = 0;
@@ -13107,7 +13107,7 @@
             const delta = curY - lastClampedScrollY;
             const dt = lastScrollTs ? Math.max(8, Math.min(48, now - lastScrollTs)) : 16;
             // Time-normalized ColorNote-like gentle cap (~8px per 16ms frame, ~500px/sec absolute ceiling, much slower per tick)
-            const maxStep = Math.max(4, Math.round(COLORNOTE_MAX_STEP_PX * (dt / 16)));
+            const maxStep = Math.max(2, Math.round(COLORNOTE_MAX_STEP_PX * (dt / 16)));
             if (Math.abs(delta) > maxStep) {
               const clampedY = lastClampedScrollY + Math.sign(delta) * maxStep;
               isClampingScroll = true;
