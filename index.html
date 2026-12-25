@@ -2172,7 +2172,7 @@
       </div>
 
       <div class="flex items-center justify-between pt-3 border-t border-theme">
-        <span id="app-version-badge" class="text-xs font-semibold text-mut select-none">Version v2.32</span>
+        <span id="app-version-badge" class="text-xs font-semibold text-mut select-none">Version v2.34</span>
         <button data-close-modal="modal-settings" type="button" class="btn-accent px-4 py-2 rounded-xl text-xs font-semibold">Done</button>
       </div>
     </div>
@@ -2313,6 +2313,7 @@
   <!-- Character Range Selector Overlay & Floating Bar -->
   <div id="range-select-highlight-layer" class="fixed inset-0 pointer-events-none z-[45] hidden" aria-hidden="true"></div>
   <div id="range-select-bar" class="fixed bottom-20 left-1/2 -translate-x-1/2 z-[76] surface rounded-full px-2.5 py-1.5 shadow-2xl border border-theme flex items-center gap-1 max-w-[95vw] hidden" style="bottom: 114px;">
+    <button id="btn-range-mode-toggle" type="button" class="btn-soft px-2 py-1 rounded-full text-[11px] font-semibold whitespace-nowrap" title="Switch between Word and Character selection">Word</button>
     <span id="range-select-hint" class="text-[11px] font-semibold text-sec whitespace-nowrap px-1.5">Tap start</span>
     <button id="btn-range-copy" type="button" class="btn-soft px-2.5 py-1 rounded-full text-[11px] font-semibold hidden">Copy</button>
     <button id="btn-range-cut" type="button" class="btn-accent px-2.5 py-1 rounded-full text-[11px] font-semibold hidden">Cut</button>
@@ -4659,6 +4660,7 @@
       // Scroll-safe double-tap helper (ignores vertical scroll drags & preserves synchronous focus for mobile keyboards)
       function attachDoubleTap(el, handler) {
         el.addEventListener('dblclick', (e) => {
+          if (typeof isRangeSelectActive === 'function' && isRangeSelectActive()) return;
           handler(e);
         });
         let lastTap = 0;
@@ -4680,6 +4682,10 @@
           }
         }, { passive: true });
         el.addEventListener('touchend', (e) => {
+          if (typeof isRangeSelectActive === 'function' && isRangeSelectActive()) {
+            lastTap = 0;
+            return;
+          }
           if (moved) {
             lastTap = 0;
             return;
@@ -8596,10 +8602,12 @@
               syncAppBackGuard(false);
             };
             row.addEventListener('dblclick', (e) => {
+              if (typeof isRangeSelectActive === 'function' && isRangeSelectActive()) return;
               if (e.target.closest('.check-box')) return;
               openEditOnItem();
             });
             row.addEventListener('touchend', (e) => {
+              if (typeof isRangeSelectActive === 'function' && isRangeSelectActive()) return;
               if (e.target.closest('.check-box')) return;
               const now = Date.now();
               if (now - lastTap < 320) {
@@ -13225,7 +13233,7 @@
       })();
 
       // Individual Character Range Selector (does not open/close keyboard; Copy / Cut / Paste / Delete / Type over)
-      const rangeSelectState = { active: false, scope: null, start: null, end: null };
+      const rangeSelectState = { active: false, scope: null, start: null, end: null, mode: 'word' };
       let rangeSelectRafId = null;
 
       function isRangeSelectActive() {
@@ -13302,6 +13310,7 @@
           ta.style.left = '-9999px';
           ta.style.top = '0';
           ta.setAttribute('readonly', 'readonly');
+          ta.setAttribute('inputmode', 'none');
           document.body.appendChild(ta);
           ta.select();
           const ok = document.execCommand('copy');
@@ -13442,16 +13451,22 @@
           const cx = e.clientX || (r.left + r.width / 2);
           return { blockIdx, offset: cx >= r.left + r.width / 2 ? rawText.length : 0 };
         }
+        const lineRect = lineEl.getBoundingClientRect();
+        const isEditBullet = editor && b.type === 'bullet';
+        const minX = lineRect.left + (isEditBullet ? 22 : 2);
+        const maxX = Math.max(minX, lineRect.right - 2);
+        const queryX = Math.max(minX, Math.min(maxX, e.clientX || minX));
+        const queryY = Math.max(lineRect.top + 2, Math.min(Math.max(lineRect.top + 2, lineRect.bottom - 2), e.clientY || (lineRect.top + lineRect.height / 2)));
         let caretNode = null;
         let caretOffset = 0;
         if (typeof document.caretRangeFromPoint === 'function') {
-          const cr = document.caretRangeFromPoint(e.clientX, e.clientY);
+          const cr = document.caretRangeFromPoint(queryX, queryY);
           if (cr && lineEl.contains(cr.startContainer)) {
             caretNode = cr.startContainer;
             caretOffset = cr.startOffset;
           }
         } else if (typeof document.caretPositionFromPoint === 'function') {
-          const cp = document.caretPositionFromPoint(e.clientX, e.clientY);
+          const cp = document.caretPositionFromPoint(queryX, queryY);
           if (cp && lineEl.contains(cp.offsetNode)) {
             caretNode = cp.offsetNode;
             caretOffset = cp.offset;
@@ -13585,6 +13600,8 @@
 
       function syncRangeSelectUI() {
         const bar = document.getElementById('range-select-bar');
+        const modeBtn = document.getElementById('btn-range-mode-toggle');
+        if (modeBtn) modeBtn.textContent = rangeSelectState.mode === 'char' ? 'Char' : 'Word';
         const hintEl = document.getElementById('range-select-hint');
         const copyBtn = document.getElementById('btn-range-copy');
         const cutBtn = document.getElementById('btn-range-cut');
@@ -13892,32 +13909,91 @@
           if (!rangeSelectState.active || rangeSelectState.scope !== scope) return;
           // Allow scroll by not preventing touchstart unconditionally; handle tap on click
         }, { capture: true, passive: true });
+        function getWordSpanAtPoint(blocks, pt) {
+          const b = blocks && blocks[pt.blockIdx];
+          if (!b) return { start: pt, end: pt };
+          const raw = getRangeBlockRawText(b);
+          if (!raw.length) return { start: { blockIdx: pt.blockIdx, offset: 0 }, end: { blockIdx: pt.blockIdx, offset: 0 } };
+          if (b.type === 'divider' || b.type === 'toggle_end') {
+            return { start: { blockIdx: pt.blockIdx, offset: 0 }, end: { blockIdx: pt.blockIdx, offset: raw.length } };
+          }
+          // Snap to full [[Note Title]] link chip if tapped inside one
+          const linkRe = /\[\[[^\[\]]+\]\]/g;
+          let lm;
+          while ((lm = linkRe.exec(raw)) !== null) {
+            const ls = lm.index;
+            const le = lm.index + lm[0].length;
+            if (pt.offset >= ls && pt.offset <= le) {
+              return { start: { blockIdx: pt.blockIdx, offset: ls }, end: { blockIdx: pt.blockIdx, offset: le } };
+            }
+          }
+          const isWordChar = (ch) => /[\p{L}\p{N}_'-]/u.test(ch);
+          let idx = Math.max(0, Math.min(raw.length - 1, pt.offset));
+          if (!isWordChar(raw[idx]) && idx > 0 && isWordChar(raw[idx - 1])) idx -= 1;
+          if (!isWordChar(raw[idx])) {
+            return { start: { blockIdx: pt.blockIdx, offset: idx }, end: { blockIdx: pt.blockIdx, offset: Math.min(raw.length, idx + 1) } };
+          }
+          let s = idx;
+          let en = idx + 1;
+          while (s > 0 && isWordChar(raw[s - 1])) s -= 1;
+          while (en < raw.length && isWordChar(raw[en])) en += 1;
+          return { start: { blockIdx: pt.blockIdx, offset: s }, end: { blockIdx: pt.blockIdx, offset: en } };
+        }
+
         container.addEventListener('click', (e) => {
           if (!rangeSelectState.active || rangeSelectState.scope !== scope) return;
           const pt = resolveRangePointFromEvent(container, scope, e);
           if (!pt) return;
           e.preventDefault();
           e.stopPropagation();
-          if (!rangeSelectState.start) {
-            rangeSelectState.start = pt;
-            rangeSelectState.end = null;
-          } else if (!rangeSelectState.end) {
-            if (pt.blockIdx === rangeSelectState.start.blockIdx && pt.offset === rangeSelectState.start.offset) {
-              rangeSelectState.start = null;
+          const blocks = getRangeSelectBlocks(scope);
+          if (rangeSelectState.mode === 'word') {
+            const span = getWordSpanAtPoint(blocks, pt);
+            if (!rangeSelectState.start) {
+              rangeSelectState.start = span.start;
+              rangeSelectState.end = span.end;
             } else {
-              rangeSelectState.end = pt;
+              const norm = getNormalizedRange();
+              const dLo = Math.abs(span.start.blockIdx - norm.lo.blockIdx) * 10000 + Math.abs(span.start.offset - norm.lo.offset);
+              const dHi = Math.abs(span.end.blockIdx - norm.hi.blockIdx) * 10000 + Math.abs(span.end.offset - norm.hi.offset);
+              if (compareRangePos(span.start, norm.lo) === 0 && compareRangePos(span.end, norm.hi) === 0) {
+                rangeSelectState.start = null;
+                rangeSelectState.end = null;
+              } else if (compareRangePos(span.start, norm.lo) < 0) {
+                rangeSelectState.start = span.start;
+                rangeSelectState.end = norm.hi;
+              } else if (compareRangePos(span.end, norm.hi) > 0) {
+                rangeSelectState.start = norm.lo;
+                rangeSelectState.end = span.end;
+              } else if (dLo < dHi) {
+                rangeSelectState.start = span.start;
+                rangeSelectState.end = norm.hi;
+              } else {
+                rangeSelectState.start = norm.lo;
+                rangeSelectState.end = span.end;
+              }
             }
           } else {
-            // Adjust whichever endpoint (start or end) is closer to the new tap, so you can change start without canceling!
-            const norm = getNormalizedRange();
-            const dLo = Math.abs(pt.blockIdx - norm.lo.blockIdx) * 10000 + Math.abs(pt.offset - norm.lo.offset);
-            const dHi = Math.abs(pt.blockIdx - norm.hi.blockIdx) * 10000 + Math.abs(pt.offset - norm.hi.offset);
-            if (compareRangePos(pt, norm.lo) <= 0 || dLo < dHi) {
+            if (!rangeSelectState.start) {
               rangeSelectState.start = pt;
-              rangeSelectState.end = norm.hi;
+              rangeSelectState.end = null;
+            } else if (!rangeSelectState.end) {
+              if (pt.blockIdx === rangeSelectState.start.blockIdx && pt.offset === rangeSelectState.start.offset) {
+                rangeSelectState.start = null;
+              } else {
+                rangeSelectState.end = pt;
+              }
             } else {
-              rangeSelectState.start = norm.lo;
-              rangeSelectState.end = pt;
+              const norm = getNormalizedRange();
+              const dLo = Math.abs(pt.blockIdx - norm.lo.blockIdx) * 10000 + Math.abs(pt.offset - norm.lo.offset);
+              const dHi = Math.abs(pt.blockIdx - norm.hi.blockIdx) * 10000 + Math.abs(pt.offset - norm.hi.offset);
+              if (compareRangePos(pt, norm.lo) <= 0 || dLo < dHi) {
+                rangeSelectState.start = pt;
+                rangeSelectState.end = norm.hi;
+              } else {
+                rangeSelectState.start = norm.lo;
+                rangeSelectState.end = pt;
+              }
             }
           }
           syncRangeSelectUI();
@@ -13994,6 +14070,10 @@
       bindRangeBarButton(document.getElementById('btn-floating-range-select'), () => {
         enterRangeSelectMode(state.activeView === 'notepads' ? 'standalone' : 'daily');
       });
+      bindRangeBarButton(document.getElementById('btn-range-mode-toggle'), () => {
+        rangeSelectState.mode = rangeSelectState.mode === 'char' ? 'word' : 'char';
+        syncRangeSelectUI();
+      });
       bindRangeBarButton(document.getElementById('btn-range-copy'), () => performRangeAction('copy'));
       bindRangeBarButton(document.getElementById('btn-range-cut'), () => performRangeAction('cut'));
       bindRangeBarButton(document.getElementById('btn-range-paste'), () => performRangeAction('paste'));
@@ -14060,6 +14140,7 @@
             return;
           }
 
+          if (typeof isRangeSelectActive === 'function' && isRangeSelectActive()) return;
           // 2) Bullet dot (or left gutter of a bullet row) in view mode
           let bulletDot = target.closest && target.closest('.bullet-dot');
           if (!bulletDot && target.closest) {
