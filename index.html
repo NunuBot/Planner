@@ -2172,7 +2172,7 @@
       </div>
 
       <div class="flex items-center justify-between pt-3 border-t border-theme">
-        <span id="app-version-badge" class="text-xs font-semibold text-mut select-none">Version v2.31</span>
+        <span id="app-version-badge" class="text-xs font-semibold text-mut select-none">Version v2.32</span>
         <button data-close-modal="modal-settings" type="button" class="btn-accent px-4 py-2 rounded-xl text-xs font-semibold">Done</button>
       </div>
     </div>
@@ -6445,6 +6445,7 @@
           const chip = document.createElement('button');
           chip.type = 'button';
           chip.className = 'note-link-chip';
+          chip.dataset.noteLink = noteTitle;
           chip.innerHTML = '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg><span>' + escapeHtml(noteTitle) + '</span>';
           styleNoteLinkChip(chip, noteTitle);
           chip.addEventListener('click', (e) => {
@@ -7989,8 +7990,8 @@
             btn.style.borderColor = 'var(--accent)';
           } else if (hex && (previewMode === 'all' || (previewMode === 'tinted_only' && noteIsTinted))) {
             if (n.color === 'charcoal') {
-              btn.style.background = 'rgba(5, 5, 5, 0.72)';
-              btn.style.borderColor = 'rgba(255, 255, 255, 0.08)';
+              btn.style.background = 'rgba(24, 24, 26, 0.46)';
+              btn.style.borderColor = 'rgba(255, 255, 255, 0.14)';
             } else {
               btn.style.background = hex + '16';
               btn.style.borderColor = hex + '38';
@@ -13651,16 +13652,29 @@
       }
 
       function extractRangeText(blocks, lo, hi) {
+        function expandLinkOffsets(raw, s, e) {
+          if (!raw) return [s, e];
+          const re = /\[\[[^\[\]]+\]\]/g;
+          let m;
+          while ((m = re.exec(raw)) !== null) {
+            const ms = m.index;
+            const me = m.index + m[0].length;
+            if (s > ms && s < me) s = ms;
+            if (e > ms && e < me) e = me;
+          }
+          return [s, e];
+        }
         if (lo.blockIdx === hi.blockIdx) {
           const b = blocks[lo.blockIdx];
           if (!b) return '';
           if (b.type === 'divider') return '---';
           if (b.type === 'toggle_end') return '< ';
           const raw = b.text || '';
-          if (lo.offset === 0 && hi.offset >= raw.length) {
+          const [es, ee] = expandLinkOffsets(raw, lo.offset, hi.offset);
+          if (es === 0 && ee >= raw.length) {
             return formatBlockForClipboard(b);
           }
-          return raw.slice(lo.offset, hi.offset);
+          return raw.slice(es, ee);
         }
         const parts = [];
         for (let i = lo.blockIdx; i <= hi.blockIdx; i++) {
