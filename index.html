@@ -2309,7 +2309,7 @@ Grouped item
       </div>
 
       <div class="flex items-center justify-between pt-3 border-t border-theme">
-        <span id="app-version-badge" class="text-xs font-semibold text-mut select-none">Version v2.48</span>
+        <span id="app-version-badge" class="text-xs font-semibold text-mut select-none">Version v2.50</span>
         <button data-close-modal="modal-settings" type="button" class="btn-accent px-4 py-2 rounded-xl text-xs font-semibold">Done</button>
       </div>
     </div>
@@ -2446,16 +2446,21 @@ Grouped item
 
   <!-- Character Range Selector Overlay & Floating Bar -->
   <div id="range-select-highlight-layer" class="fixed inset-0 pointer-events-none z-[45] hidden" aria-hidden="true"></div>
-  <div id="range-select-bar" class="fixed bottom-20 left-1/2 -translate-x-1/2 z-[76] surface rounded-full px-2.5 py-1.5 shadow-2xl border border-theme flex items-center gap-1 max-w-[95vw] hidden" style="bottom: 114px;">
-    <button id="btn-range-mode-toggle" type="button" class="btn-soft px-2 py-1 rounded-full text-[11px] font-semibold whitespace-nowrap" title="Switch between Word and Character selection">Word</button>
-    <span id="range-select-hint" class="text-[11px] font-semibold text-sec whitespace-nowrap px-1.5">Tap start</span>
-    <button id="btn-range-copy" type="button" class="btn-soft px-2.5 py-1 rounded-full text-[11px] font-semibold hidden">Copy</button>
-    <button id="btn-range-cut" type="button" class="btn-accent px-2.5 py-1 rounded-full text-[11px] font-semibold hidden">Cut</button>
-    <button id="btn-range-paste" type="button" class="btn-soft px-2.5 py-1 rounded-full text-[11px] font-semibold hidden">Paste</button>
+  <div id="range-select-bar" class="fixed bottom-20 left-1/2 -translate-x-1/2 z-[76] surface rounded-full px-2 py-1.5 shadow-2xl border border-theme flex items-center gap-1 max-w-[95vw] hidden" style="bottom: 114px;">
+    <div class="flex items-center gap-0.5 pr-1 border-r border-theme shrink-0">
+      <button id="btn-range-mode-char" type="button" class="px-2 py-1 rounded-full text-[11px] font-mono font-bold tracking-tight whitespace-nowrap btn-soft" title="Character selection" aria-label="Character mode">sw</button>
+      <button id="btn-range-mode-word" type="button" class="px-2 py-1 rounded-full text-[11px] italic font-serif font-bold whitespace-nowrap btn-accent" title="Word selection" aria-label="Word mode">word</button>
+      <button id="btn-range-mode-group" type="button" class="p-1.5 rounded-full inline-flex items-center justify-center btn-soft" title="Group selection" aria-label="Group mode">
+        <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 4h10M3 8h10M3 12h7"></path></svg>
+      </button>
+    </div>
+    <span id="range-select-hint" class="text-[11px] font-semibold text-sec whitespace-nowrap px-1">Tap start</span>
+    <button id="btn-range-copy" type="button" class="btn-soft px-2 py-1 rounded-full text-[11px] font-semibold hidden">Copy</button>
+    <button id="btn-range-cut" type="button" class="btn-accent px-2 py-1 rounded-full text-[11px] font-semibold hidden">Cut</button>
+    <button id="btn-range-paste" type="button" class="btn-soft px-2 py-1 rounded-full text-[11px] font-semibold hidden">Paste</button>
     <button id="btn-range-delete" type="button" class="btn-ghost p-1.5 rounded-full text-red-400 inline-flex items-center justify-center hidden" aria-label="Delete" title="Delete selection">
       <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-3.5 h-3.5"><path d="M3 6h18"></path><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"></path><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"></path><line x1="10" x2="10" y1="11" y2="17"></line><line x1="14" x2="14" y1="11" y2="17"></line></svg>
     </button>
-    <button id="btn-range-cancel" type="button" class="btn-ghost px-2 py-1 rounded-full text-[11px] font-semibold text-sec">Cancel</button>
   </div>
 
   <!-- Quick Undo Bar (pops up above footer when a note or line is deleted) -->
@@ -3080,7 +3085,9 @@ Grouped item
                 break;
               }
             }
-            const clampedEnd = Math.max(targetIdx, Math.min(endIdx, Math.max(0, b.length - 1)));
+            let clampedEnd = Math.max(targetIdx, Math.min(endIdx, Math.max(0, b.length - 1)));
+            // Prevent whole-note yellow flash when a single line shift breaks suffix matching
+            if (clampedEnd - targetIdx > 4) clampedEnd = targetIdx;
             return { lineIdx: targetIdx, endLineIdx: clampedEnd, charOff: sB };
           }
         }
@@ -3144,7 +3151,7 @@ Grouped item
           if (lines.length) {
             const chosenIdx = (changedLoc && typeof changedLoc.lineIdx === 'number')
               ? Math.min(Math.max(0, changedLoc.lineIdx), lines.length - 1)
-              : (snap && snap.lineIdx >= 0 ? Math.min(snap.lineIdx, lines.length - 1) : lines.length - 1);
+              : (snap && snap.lineIdx >= 0 ? Math.min(snap.lineIdx, lines.length - 1) : 0);
             const targetLine = lines[chosenIdx];
             if (targetLine) {
               const txtLen = targetLine.dataset.type === 'divider' ? 0 : (targetLine.textContent || '').length;
@@ -3539,7 +3546,7 @@ Grouped item
         const onDailyNote = state.activeView === 'calendar';
         const onStandaloneNote = state.activeView === 'notepads' && (!isMobileWidth || mobileNotepadsPane === 'editor');
         const hasOpenStandalone = onStandaloneNote && typeof getActiveStandaloneNote === 'function' && !!getActiveStandaloneNote();
-        const showSelectBtn = (state.settings.showSelectorButton !== false) && !editingTemplate && (onDailyNote || hasOpenStandalone) && (typeof isRangeSelectActive === 'function' && isRangeSelectActive());
+        const showSelectBtn = !settingsOpen && (state.settings.showSelectorButton !== false) && !editingTemplate && (onDailyNote || hasOpenStandalone) && (typeof isRangeSelectActive === 'function' && isRangeSelectActive());
         if (selBtn) {
           selBtn.classList.toggle('hidden', !showSelectBtn);
           selBtn.style.bottom = `${kb.bottomPx}px`;
@@ -3815,7 +3822,12 @@ Grouped item
         setTimeout(positionMobileUndoBar, 120);
         setTimeout(positionMobileUndoBar, 300);
       });
-      document.addEventListener('focusout', () => {
+      document.addEventListener('focusout', (e) => {
+        if ((isEditingDailyNote || isEditingStandalone) && e.target && e.target.closest && e.target.closest('.note-doc-editor')) {
+          const lineEl = e.target.closest('.doc-line') || (window.getSelection && window.getSelection().anchorNode && e.target.closest('.note-doc-editor').contains(window.getSelection().anchorNode) ? getLineElFromNode(e.target.closest('.note-doc-editor'), window.getSelection().anchorNode) : null);
+          if (lineEl) window.__plannerLastEditLineEl = lineEl;
+          window.__plannerEditBackCursorPending = true;
+        }
         setTimeout(positionMobileUndoBar, 120);
       });
 
@@ -10103,18 +10115,27 @@ Grouped item
       function openModal(id) {
         if (typeof hideSelectionMakeEventPill === 'function') hideSelectionMakeEventPill();
         if (id === 'modal-search' && isNoteFindBarOpen()) closeNoteFindBar();
-        document.getElementById(id).classList.remove('hidden');
+        const modalEl = document.getElementById(id);
+        modalEl.classList.remove('hidden');
+        if (id === 'modal-settings' && modalEl.firstElementChild) {
+          modalEl.firstElementChild.scrollTop = 0;
+          requestAnimationFrame(() => { if (modalEl.firstElementChild) modalEl.firstElementChild.scrollTop = 0; });
+        }
         if (id === 'modal-template') {
           positionMobileUndoBar();
           positionTemplateModal();
           setTimeout(positionTemplateModal, 80);
           setTimeout(positionTemplateModal, 220);
         }
+        if (typeof positionMobileUndoBar === 'function') positionMobileUndoBar();
+        if (typeof syncRangeSelectUI === 'function') syncRangeSelectUI();
         renderNav();
         syncAppBackGuard();
       }
       function closeModal(id) {
         document.getElementById(id).classList.add('hidden');
+        if (typeof positionMobileUndoBar === 'function') positionMobileUndoBar();
+        if (typeof syncRangeSelectUI === 'function') syncRangeSelectUI();
         if (id === 'modal-search') {
           resetGlobalSearchState();
         }
@@ -14441,8 +14462,12 @@ Grouped item
 
       function syncRangeSelectUI() {
         const bar = document.getElementById('range-select-bar');
-        const modeBtn = document.getElementById('btn-range-mode-toggle');
-        if (modeBtn) modeBtn.textContent = rangeSelectState.mode === 'char' ? 'Char' : 'Word';
+        const mChar = document.getElementById('btn-range-mode-char');
+        const mWord = document.getElementById('btn-range-mode-word');
+        const mGroup = document.getElementById('btn-range-mode-group');
+        if (mChar) mChar.className = `px-2 py-1 rounded-full text-[11px] font-mono font-bold tracking-tight whitespace-nowrap ${rangeSelectState.mode === 'char' ? 'btn-accent' : 'btn-soft'}`;
+        if (mWord) mWord.className = `px-2 py-1 rounded-full text-[11px] italic font-serif font-bold whitespace-nowrap ${rangeSelectState.mode === 'word' ? 'btn-accent' : 'btn-soft'}`;
+        if (mGroup) mGroup.className = `p-1.5 rounded-full inline-flex items-center justify-center ${rangeSelectState.mode === 'group' ? 'btn-accent' : 'btn-soft'}`;
         const hintEl = document.getElementById('range-select-hint');
         const copyBtn = document.getElementById('btn-range-copy');
         const cutBtn = document.getElementById('btn-range-cut');
@@ -14465,8 +14490,11 @@ Grouped item
         renderRangeSelectOverlay();
 
         if (!bar) return;
-        if (!rangeSelectState.active) {
+        const _rsSettings = document.getElementById('modal-settings');
+        const _rsSettingsOpen = !!(_rsSettings && !_rsSettings.classList.contains('hidden'));
+        if (!rangeSelectState.active || _rsSettingsOpen) {
           bar.classList.add('hidden');
+          if (floatBtn && _rsSettingsOpen) floatBtn.classList.add('hidden');
           return;
         }
         bar.classList.remove('hidden');
@@ -14865,6 +14893,47 @@ Grouped item
           const pt = resolveRangePointFromEvent(container, scope, e);
           if (!pt) return false;
           const blocks = getRangeSelectBlocks(scope);
+          const alignTappedLine = () => {
+            try {
+              const targetRow = getRawLineEl(container, pt.blockIdx);
+              if (targetRow) {
+                if (typeof scheduleCenterCaret === 'function' && container.querySelector('.note-doc-editor')) {
+                  scheduleCenterCaret(targetRow);
+                } else {
+                  targetRow.scrollIntoView({ behavior: 'smooth', block: 'center', inline: 'nearest' });
+                }
+              }
+            } catch (err) {}
+          };
+          if (rangeSelectState.mode === 'group') {
+            const b = blocks && blocks[pt.blockIdx];
+            if (b) {
+              let startIdx = pt.blockIdx;
+              let endIdx = pt.blockIdx;
+              if (b.type === 'toggle') {
+                for (let j = pt.blockIdx + 1; j < blocks.length; j++) {
+                  const nb = blocks[j];
+                  if (!nb || nb.type === 'toggle' || nb.type === 'heading' || nb.type === 'divider') break;
+                  endIdx = j;
+                  if (nb.type === 'toggle_end') break;
+                }
+              } else if (b.groupId) {
+                while (startIdx > 0 && blocks[startIdx - 1] && blocks[startIdx - 1].groupId === b.groupId) startIdx--;
+                while (endIdx + 1 < blocks.length && blocks[endIdx + 1] && blocks[endIdx + 1].groupId === b.groupId) endIdx++;
+              } else {
+                const isBlank = (blk) => !blk || (blk.type !== 'divider' && !(blk.text || '').trim());
+                while (startIdx > 0 && !isBlank(blocks[startIdx - 1]) && blocks[startIdx - 1].type !== 'divider') startIdx--;
+                while (endIdx + 1 < blocks.length && !isBlank(blocks[endIdx + 1]) && blocks[endIdx + 1].type !== 'divider') endIdx++;
+              }
+              const endRaw = getRangeBlockRawText(blocks[endIdx]);
+              rangeSelectState.start = { blockIdx: startIdx, offset: 0 };
+              rangeSelectState.end = { blockIdx: endIdx, offset: endRaw.length };
+              triggerHaptic(30);
+              syncRangeSelectUI();
+              alignTappedLine();
+              return true;
+            }
+          }
           if (rangeSelectState.mode === 'word') {
             const span = getWordSpanAtPoint(blocks, pt);
             if (!rangeSelectState.start) {
@@ -14914,7 +14983,9 @@ Grouped item
               }
             }
           }
+          triggerHaptic(25);
           syncRangeSelectUI();
+          if (typeof alignTappedLine === 'function') alignTappedLine();
           return true;
         }
         let rsHoldTimer = null;
@@ -14933,7 +15004,7 @@ Grouped item
           const t = e.touches[0];
           const el = e.target;
           if (!el || !el.closest) { clearRsHold(); return; }
-          const valid = el.closest('.doc-line, [data-view-block-idx], .note-divider-row, .bullet-dot, .check-box, .note-link-chip');
+          const valid = el.closest('.doc-line, .note-doc-editor, [data-view-block-idx], .note-divider-row, .bullet-dot, .check-box, .note-link-chip');
           if (!valid) { clearRsHold(); return; }
           rsHoldStartX = t.clientX;
           rsHoldStartY = t.clientY;
@@ -14959,7 +15030,7 @@ Grouped item
             syncRangeSelectUI();
             positionMobileUndoBar();
             syncAppBackGuard();
-          }, 350);
+          }, 300);
         }, { capture: true, passive: true });
         container.addEventListener('touchmove', (e) => {
           if (!rsHoldTimer || !e.touches || e.touches.length !== 1) return;
@@ -14972,6 +15043,7 @@ Grouped item
           if (rsHoldTriggered) {
             rsHoldTriggered = false;
             rsLastTouchTapTs = Date.now();
+            triggerHaptic(35);
             e.preventDefault();
             e.stopPropagation();
           }
@@ -15066,15 +15138,25 @@ Grouped item
       bindRangeBarButton(document.getElementById('btn-floating-range-select'), () => {
         enterRangeSelectMode(state.activeView === 'notepads' ? 'standalone' : 'daily');
       });
-      bindRangeBarButton(document.getElementById('btn-range-mode-toggle'), () => {
-        rangeSelectState.mode = rangeSelectState.mode === 'char' ? 'word' : 'char';
+      bindRangeBarButton(document.getElementById('btn-range-mode-char'), () => {
+        rangeSelectState.mode = 'char';
+        triggerHaptic(25);
         syncRangeSelectUI();
       });
-      bindRangeBarButton(document.getElementById('btn-range-copy'), () => performRangeAction('copy'));
-      bindRangeBarButton(document.getElementById('btn-range-cut'), () => performRangeAction('cut'));
-      bindRangeBarButton(document.getElementById('btn-range-paste'), () => performRangeAction('paste'));
-      bindRangeBarButton(document.getElementById('btn-range-delete'), () => performRangeAction('delete'));
-      bindRangeBarButton(document.getElementById('btn-range-cancel'), () => exitRangeSelectMode());
+      bindRangeBarButton(document.getElementById('btn-range-mode-word'), () => {
+        rangeSelectState.mode = 'word';
+        triggerHaptic(25);
+        syncRangeSelectUI();
+      });
+      bindRangeBarButton(document.getElementById('btn-range-mode-group'), () => {
+        rangeSelectState.mode = 'group';
+        triggerHaptic(25);
+        syncRangeSelectUI();
+      });
+      bindRangeBarButton(document.getElementById('btn-range-copy'), () => { triggerHaptic(30); performRangeAction('copy'); });
+      bindRangeBarButton(document.getElementById('btn-range-cut'), () => { triggerHaptic(30); performRangeAction('cut'); });
+      bindRangeBarButton(document.getElementById('btn-range-paste'), () => { triggerHaptic(30); performRangeAction('paste'); });
+      bindRangeBarButton(document.getElementById('btn-range-delete'), () => { triggerHaptic(35); performRangeAction('delete'); });
 
       // Long-press selection helper for emojis, bullets, and dividers in both edit & view modes
       function attachSpecialTokenLongPressSelect() {
