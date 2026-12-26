@@ -635,6 +635,21 @@
     html[data-tips="off"] #range-select-hint {
       display: none;
     }
+    html[data-native-text-menu="off"] #notepad-blocks,
+    html[data-native-text-menu="off"] #standalone-blocks,
+    html[data-native-text-menu="off"] #notepad-blocks *,
+    html[data-native-text-menu="off"] #standalone-blocks * {
+      -webkit-touch-callout: none !important;
+    }
+    html[data-native-text-menu="off"] #notepad-blocks [data-view-block-idx],
+    html[data-native-text-menu="off"] #notepad-blocks [data-view-block-idx] *,
+    html[data-native-text-menu="off"] #standalone-blocks [data-view-block-idx],
+    html[data-native-text-menu="off"] #standalone-blocks [data-view-block-idx] *,
+    html[data-native-text-menu="off"] #notepad-blocks .note-divider-row,
+    html[data-native-text-menu="off"] #standalone-blocks .note-divider-row {
+      -webkit-user-select: none !important;
+      user-select: none !important;
+    }
     .rs-char-hl {
       position: fixed;
       pointer-events: none;
@@ -1719,7 +1734,7 @@
 
   <!-- MODAL: Add / Edit Calendar Event -->
   <div id="modal-event" class="fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4 hidden">
-    <div class="surface rounded-2xl w-full max-w-md p-5 space-y-4 max-h-[90vh] overflow-y-auto">
+    <div class="surface rounded-2xl w-full max-w-md p-5 space-y-4 max-h-full overflow-y-auto">
       <div class="flex items-center justify-between">
         <h3 id="modal-event-title" class="font-bold text-base">Edit Calendar Event</h3>
         <button data-close-modal="modal-event" type="button" class="btn-ghost p-1.5 rounded-lg" aria-label="Close">
@@ -2139,6 +2154,16 @@ Grouped item
             <button id="btn-haptic-on" type="button" class="px-2.5 py-1 rounded-lg text-xs font-semibold btn-accent">On</button>
           </div>
         </div>
+        <div class="flex items-center justify-between pt-2 border-t border-theme">
+          <div>
+            <p class="text-xs font-semibold text-main">Native Text Menu</p>
+            <p class="text-[11px] text-mut">Hide Chrome copy/paste popup when holding text in notes</p>
+          </div>
+          <div class="flex items-center gap-1 subtle-bg p-1 rounded-xl border border-theme shrink-0">
+            <button id="btn-native-menu-hide" type="button" class="px-2.5 py-1 rounded-lg text-xs font-semibold text-sec">Hide</button>
+            <button id="btn-native-menu-show" type="button" class="px-2.5 py-1 rounded-lg text-xs font-semibold btn-accent">Show</button>
+          </div>
+        </div>
       </section>
 
       <!-- Section 3: Calendar -->
@@ -2275,7 +2300,7 @@ Grouped item
       </div>
 
       <div class="flex items-center justify-between pt-3 border-t border-theme">
-        <span id="app-version-badge" class="text-xs font-semibold text-mut select-none">Version v2.42</span>
+        <span id="app-version-badge" class="text-xs font-semibold text-mut select-none">Version v2.46</span>
         <button data-close-modal="modal-settings" type="button" class="btn-accent px-4 py-2 rounded-xl text-xs font-semibold">Done</button>
       </div>
     </div>
@@ -2750,6 +2775,20 @@ Grouped item
         else if (!s.calendarMode) s.calendarMode = 'week';
         if (raw && typeof raw.calendarMinimized === 'boolean') s.calendarMinimized = raw.calendarMinimized;
         if (!s.activeView) s.activeView = 'calendar';
+        if (raw && raw.lastSession && typeof raw.lastSession === 'object') {
+          const ls = raw.lastSession;
+          s.lastSession = {
+            mobileNotepadsPane: ls.mobileNotepadsPane === 'editor' ? 'editor' : 'list',
+            isEditingDailyNote: !!ls.isEditingDailyNote,
+            isEditingStandalone: !!ls.isEditingStandalone,
+            keyboardOpen: !!ls.keyboardOpen,
+            blockId: (typeof ls.blockId === 'string') ? ls.blockId : null,
+            caretOffset: (typeof ls.caretOffset === 'number' && isFinite(ls.caretOffset)) ? Math.max(0, ls.caretOffset) : 0,
+            scrollY: (typeof ls.scrollY === 'number' && isFinite(ls.scrollY)) ? Math.max(0, ls.scrollY) : 0
+          };
+        } else {
+          s.lastSession = null;
+        }
         return s;
       }
 
@@ -3251,6 +3290,7 @@ Grouped item
       function positionModalAboveKeyboard(modalId) {
         const modal = document.getElementById(modalId);
         if (!modal) return;
+        const card = modal.firstElementChild;
         if (modal.classList.contains('hidden')) {
           modal.style.top = '';
           modal.style.height = '';
@@ -3258,25 +3298,29 @@ Grouped item
           modal.style.paddingTop = '';
           modal.style.paddingBottom = '';
           modal.style.alignItems = '';
+          if (card) card.style.maxHeight = '';
           return;
         }
         const kb = getKeyboardOverlayState();
         const vv = window.visualViewport;
         const innerH = window.innerHeight || 0;
         if (vv && kb.open && vv.height < innerH - 60) {
+          const vh = Math.max(120, Math.round(vv.height));
           modal.style.top = `${Math.max(0, Math.round(vv.offsetTop))}px`;
-          modal.style.height = `${Math.max(120, Math.round(vv.height))}px`;
+          modal.style.height = `${vh}px`;
           modal.style.bottom = 'auto';
-          modal.style.paddingTop = '12px';
-          modal.style.paddingBottom = '12px';
-          modal.style.alignItems = 'center';
+          modal.style.paddingTop = '10px';
+          modal.style.paddingBottom = '10px';
+          modal.style.alignItems = 'flex-start';
+          if (card) card.style.maxHeight = `${Math.max(100, vh - 20)}px`;
         } else if (kb.open) {
           modal.style.top = '';
           modal.style.height = '';
           modal.style.bottom = '';
-          modal.style.paddingTop = '12px';
+          modal.style.paddingTop = '10px';
           modal.style.paddingBottom = '16px';
-          modal.style.alignItems = 'center';
+          modal.style.alignItems = 'flex-start';
+          if (card) card.style.maxHeight = 'calc(100dvh - 26px)';
         } else {
           modal.style.top = '';
           modal.style.height = '';
@@ -3284,6 +3328,7 @@ Grouped item
           modal.style.paddingTop = '';
           modal.style.paddingBottom = '';
           modal.style.alignItems = '';
+          if (card) card.style.maxHeight = '90dvh';
         }
       }
 
@@ -3293,6 +3338,10 @@ Grouped item
 
       function positionLinkNoteModal() {
         positionModalAboveKeyboard('modal-link-note');
+      }
+
+      function positionEventModal() {
+        positionModalAboveKeyboard('modal-event');
       }
 
       function positionTemplateModal() {
@@ -3349,20 +3398,28 @@ Grouped item
         const undoBar = document.getElementById('mobile-undo-bar');
         const undoVisible = !!(undoBar && !undoBar.classList.contains('hidden'));
         const kb = getKeyboardOverlayState();
-        let targetBottom = '';
+        let nextBottom = kb.open ? (kb.bottomPx + 10) : 76;
         if (undoVisible) {
           const base = parseInt(undoBar.style.bottom || String(kb.bottomPx || 68), 10) || 68;
           const h = undoBar.offsetHeight || 44;
-          targetBottom = `${base + h + 10}px`;
-        } else if (kb.open) {
-          targetBottom = `${kb.bottomPx + 8}px`;
+          nextBottom = base + h + 10;
+        }
+        const rsBar = document.getElementById('range-select-bar');
+        if (rsBar) {
+          rsBar.style.bottom = `${nextBottom}px`;
+          if (!rsBar.classList.contains('hidden')) {
+            nextBottom += (rsBar.offsetHeight || 42) + 8;
+          }
         }
         const delBar = document.getElementById('delete-undo-bar');
-        if (delBar) delBar.style.bottom = targetBottom;
+        if (delBar) {
+          delBar.style.bottom = `${nextBottom}px`;
+          if (!delBar.classList.contains('hidden')) {
+            nextBottom += (delBar.offsetHeight || 42) + 8;
+          }
+        }
         const toast = document.getElementById('toast');
-        if (toast) toast.style.bottom = targetBottom;
-        const rsBar = document.getElementById('range-select-bar');
-        if (rsBar) rsBar.style.bottom = targetBottom;
+        if (toast) toast.style.bottom = `${nextBottom}px`;
       }
 
       function positionMobileUndoBar() {
@@ -3381,30 +3438,20 @@ Grouped item
           (state.activeView === 'notepads' && isEditingStandalone);
         if (editingActive && meBtn) meBtn.classList.add('hidden');
         const makeEventVisible = !!(meBtn && !meBtn.classList.contains('hidden'));
-        if (undoBtn) undoBtn.classList.toggle('hidden', !editingActive);
-        if (redoBtn) redoBtn.classList.toggle('hidden', !editingActive);
-        if (urSep) urSep.classList.toggle('hidden', !editingActive);
+        if (undoBtn) undoBtn.classList.remove('hidden');
+        if (redoBtn) redoBtn.classList.remove('hidden');
+        if (urSep) urSep.classList.remove('hidden');
         const selBtn = document.getElementById('btn-floating-range-select');
         const isMobileWidth = (window.innerWidth || 0) < 768;
         const onDailyNote = state.activeView === 'calendar';
         const onStandaloneNote = state.activeView === 'notepads' && (!isMobileWidth || mobileNotepadsPane === 'editor');
         const hasOpenStandalone = onStandaloneNote && typeof getActiveStandaloneNote === 'function' && !!getActiveStandaloneNote();
-        const showSelectBtn = (state.settings.showSelectorButton !== false) && !editingTemplate && (onDailyNote || hasOpenStandalone);
+        const showSelectBtn = (state.settings.showSelectorButton !== false) && !editingTemplate && (onDailyNote || hasOpenStandalone) && (typeof isRangeSelectActive === 'function' && isRangeSelectActive());
         if (selBtn) {
           selBtn.classList.toggle('hidden', !showSelectBtn);
           selBtn.style.bottom = `${kb.bottomPx}px`;
         }
-        if (meSep) meSep.classList.toggle('hidden', !(editingActive && makeEventVisible));
-        if (!editingActive && !makeEventVisible) {
-          bar.classList.add('hidden');
-          positionNoteFindBar();
-          positionFolderNameModal();
-          positionLinkNoteModal();
-          positionTemplateModal();
-          positionDeleteUndoBar();
-          if (typeof positionSelectionMakeEventPill === 'function') positionSelectionMakeEventPill();
-          return;
-        }
+        if (meSep) meSep.classList.toggle('hidden', !makeEventVisible);
         bar.classList.remove('hidden');
         bar.style.bottom = `${kb.bottomPx}px`;
         if (editingTemplate && typeof updateTemplateUndoRedoButtons === 'function') {
@@ -3413,6 +3460,7 @@ Grouped item
         positionNoteFindBar();
         positionFolderNameModal();
         positionLinkNoteModal();
+        positionEventModal();
         positionTemplateModal();
         positionDeleteUndoBar();
         if (typeof positionSelectionMakeEventPill === 'function') positionSelectionMakeEventPill();
@@ -3646,8 +3694,44 @@ Grouped item
         setTimeout(positionMobileUndoBar, 120);
       });
 
+      function getLiveCaretInfo() {
+        try {
+          const ae = document.activeElement;
+          const lineEl = ae && ae.closest ? ae.closest('#notepad-blocks .doc-line, #standalone-blocks .doc-line') : null;
+          if (!lineEl) return { focused: false, blockId: null, caretOffset: 0 };
+          let offset = 0;
+          const sel = window.getSelection ? window.getSelection() : null;
+          if (sel && sel.rangeCount > 0 && lineEl.contains(sel.anchorNode)) {
+            const pre = document.createRange();
+            pre.selectNodeContents(lineEl);
+            pre.setEnd(sel.anchorNode, sel.anchorOffset);
+            offset = pre.toString().length;
+          } else if (activeEditorContext && activeEditorContext.blockId === lineEl.dataset.blockId) {
+            offset = activeEditorContext.caretEnd || 0;
+          }
+          return { focused: true, blockId: lineEl.dataset.blockId || null, caretOffset: Math.max(0, offset) };
+        } catch (e) {
+          return { focused: false, blockId: null, caretOffset: 0 };
+        }
+      }
+
+      function updateLastSessionInState() {
+        const ci = getLiveCaretInfo();
+        const editingNow = (state.activeView === 'calendar' && isEditingDailyNote) || (state.activeView === 'notepads' && isEditingStandalone);
+        state.lastSession = {
+          mobileNotepadsPane: (typeof mobileNotepadsPane === 'string' && mobileNotepadsPane === 'editor') ? 'editor' : 'list',
+          isEditingDailyNote: !!isEditingDailyNote,
+          isEditingStandalone: !!isEditingStandalone,
+          keyboardOpen: !!(editingNow && ci.focused),
+          blockId: ci.blockId || (activeEditorContext && activeEditorContext.blockId) || null,
+          caretOffset: ci.focused ? ci.caretOffset : ((activeEditorContext && typeof activeEditorContext.caretEnd === 'number') ? activeEditorContext.caretEnd : 0),
+          scrollY: Math.max(0, Math.round(window.scrollY || document.documentElement.scrollTop || 0))
+        };
+      }
+
       function saveState() {
         try {
+          if (typeof updateLastSessionInState === 'function') updateLastSessionInState();
           localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
           const now = new Date();
           const hh = now.getHours() % 12 || 12;
@@ -3663,17 +3747,15 @@ Grouped item
 
       function showToast(msg) {
         const el = document.getElementById('toast');
-        const undoBar = document.getElementById('delete-undo-bar');
-        const undoVisible = undoBar && !undoBar.classList.contains('hidden');
-        el.style.bottom = undoVisible ? '132px' : '';
         el.textContent = msg;
         el.classList.remove('hidden', 'toast-anim');
+        if (typeof positionDeleteUndoBar === 'function') positionDeleteUndoBar();
         void el.offsetWidth;
         el.classList.add('toast-anim');
         clearTimeout(toastTimer);
         toastTimer = setTimeout(() => {
           el.classList.add('hidden');
-          el.style.bottom = '';
+          if (typeof positionDeleteUndoBar === 'function') positionDeleteUndoBar();
         }, 2300);
       }
 
@@ -3785,6 +3867,7 @@ Grouped item
         document.documentElement.setAttribute('data-size', s.size || 'comfortable');
         document.documentElement.setAttribute('data-cal-size', (s.calendarSize === 'compact' || s.calendarSize === 'large') ? s.calendarSize : 'default');
         document.documentElement.setAttribute('data-tips', s.showTips === false ? 'off' : 'on');
+        document.documentElement.setAttribute('data-native-text-menu', s.hideNativeTextMenu ? 'off' : 'on');
         if (s.noteTexture === 'paper') {
           s.noteTexture = 'off';
           s.paperTexture = true;
@@ -10097,6 +10180,9 @@ Grouped item
 
         renderEventColorPicker();
         openModal('modal-event');
+        positionEventModal();
+        setTimeout(positionEventModal, 120);
+        setTimeout(positionEventModal, 320);
         setTimeout(() => document.getElementById('event-title-input').focus(), 40);
       }
 
@@ -10556,6 +10642,12 @@ Grouped item
         const hOn = document.getElementById('btn-haptic-on');
         if (hOff) hOff.className = `px-2.5 py-1 rounded-lg text-xs font-semibold ${!hapticOn ? 'btn-accent' : 'text-sec'}`;
         if (hOn) hOn.className = `px-2.5 py-1 rounded-lg text-xs font-semibold ${hapticOn ? 'btn-accent' : 'text-sec'}`;
+
+        const hideNativeMenu = !!s.hideNativeTextMenu;
+        const nmHide = document.getElementById('btn-native-menu-hide');
+        const nmShow = document.getElementById('btn-native-menu-show');
+        if (nmHide) nmHide.className = `px-2.5 py-1 rounded-lg text-xs font-semibold ${hideNativeMenu ? 'btn-accent' : 'text-sec'}`;
+        if (nmShow) nmShow.className = `px-2.5 py-1 rounded-lg text-xs font-semibold ${!hideNativeMenu ? 'btn-accent' : 'text-sec'}`;
 
         const calSz = (s.calendarSize === 'compact' || s.calendarSize === 'large') ? s.calendarSize : 'default';
         ['compact', 'default', 'large'].forEach(sz => {
@@ -11205,10 +11297,13 @@ Grouped item
         if (window.getSelection) { try { window.getSelection().removeAllRanges(); } catch (err) {} }
         document.getElementById('sa-color-filter-popover').classList.add('hidden');
         closeModal('modal-search');
-        if (isEditingStandalone) finishAllEditing();
-        pruneBlankDraftStandaloneNotes();
+        const wasInNotepads = state.activeView === 'notepads';
         state.activeView = 'notepads';
-        mobileNotepadsPane = 'list';
+        if (wasInNotepads && mobileNotepadsPane === 'editor') {
+          if (isEditingStandalone) finishAllEditing();
+          pruneBlankDraftStandaloneNotes();
+          mobileNotepadsPane = 'list';
+        }
         if (typeof updateNotepadsMobilePane === 'function') updateNotepadsMobilePane();
         saveState();
         renderNav();
@@ -12633,6 +12728,20 @@ Grouped item
       document.querySelectorAll('[data-close-modal]').forEach(btn => {
         btn.addEventListener('click', () => closeModal(btn.getAttribute('data-close-modal')));
       });
+      const _evModalEl = document.getElementById('modal-event');
+      if (_evModalEl) {
+        _evModalEl.addEventListener('focusin', (e) => {
+          positionEventModal();
+          setTimeout(positionEventModal, 150);
+          setTimeout(() => {
+            try {
+              if (e.target && typeof e.target.scrollIntoView === 'function') {
+                e.target.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+              }
+            } catch (err) {}
+          }, 180);
+        });
+      }
       ['modal-search', 'modal-event', 'modal-template', 'modal-notepad-actions', 'modal-settings'].forEach(id => {
         document.getElementById(id).addEventListener('click', (e) => {
           if (e.target.id === id) closeModal(id);
@@ -13305,6 +13414,24 @@ Grouped item
           saveState();
           renderAppearanceModal();
           triggerHaptic(35);
+        });
+      }
+      const btnNativeMenuHide = document.getElementById('btn-native-menu-hide');
+      const btnNativeMenuShow = document.getElementById('btn-native-menu-show');
+      if (btnNativeMenuHide) {
+        btnNativeMenuHide.addEventListener('click', () => {
+          state.settings.hideNativeTextMenu = true;
+          saveState();
+          applyAppearance();
+          renderAppearanceModal();
+        });
+      }
+      if (btnNativeMenuShow) {
+        btnNativeMenuShow.addEventListener('click', () => {
+          state.settings.hideNativeTextMenu = false;
+          saveState();
+          applyAppearance();
+          renderAppearanceModal();
         });
       }
       ['off', 'dots', 'lined'].forEach(mode => {
@@ -14238,6 +14365,7 @@ Grouped item
         rangeSelectState.start = null;
         rangeSelectState.end = null;
         syncRangeSelectUI();
+        positionMobileUndoBar();
         syncAppBackGuard(false);
       }
 
@@ -14551,8 +14679,22 @@ Grouped item
           if (!b) return { start: pt, end: pt };
           const raw = getRangeBlockRawText(b);
           if (!raw.length) return { start: { blockIdx: pt.blockIdx, offset: 0 }, end: { blockIdx: pt.blockIdx, offset: 0 } };
-          if (b.type === 'divider' || b.type === 'toggle_end') {
+          if (b.type === 'divider' || b.type === 'toggle_end' || b.type === 'group_end') {
             return { start: { blockIdx: pt.blockIdx, offset: 0 }, end: { blockIdx: pt.blockIdx, offset: raw.length } };
+          }
+          if (typeof Intl !== 'undefined' && Intl.Segmenter) {
+            const seg = new Intl.Segmenter(undefined, { granularity: 'grapheme' });
+            const emojiRe = /\p{Extended_Pictographic}/u;
+            for (const part of seg.segment(raw)) {
+              const gs = part.index;
+              const ge = gs + part.segment.length;
+              if ((pt.offset >= gs && pt.offset < ge) || (pt.offset === ge && ge === raw.length)) {
+                if (emojiRe.test(part.segment)) {
+                  return { start: { blockIdx: pt.blockIdx, offset: gs }, end: { blockIdx: pt.blockIdx, offset: ge } };
+                }
+                break;
+              }
+            }
           }
           // Snap to full [[Note Title]] link chip if tapped inside one
           const linkRe = /\[\[[^\[\]]+\]\]/g;
@@ -14634,13 +14776,78 @@ Grouped item
           syncRangeSelectUI();
           return true;
         }
-        container.addEventListener('click', (e) => {
-          if (!rangeSelectState.active || rangeSelectState.scope !== scope) return;
-          if (Date.now() - rsLastTouchTapTs < 450) {
+        let rsHoldTimer = null;
+        let rsHoldStartX = 0;
+        let rsHoldStartY = 0;
+        let rsHoldTarget = null;
+        let rsHoldTriggered = false;
+        function clearRsHold() {
+          if (rsHoldTimer) { clearTimeout(rsHoldTimer); rsHoldTimer = null; }
+          rsHoldTarget = null;
+        }
+        container.addEventListener('touchstart', (e) => {
+          rsHoldTriggered = false;
+          if (rangeSelectState.active || state.settings.showSelectorButton === false) { clearRsHold(); return; }
+          if (!e.touches || e.touches.length !== 1) { clearRsHold(); return; }
+          const t = e.touches[0];
+          const el = e.target;
+          if (!el || !el.closest) { clearRsHold(); return; }
+          const valid = el.closest('.doc-line, [data-view-block-idx], .note-divider-row, .bullet-dot, .check-box, .note-link-chip');
+          if (!valid) { clearRsHold(); return; }
+          rsHoldStartX = t.clientX;
+          rsHoldStartY = t.clientY;
+          rsHoldTarget = el;
+          clearTimeout(rsHoldTimer);
+          rsHoldTimer = setTimeout(() => {
+            rsHoldTimer = null;
+            if (!rsHoldTarget || rangeSelectState.active) return;
+            rsHoldTriggered = true;
+            rsLastTouchTapTs = Date.now();
+            const fakeEv = { target: rsHoldTarget, clientX: rsHoldStartX, clientY: rsHoldStartY, preventDefault: () => {}, stopPropagation: () => {} };
+            rangeSelectState.active = true;
+            rangeSelectState.scope = scope;
+            rangeSelectState.start = null;
+            rangeSelectState.end = null;
+            const pt = resolveRangePointFromEvent(container, scope, fakeEv);
+            if (pt) {
+              const blocks = getRangeSelectBlocks(scope);
+              const span = getWordSpanAtPoint(blocks, pt);
+              rangeSelectState.start = span.start;
+              rangeSelectState.end = span.end;
+            }
+            syncRangeSelectUI();
+            positionMobileUndoBar();
+            syncAppBackGuard();
+          }, 350);
+        }, { capture: true, passive: true });
+        container.addEventListener('touchmove', (e) => {
+          if (!rsHoldTimer || !e.touches || e.touches.length !== 1) return;
+          if (Math.hypot(e.touches[0].clientX - rsHoldStartX, e.touches[0].clientY - rsHoldStartY) > 10) {
+            clearRsHold();
+          }
+        }, { capture: true, passive: true });
+        container.addEventListener('touchend', (e) => {
+          clearRsHold();
+          if (rsHoldTriggered) {
+            rsHoldTriggered = false;
+            rsLastTouchTapTs = Date.now();
             e.preventDefault();
             e.stopPropagation();
-            return;
           }
+        }, { capture: true, passive: false });
+        container.addEventListener('touchcancel', () => {
+          clearRsHold();
+          rsHoldTriggered = false;
+        }, { capture: true, passive: true });
+        container.addEventListener('click', (e) => {
+          if (Date.now() - rsLastTouchTapTs < 450) {
+            if (rangeSelectState.active && rangeSelectState.scope === scope) {
+              e.preventDefault();
+              e.stopPropagation();
+              return;
+            }
+          }
+          if (!rangeSelectState.active || rangeSelectState.scope !== scope) return;
           if (handleRangeTap(e)) {
             e.preventDefault();
             e.stopPropagation();
@@ -14885,6 +15092,11 @@ Grouped item
         document.addEventListener('contextmenu', (e) => {
           const hosts = [document.getElementById('notepad-blocks'), document.getElementById('standalone-blocks')].filter(Boolean);
           if (!hosts.some(h => h.contains(e.target))) return;
+          if (state.settings && state.settings.hideNativeTextMenu) {
+            e.preventDefault();
+            e.stopPropagation();
+            return;
+          }
           const x = e.clientX || startX;
           const y = e.clientY || startY;
           const target = e.target;
@@ -14895,7 +15107,7 @@ Grouped item
             trySelectSpecialAtPoint(x, y, target);
             snapCollapsedEmojiSelectionAtPoint(x, y);
           }, 0);
-        });
+        }, true);
 
         document.addEventListener('touchstart', (e) => {
           if (e.touches.length !== 1) { clearLP(); return; }
@@ -14924,7 +15136,89 @@ Grouped item
       syncFormatToolbars();
       applyDailyActionBarConfig();
       applySaActionBarConfig();
+
+      // Restore exact last session (pane, edit mode, cursor/keyboard, scroll)
+      const _bootSession = state.lastSession;
+      if (_bootSession) {
+        if (state.activeView === 'notepads' && _bootSession.mobileNotepadsPane === 'editor' && typeof getActiveStandaloneNote === 'function' && getActiveStandaloneNote()) {
+          mobileNotepadsPane = 'editor';
+        }
+        if (state.activeView === 'calendar' && _bootSession.isEditingDailyNote) {
+          isEditingDailyNote = true;
+        }
+        if (state.activeView === 'notepads' && mobileNotepadsPane === 'editor' && _bootSession.isEditingStandalone) {
+          isEditingStandalone = true;
+        }
+      }
+
       renderAll();
+
+      if (_bootSession) {
+        const restoreScrollAndCaret = () => {
+          if (_bootSession.scrollY > 0) {
+            try { window.scrollTo({ top: _bootSession.scrollY, behavior: 'auto' }); } catch (e) { window.scrollTo(0, _bootSession.scrollY); }
+          }
+          const wantsFocus = _bootSession.keyboardOpen && (
+            (state.activeView === 'calendar' && isEditingDailyNote) ||
+            (state.activeView === 'notepads' && mobileNotepadsPane === 'editor' && isEditingStandalone)
+          );
+          if (wantsFocus) {
+            const containerId = state.activeView === 'notepads' ? 'standalone-blocks' : 'notepad-blocks';
+            const containerEl = document.getElementById(containerId);
+            if (containerEl) {
+              let targetEl = _bootSession.blockId
+                ? containerEl.querySelector(`.doc-line[data-block-id="${CSS.escape(_bootSession.blockId)}"]`)
+                : null;
+              if (!targetEl) targetEl = containerEl.querySelector('.doc-line[contenteditable="true"]');
+              if (targetEl) {
+                try {
+                  targetEl.focus({ preventScroll: true });
+                  const sel = window.getSelection ? window.getSelection() : null;
+                  if (sel) {
+                    const txtNode = targetEl.firstChild;
+                    const range = document.createRange();
+                    if (txtNode && txtNode.nodeType === 3) {
+                      const pos = Math.min(_bootSession.caretOffset || 0, txtNode.textContent.length);
+                      range.setStart(txtNode, pos);
+                    } else {
+                      range.selectNodeContents(targetEl);
+                    }
+                    range.collapse(true);
+                    sel.removeAllRanges();
+                    sel.addRange(range);
+                  }
+                } catch (e) {}
+              }
+            }
+          }
+        };
+        requestAnimationFrame(() => {
+          restoreScrollAndCaret();
+          setTimeout(restoreScrollAndCaret, 120);
+        });
+      }
+
+      let _lastSessionScrollTimer = null;
+      window.addEventListener('scroll', () => {
+        if (_lastSessionScrollTimer) clearTimeout(_lastSessionScrollTimer);
+        _lastSessionScrollTimer = setTimeout(() => {
+          try {
+            updateLastSessionInState();
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+          } catch (e) {}
+        }, 250);
+      }, { passive: true });
+      function persistLastSessionNow() {
+        try {
+          updateLastSessionInState();
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (e) {}
+      }
+      window.addEventListener('pagehide', persistLastSessionNow);
+      window.addEventListener('beforeunload', persistLastSessionNow);
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'hidden') persistLastSessionNow();
+      });
     })();
   </script>
 
