@@ -2337,7 +2337,7 @@ Grouped item
       </div>
 
       <div class="flex items-center justify-between pt-3 border-t border-theme">
-        <span id="app-version-badge" class="text-xs font-semibold text-mut select-none">Version v2.63</span>
+        <span id="app-version-badge" class="text-xs font-semibold text-mut select-none">Version v2.64</span>
         <button data-close-modal="modal-settings" type="button" class="btn-accent px-4 py-2 rounded-xl text-xs font-semibold">Done</button>
       </div>
     </div>
@@ -2955,7 +2955,7 @@ Grouped item
         });
       }
 
-      function showDeleteUndoBar(message, undoFn, durationMs = 2000, isRedo = false) {
+      function showDeleteUndoBar(message, undoFn, durationMs = 2500, isRedo = false) {
         const beforeSnap = undoStack.length ? undoStack[undoStack.length - 1] : getNotesSnapshot();
         recordUndoPoint();
         const afterSnap = undoStack.length ? undoStack[undoStack.length - 1] : getNotesSnapshot();
@@ -2991,7 +2991,7 @@ Grouped item
         deleteUndoTimer = setTimeout(() => {
           hideDeleteUndoBar();
           if (typeof positionDeleteUndoBar === 'function') positionDeleteUndoBar();
-        }, durationMs || 2000);
+        }, durationMs || 2500);
       }
 
       function hideDeleteUndoBar() {
@@ -3787,6 +3787,18 @@ Grouped item
         const calY = (state && state.activeView === 'calendar') ? curY : (window.__plannerLastCalendarScrollY || 0);
         if (calY > 24) depth += 1;
 
+        // Extra safety cushion while inside Notes, an open note, or edit mode so Chrome Android
+        // cannot skip past history guards and close the app straight from a note.
+        const inProtectedNoteState =
+          (state && state.activeView !== 'calendar') ||
+          (state && state.activeView === 'notepads' && mobileNotepadsPane === 'editor') ||
+          isEditingDailyNote ||
+          isEditingStandalone ||
+          !!window.__plannerTitleEditActive;
+        if (inProtectedNoteState) {
+          depth = Math.max(depth, 2);
+        }
+
         // 7. At top of Calendar with nothing open -> depth 0 lets Android exit app
         return depth;
       }
@@ -4030,6 +4042,14 @@ Grouped item
           scheduleCenterCaret(lineEl);
         }
       }, { passive: true });
+
+      // Seed initial Back guard on load so restoring directly into a note never starts at history depth 0
+      try {
+        if (!history.state || !history.state.plannerBackGuard) {
+          history.replaceState({ plannerBackRoot: true }, '');
+        }
+        syncAppBackGuard(false);
+      } catch (e) {}
 
       document.addEventListener('pointerdown', () => syncAppBackGuard(false), { passive: true });
       document.addEventListener('touchstart', () => syncAppBackGuard(false), { passive: true });
@@ -12970,7 +12990,7 @@ Grouped item
         deleteUndoTimer = setTimeout(() => {
           hideDeleteUndoBar();
           if (typeof positionDeleteUndoBar === 'function') positionDeleteUndoBar();
-        }, 2000);
+        }, 2500);
       }
       document.getElementById('btn-delete-undo').addEventListener('click', () => {
         const qa = window.__plannerQuickAction;
