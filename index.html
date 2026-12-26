@@ -2145,22 +2145,22 @@ Grouped item
         </div>
         <div class="flex items-center justify-between pt-2 border-t border-theme">
           <div>
-            <p class="text-xs font-semibold text-main">Selector Button</p>
-            <p class="text-[11px] text-mut">Show or hide the floating select icon</p>
-          </div>
-          <div class="flex items-center gap-1 subtle-bg p-1 rounded-xl border border-theme shrink-0">
-            <button id="btn-show-selector-hide" type="button" class="px-2.5 py-1 rounded-lg text-xs font-semibold text-sec">Hide</button>
-            <button id="btn-show-selector-show" type="button" class="px-2.5 py-1 rounded-lg text-xs font-semibold btn-accent">Show</button>
-          </div>
-        </div>
-        <div class="flex items-center justify-between pt-2 border-t border-theme">
-          <div>
             <p class="text-xs font-semibold text-main">Checkbox Haptics</p>
             <p class="text-[11px] text-mut">Subtle vibration when checking boxes (Android)</p>
           </div>
           <div class="flex items-center gap-1 subtle-bg p-1 rounded-xl border border-theme shrink-0">
             <button id="btn-haptic-off" type="button" class="px-2.5 py-1 rounded-lg text-xs font-semibold text-sec">Off</button>
             <button id="btn-haptic-on" type="button" class="px-2.5 py-1 rounded-lg text-xs font-semibold btn-accent">On</button>
+          </div>
+        </div>
+        <div class="flex items-center justify-between pt-2 border-t border-theme">
+          <div>
+            <p class="text-xs font-semibold text-main">Selector Button</p>
+            <p class="text-[11px] text-mut">Show or hide the floating select icon</p>
+          </div>
+          <div class="flex items-center gap-1 subtle-bg p-1 rounded-xl border border-theme shrink-0">
+            <button id="btn-show-selector-hide" type="button" class="px-2.5 py-1 rounded-lg text-xs font-semibold text-sec">Hide</button>
+            <button id="btn-show-selector-show" type="button" class="px-2.5 py-1 rounded-lg text-xs font-semibold btn-accent">Show</button>
           </div>
         </div>
         <div class="flex items-center justify-between pt-2 border-t border-theme">
@@ -2309,7 +2309,7 @@ Grouped item
       </div>
 
       <div class="flex items-center justify-between pt-3 border-t border-theme">
-        <span id="app-version-badge" class="text-xs font-semibold text-mut select-none">Version v2.50</span>
+        <span id="app-version-badge" class="text-xs font-semibold text-mut select-none">Version v2.51</span>
         <button data-close-modal="modal-settings" type="button" class="btn-accent px-4 py-2 rounded-xl text-xs font-semibold">Done</button>
       </div>
     </div>
@@ -2463,10 +2463,29 @@ Grouped item
     </button>
   </div>
 
-  <!-- Quick Undo Bar (pops up above footer when a note or line is deleted) -->
-  <div id="delete-undo-bar" class="fixed bottom-20 left-1/2 -translate-x-1/2 z-[75] surface rounded-full pl-4 pr-2 py-1.5 shadow-2xl border border-theme flex items-center gap-3 hidden" style="bottom: 114px;">
-    <span id="delete-undo-msg" class="text-xs font-semibold text-main whitespace-nowrap">Deleted "Farmers Market"</span>
-    <button id="btn-delete-undo" type="button" class="btn-accent px-3 py-1 rounded-full text-xs font-semibold">Undo</button>
+  <!-- Quick Undo/Redo & History Action Bar (stacks cleanly above Undo/Redo pill) -->
+  <div id="delete-undo-bar" class="fixed left-1/2 -translate-x-1/2 z-[75] surface rounded-full pl-3.5 pr-2 py-1.5 shadow-2xl border border-theme flex items-center gap-1.5 max-w-[95vw] hidden" style="bottom: 122px;">
+    <span id="delete-undo-msg" class="text-xs font-semibold text-main whitespace-nowrap truncate max-w-[145px]">Action saved</span>
+    <button id="btn-delete-undo" type="button" class="btn-accent px-2.5 py-1 rounded-full text-[11px] font-semibold shrink-0">Undo</button>
+    <button id="btn-delete-redo" type="button" class="btn-soft px-2.5 py-1 rounded-full text-[11px] font-semibold shrink-0">Redo</button>
+    <button id="btn-action-history" type="button" class="btn-ghost px-2 py-1 rounded-full text-[11px] font-semibold text-sec shrink-0">History</button>
+  </div>
+
+  <!-- MODAL: Action History -->
+  <div id="modal-action-history" class="fixed inset-0 z-[80] modal-backdrop flex items-center justify-center p-4 hidden">
+    <div class="surface rounded-2xl w-full max-w-sm p-4 space-y-3 max-h-[80vh] flex flex-col">
+      <div class="flex items-center justify-between shrink-0">
+        <h3 class="font-bold text-sm">Action History</h3>
+        <button data-close-modal="modal-action-history" type="button" class="btn-ghost p-1.5 rounded-lg" aria-label="Close history">
+          <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg>
+        </button>
+      </div>
+      <div id="action-history-list" class="space-y-1.5 overflow-y-auto flex-1 pr-0.5"></div>
+      <div class="flex items-center justify-end gap-2 pt-2 border-t border-theme shrink-0">
+        <button id="btn-history-undo" type="button" class="btn-accent px-3 py-1.5 rounded-xl text-xs font-semibold">Undo Last</button>
+        <button id="btn-history-redo" type="button" class="btn-soft px-3 py-1.5 rounded-xl text-xs font-semibold">Redo</button>
+      </div>
+    </div>
   </div>
 
   <!-- Toast Notification -->
@@ -2872,16 +2891,51 @@ Grouped item
         renderAll();
       }
 
+      window.__plannerActionHistory = window.__plannerActionHistory || [];
+
+      function renderActionHistoryModal() {
+        const listEl = document.getElementById('action-history-list');
+        if (!listEl) return;
+        listEl.innerHTML = '';
+        const items = window.__plannerActionHistory || [];
+        if (!items.length) {
+          listEl.innerHTML = '<p class="text-xs text-mut text-center py-6">No recent actions yet.</p>';
+          return;
+        }
+        items.slice().reverse().forEach((entry) => {
+          const row = document.createElement('div');
+          row.className = 'flex items-center justify-between gap-2 px-3 py-2 rounded-xl border border-theme subtle-bg';
+          row.innerHTML = `<span class="text-xs font-medium text-main truncate">${escapeHtml(entry.message)}</span><span class="text-[10px] text-mut shrink-0">${escapeHtml(entry.time)}</span>`;
+          listEl.appendChild(row);
+        });
+      }
+
       function showDeleteUndoBar(message, undoFn, durationMs = 6500, isRedo = false) {
-        // Route all quick-undo actions through the regular Undo/Redo buttons
-        const bar = document.getElementById('delete-undo-bar');
-        if (bar) bar.classList.add('hidden');
-        clearTimeout(deleteUndoTimer);
-        pendingDeleteUndoFn = null;
         recordUndoPoint();
         updateUndoRedoBar();
-        if (typeof positionDeleteUndoBar === 'function') positionDeleteUndoBar();
-        if (message && typeof showToast === 'function') showToast(message);
+        if (message) {
+          const now = new Date();
+          const hh = now.getHours() % 12 || 12;
+          const mm = String(now.getMinutes()).padStart(2, '0');
+          const ap = now.getHours() >= 12 ? 'PM' : 'AM';
+          window.__plannerActionHistory.push({ message: String(message), time: `${hh}:${mm} ${ap}` });
+          if (window.__plannerActionHistory.length > 30) window.__plannerActionHistory.shift();
+        }
+        const bar = document.getElementById('delete-undo-bar');
+        const msgEl = document.getElementById('delete-undo-msg');
+        const redoBtn = document.getElementById('btn-delete-redo');
+        if (msgEl) msgEl.textContent = message || 'Action saved';
+        if (redoBtn) redoBtn.disabled = redoStack.length === 0;
+        pendingDeleteUndoFn = undoFn || null;
+        if (bar) {
+          bar.classList.remove('hidden');
+          if (typeof positionDeleteUndoBar === 'function') positionDeleteUndoBar();
+        }
+        clearTimeout(deleteUndoTimer);
+        deleteUndoTimer = setTimeout(() => {
+          hideDeleteUndoBar();
+          if (typeof positionDeleteUndoBar === 'function') positionDeleteUndoBar();
+        }, Math.max(4500, durationMs || 6500));
       }
 
       function hideDeleteUndoBar() {
@@ -3538,9 +3592,10 @@ Grouped item
         const makeEventVisible = !!(meBtn && !meBtn.classList.contains('hidden'));
         const settingsModalEl = document.getElementById('modal-settings');
         const settingsOpen = !!(settingsModalEl && !settingsModalEl.classList.contains('hidden'));
-        if (undoBtn) undoBtn.classList.toggle('hidden', settingsOpen);
-        if (redoBtn) redoBtn.classList.toggle('hidden', settingsOpen);
-        if (urSep) urSep.classList.toggle('hidden', settingsOpen);
+        const showUndoRedo = editingActive && !settingsOpen;
+        if (undoBtn) undoBtn.classList.toggle('hidden', !showUndoRedo);
+        if (redoBtn) redoBtn.classList.toggle('hidden', !showUndoRedo);
+        if (urSep) urSep.classList.toggle('hidden', !showUndoRedo);
         const selBtn = document.getElementById('btn-floating-range-select');
         const isMobileWidth = (window.innerWidth || 0) < 768;
         const onDailyNote = state.activeView === 'calendar';
@@ -3551,8 +3606,8 @@ Grouped item
           selBtn.classList.toggle('hidden', !showSelectBtn);
           selBtn.style.bottom = `${kb.bottomPx}px`;
         }
-        if (meSep) meSep.classList.toggle('hidden', settingsOpen || !makeEventVisible);
-        bar.classList.toggle('hidden', settingsOpen && !makeEventVisible);
+        if (meSep) meSep.classList.toggle('hidden', settingsOpen || !showUndoRedo || !makeEventVisible);
+        bar.classList.toggle('hidden', settingsOpen || (!showUndoRedo && !makeEventVisible));
         bar.style.bottom = `${kb.bottomPx}px`;
         if (editingTemplate && typeof updateTemplateUndoRedoButtons === 'function') {
           updateTemplateUndoRedoButtons();
@@ -6624,6 +6679,37 @@ Grouped item
                   curLine.after(nextTxt);
                   setCaretInLine(nextTxt, 0);
                   recordUndoPoint();
+                } else if (txt.length > 3 && /\s?\]\[\s$/.test(txt)) {
+                  const cleanLineText = txt.replace(/\s?\]\[\s$/, '');
+                  curLine.textContent = cleanLineText;
+                  const stopperLine = createDocLineEl('group_end', '', false, uid());
+                  const allLines = Array.from(editorEl.querySelectorAll('.doc-line'));
+                  const curIdx = allLines.indexOf(curLine);
+                  let cbIdx = -1;
+                  for (let i = curIdx; i >= 0; i--) {
+                    const prevL = allLines[i];
+                    if (prevL.dataset.type === 'divider' || prevL.dataset.type === 'group_end' || prevL.dataset.type === 'toggle_end') break;
+                    if (prevL.dataset.type === 'checkbox') { cbIdx = i; break; }
+                  }
+                  if (cbIdx >= 0) {
+                    const cbLine = allLines[cbIdx];
+                    const grpId = cbLine.dataset.groupId || ('grp_' + uid());
+                    const syncedChecked = cbLine.dataset.checked === 'true' ? 'true' : 'false';
+                    let count = 0;
+                    for (let i = cbIdx; i <= curIdx; i++) {
+                      const ln = allLines[i];
+                      if (ln.dataset.type === 'divider' || ln.dataset.type === 'group_end' || ln.dataset.type === 'toggle_end') continue;
+                      ln.dataset.groupId = grpId;
+                      ln.dataset.checked = syncedChecked;
+                      count++;
+                    }
+                    showToast(`Grouped ${count} items`);
+                  }
+                  const nextTxt = createDocLineEl('text', '', false, uid());
+                  curLine.after(stopperLine);
+                  stopperLine.after(nextTxt);
+                  setCaretInLine(nextTxt, 0);
+                  recordUndoPoint();
                 } else if (/^<\s/.test(txt)) {
                   const rest = txt.replace(/^<\s/, '');
                   curLine.dataset.type = 'toggle_end';
@@ -6716,11 +6802,31 @@ Grouped item
       function bindCheckboxLinger(cbEl, onToggle) {
         if (!cbEl) return;
         let lastFireTs = 0;
+        let tStartX = 0;
+        let tStartY = 0;
+        let tStartTs = 0;
+        let tBlocked = false;
+        cbEl.addEventListener('touchstart', (e) => {
+          tBlocked = false;
+          if (!e.touches || e.touches.length !== 1) return;
+          tStartX = e.touches[0].clientX;
+          tStartY = e.touches[0].clientY;
+          tStartTs = Date.now();
+        }, { passive: true });
+        cbEl.addEventListener('touchmove', (e) => {
+          if (!e.touches || e.touches.length !== 1) return;
+          if (Math.hypot(e.touches[0].clientX - tStartX, e.touches[0].clientY - tStartY) > 6) {
+            tBlocked = true;
+          }
+        }, { passive: true });
         cbEl.addEventListener('click', (e) => {
           e.stopPropagation();
-          if (Date.now() - lastFireTs < 120) return;
+          if (tBlocked) { tBlocked = false; return; }
+          if (tStartTs > 0 && Date.now() - tStartTs < 65) { tStartTs = 0; return; }
+          tStartTs = 0;
+          if (Date.now() - lastFireTs < 160) return;
           lastFireTs = Date.now();
-          triggerHaptic(35);
+          triggerHaptic(45);
           onToggle(e);
         });
       }
@@ -11433,6 +11539,12 @@ Grouped item
         if (isEditingDailyNote) {
           if (!document.querySelector('#notepad-blocks .note-doc-editor')) renderNotepad();
           restoreEditorCaret('daily');
+          setTimeout(() => {
+            const ed = document.querySelector('#notepad-blocks .note-doc-editor');
+            const sel = window.getSelection ? window.getSelection() : null;
+            const ln = (sel && sel.anchorNode && ed && ed.contains(sel.anchorNode)) ? getLineElFromNode(ed, sel.anchorNode) : (ed ? ed.querySelector('.doc-line') : null);
+            if (ln && typeof scheduleCenterCaret === 'function') scheduleCenterCaret(ln);
+          }, 80);
         }
         updateUndoRedoBar();
       });
@@ -11456,6 +11568,12 @@ Grouped item
         renderStandaloneView();
         if (isEditingStandalone) {
           restoreEditorCaret('standalone');
+          setTimeout(() => {
+            const ed = document.querySelector('#standalone-blocks .note-doc-editor');
+            const sel = window.getSelection ? window.getSelection() : null;
+            const ln = (sel && sel.anchorNode && ed && ed.contains(sel.anchorNode)) ? getLineElFromNode(ed, sel.anchorNode) : (ed ? ed.querySelector('.doc-line') : null);
+            if (ln && typeof scheduleCenterCaret === 'function') scheduleCenterCaret(ln);
+          }, 80);
         }
         syncAppBackGuard(false);
         updateUndoRedoBar();
@@ -12572,8 +12690,42 @@ Grouped item
       document.getElementById('btn-delete-undo').addEventListener('click', () => {
         const fn = pendingDeleteUndoFn;
         hideDeleteUndoBar();
-        if (typeof fn === 'function') fn();
+        if (typeof positionDeleteUndoBar === 'function') positionDeleteUndoBar();
+        if (undoStack.length > 1) {
+          performUndo();
+        } else if (typeof fn === 'function') {
+          fn();
+        }
       });
+      const _delRedoBtn = document.getElementById('btn-delete-redo');
+      if (_delRedoBtn) {
+        _delRedoBtn.addEventListener('click', () => {
+          hideDeleteUndoBar();
+          if (typeof positionDeleteUndoBar === 'function') positionDeleteUndoBar();
+          performRedo();
+        });
+      }
+      const _actHistBtn = document.getElementById('btn-action-history');
+      if (_actHistBtn) {
+        _actHistBtn.addEventListener('click', () => {
+          renderActionHistoryModal();
+          openModal('modal-action-history');
+        });
+      }
+      const _histUndoBtn = document.getElementById('btn-history-undo');
+      if (_histUndoBtn) {
+        _histUndoBtn.addEventListener('click', () => {
+          closeModal('modal-action-history');
+          performUndo();
+        });
+      }
+      const _histRedoBtn = document.getElementById('btn-history-redo');
+      if (_histRedoBtn) {
+        _histRedoBtn.addEventListener('click', () => {
+          closeModal('modal-action-history');
+          performRedo();
+        });
+      }
       [
         ['btn-sa-add-checkbox', 'checkbox', true],
         ['btn-sa-add-bullet', 'bullet', true],
