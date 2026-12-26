@@ -2309,7 +2309,7 @@ Grouped item
       </div>
 
       <div class="flex items-center justify-between pt-3 border-t border-theme">
-        <span id="app-version-badge" class="text-xs font-semibold text-mut select-none">Version v2.47</span>
+        <span id="app-version-badge" class="text-xs font-semibold text-mut select-none">Version v2.48</span>
         <button data-close-modal="modal-settings" type="button" class="btn-accent px-4 py-2 rounded-xl text-xs font-semibold">Done</button>
       </div>
     </div>
@@ -3068,7 +3068,20 @@ Grouped item
             let sA = oldText.length;
             let sB = newText.length;
             while (sA > p && sB > p && oldText[sA - 1] === newText[sB - 1]) { sA--; sB--; }
-            return { lineIdx: targetIdx, charOff: sB };
+            let endIdx = b.length - 1;
+            let aEnd = a.length - 1;
+            while (endIdx > i && aEnd > i) {
+              const ea = a[aEnd];
+              const eb = b[endIdx];
+              if (ea && eb && ea.type === eb.type && ea.text === eb.text && ea.checked === eb.checked && ea.groupId === eb.groupId) {
+                endIdx--;
+                aEnd--;
+              } else {
+                break;
+              }
+            }
+            const clampedEnd = Math.max(targetIdx, Math.min(endIdx, Math.max(0, b.length - 1)));
+            return { lineIdx: targetIdx, endLineIdx: clampedEnd, charOff: sB };
           }
         }
         return null;
@@ -3141,12 +3154,17 @@ Grouped item
               const off = Math.min(Math.max(0, rawOff), txtLen);
               if (shouldFocus) setCaretInLine(targetLine, off);
               if (changedLoc) {
-                targetLine.classList.remove('undo-change-pulse');
-                void targetLine.offsetWidth;
-                targetLine.classList.add('undo-change-pulse');
-                setTimeout(() => {
-                  if (targetLine.isConnected) targetLine.classList.remove('undo-change-pulse');
-                }, 1500);
+                const endIdx = (typeof changedLoc.endLineIdx === 'number') ? Math.min(Math.max(chosenIdx, changedLoc.endLineIdx), lines.length - 1) : chosenIdx;
+                for (let li = chosenIdx; li <= endIdx; li++) {
+                  const ln = lines[li];
+                  if (!ln) continue;
+                  ln.classList.remove('undo-change-pulse');
+                  void ln.offsetWidth;
+                  ln.classList.add('undo-change-pulse');
+                  setTimeout(() => {
+                    if (ln.isConnected) ln.classList.remove('undo-change-pulse');
+                  }, 1500);
+                }
               }
               if (shouldFocus) {
                 scheduleCenterCaret(targetLine);
@@ -3176,12 +3194,18 @@ Grouped item
             if (viewRows.length) {
               const targetRow = viewRows[Math.min(Math.max(0, changedLoc.lineIdx), viewRows.length - 1)];
               if (targetRow) {
-                targetRow.classList.remove('undo-change-pulse');
-                void targetRow.offsetWidth;
-                targetRow.classList.add('undo-change-pulse');
-                setTimeout(() => {
-                  if (targetRow.isConnected) targetRow.classList.remove('undo-change-pulse');
-                }, 1500);
+                const startRowIdx = Math.min(Math.max(0, changedLoc.lineIdx), viewRows.length - 1);
+                const endRowIdx = (typeof changedLoc.endLineIdx === 'number') ? Math.min(Math.max(startRowIdx, changedLoc.endLineIdx), viewRows.length - 1) : startRowIdx;
+                for (let ri = startRowIdx; ri <= endRowIdx; ri++) {
+                  const rw = viewRows[ri];
+                  if (!rw) continue;
+                  rw.classList.remove('undo-change-pulse');
+                  void rw.offsetWidth;
+                  rw.classList.add('undo-change-pulse');
+                  setTimeout(() => {
+                    if (rw.isConnected) rw.classList.remove('undo-change-pulse');
+                  }, 1500);
+                }
                 requestAnimationFrame(() => {
                   if (targetRow.isConnected) {
                     targetRow.scrollIntoView({ behavior: 'smooth', block: 'center', inline: 'nearest' });
@@ -3193,64 +3217,112 @@ Grouped item
         }
       }
 
-      function performUndo() {
-        if (undoStack.length <= 1) return;
+      function closeAllModalsForUndo(exceptId) {
+        if (typeof BACK_MODAL_PRIORITY === 'undefined') return;
+        BACK_MODAL_PRIORITY.forEach(id => {
+          if (id === exceptId) return;
+          const el = document.getElementById(id);
+          if (el && !el.classList.contains('hidden')) closeModal(id);
+        });
+      }
+
+      function findChangedEventForUndo(beforeEvents, afterEvents) {
+        const bList = Array.isArray(beforeEvents) ? beforeEvents : [];
+        const aList = Array.isArray(afterEvents) ? afterEvents : [];
+        const bMap = new Map(bList.map(e => [e.id, e]));
+        const aMap = new Map(aList.map(e => [e.id, e]));
+        for (const ev of aList) {
+          const prev = bMap.get(ev.id);
+          if (!prev || JSON.stringify(prev) !== JSON.stringify(ev)) return ev;
+        }
+        for (const ev of bList) {
+          if (!aMap.has(ev.id)) return ev;
+        }
+        return null;
+      }
+
+      function applyUndoOrRedoTransition(fromObj, toObj, targetMeta, isRedo) {
         const wasFocused = !!(getKeyboardOverlayState().open && hasFocusedTextField());
         const caretSnap = captureActiveEditorCaretForUndo();
+        const templatesChanged =
+          JSON.stringify(fromObj && fromObj.dailyTemplates || []) !== JSON.stringify(toObj && toObj.dailyTemplates || []) ||
+          JSON.stringify(fromObj && fromObj.weeklyTemplates || []) !== JSON.stringify(toObj && toObj.weeklyTemplates || []);
+        const changedEvent = findChangedEventForUndo(fromObj && fromObj.eventItems, toObj && toObj.eventItems);
+        const changedLoc = findChangedLineAndOffset(
+          getBlocksFromUndoSnap(fromObj, targetMeta),
+          getBlocksFromUndoSnap(toObj, targetMeta)
+        );
+        state.notes = toObj.notes;
+        state.standaloneNotes = toObj.standaloneNotes;
+        if (Array.isArray(toObj.noteFolders)) state.noteFolders = toObj.noteFolders;
+        if (Array.isArray(toObj.eventItems)) state.eventItems = toObj.eventItems;
+        if (Array.isArray(toObj.trashedNotes)) state.trashedNotes = toObj.trashedNotes;
+        if (Array.isArray(toObj.dailyTemplates)) state.dailyTemplates = toObj.dailyTemplates;
+        if (Array.isArray(toObj.weeklyTemplates)) state.weeklyTemplates = toObj.weeklyTemplates;
+
+        if (templatesChanged) {
+          closeAllModalsForUndo('modal-template');
+          if (typeof openTemplateModal === 'function') openTemplateModal();
+          else openModal('modal-template');
+          saveState();
+          renderAll();
+          const tplEd = document.getElementById('weekly-template-day-editor');
+          if (tplEd) {
+            tplEd.classList.remove('undo-change-pulse');
+            void tplEd.offsetWidth;
+            tplEd.classList.add('undo-change-pulse');
+            setTimeout(() => { if (tplEd.isConnected) tplEd.classList.remove('undo-change-pulse'); }, 1500);
+          }
+        } else if (changedEvent && changedEvent.startDate) {
+          closeAllModalsForUndo(null);
+          state.activeView = 'calendar';
+          state.selectedDate = changedEvent.startDate;
+          const d = fromDateKey(changedEvent.startDate);
+          state.viewYear = d.getFullYear();
+          state.viewMonth = d.getMonth();
+          saveState();
+          renderAll();
+          requestAnimationFrame(() => {
+            const evEl = document.querySelector(`[data-event-id="${CSS.escape(changedEvent.id)}"]`) || document.querySelector(`[data-date="${CSS.escape(changedEvent.startDate)}"]`);
+            if (evEl) {
+              evEl.classList.remove('undo-change-pulse');
+              void evEl.offsetWidth;
+              evEl.classList.add('undo-change-pulse');
+              setTimeout(() => { if (evEl.isConnected) evEl.classList.remove('undo-change-pulse'); }, 1500);
+              evEl.scrollIntoView({ behavior: 'smooth', block: 'center', inline: 'nearest' });
+            }
+          });
+        } else {
+          closeAllModalsForUndo(null);
+          const canRestoreEdit = wasFocused && !(targetMeta && targetMeta.view === 'notepads' && targetMeta.pane === 'list');
+          navigateToUndoMeta(targetMeta);
+          if (canRestoreEdit) openEditModeForUndoTarget();
+          saveState();
+          renderAll();
+          restoreActiveEditorAfterUndo(caretSnap, changedLoc, canRestoreEdit);
+        }
+        syncAppBackGuard(false);
+        updateUndoRedoBar();
+      }
+
+      function performUndo() {
+        if (undoStack.length <= 1) return;
         const currentStr = undoStack.pop();
         redoStack.push(currentStr);
         const curObj = JSON.parse(currentStr);
         const prev = JSON.parse(undoStack[undoStack.length - 1]);
         const targetMeta = curObj.meta || prev.meta;
-        const changedLoc = findChangedLineAndOffset(
-          getBlocksFromUndoSnap(curObj, targetMeta),
-          getBlocksFromUndoSnap(prev, targetMeta)
-        );
-        state.notes = prev.notes;
-        state.standaloneNotes = prev.standaloneNotes;
-        if (Array.isArray(prev.noteFolders)) state.noteFolders = prev.noteFolders;
-        if (Array.isArray(prev.eventItems)) state.eventItems = prev.eventItems;
-        if (Array.isArray(prev.trashedNotes)) state.trashedNotes = prev.trashedNotes;
-        if (Array.isArray(prev.dailyTemplates)) state.dailyTemplates = prev.dailyTemplates;
-        if (Array.isArray(prev.weeklyTemplates)) state.weeklyTemplates = prev.weeklyTemplates;
-        const canRestoreEdit = wasFocused && !(targetMeta && targetMeta.view === 'notepads' && targetMeta.pane === 'list');
-        navigateToUndoMeta(targetMeta);
-        if (canRestoreEdit) openEditModeForUndoTarget();
-        saveState();
-        renderAll();
-        restoreActiveEditorAfterUndo(caretSnap, changedLoc, canRestoreEdit);
-        syncAppBackGuard(false);
-        updateUndoRedoBar();
+        applyUndoOrRedoTransition(curObj, prev, targetMeta, false);
       }
 
       function performRedo() {
         if (redoStack.length === 0) return;
-        const wasFocused = !!(getKeyboardOverlayState().open && hasFocusedTextField());
-        const caretSnap = captureActiveEditorCaretForUndo();
         const curObj = undoStack.length ? JSON.parse(undoStack[undoStack.length - 1]) : null;
         const nextSnap = redoStack.pop();
         undoStack.push(nextSnap);
         const next = JSON.parse(nextSnap);
         const targetMeta = next.meta || (curObj ? curObj.meta : null);
-        const changedLoc = findChangedLineAndOffset(
-          getBlocksFromUndoSnap(curObj, targetMeta),
-          getBlocksFromUndoSnap(next, targetMeta)
-        );
-        state.notes = next.notes;
-        state.standaloneNotes = next.standaloneNotes;
-        if (Array.isArray(next.noteFolders)) state.noteFolders = next.noteFolders;
-        if (Array.isArray(next.eventItems)) state.eventItems = next.eventItems;
-        if (Array.isArray(next.trashedNotes)) state.trashedNotes = next.trashedNotes;
-        if (Array.isArray(next.dailyTemplates)) state.dailyTemplates = next.dailyTemplates;
-        if (Array.isArray(next.weeklyTemplates)) state.weeklyTemplates = next.weeklyTemplates;
-        const canRestoreEdit = wasFocused && !(targetMeta && targetMeta.view === 'notepads' && targetMeta.pane === 'list');
-        navigateToUndoMeta(targetMeta);
-        if (canRestoreEdit) openEditModeForUndoTarget();
-        saveState();
-        renderAll();
-        restoreActiveEditorAfterUndo(caretSnap, changedLoc, canRestoreEdit);
-        syncAppBackGuard(false);
-        updateUndoRedoBar();
+        applyUndoOrRedoTransition(curObj, next, targetMeta, true);
       }
 
       let baselineViewportHeight = Math.max(window.innerHeight || 0, window.visualViewport ? window.visualViewport.height : 0);
@@ -3533,8 +3605,9 @@ Grouped item
         if (state && state.activeView === 'notepads' && standaloneColorFilter !== 'all') depth += 1;
         if (state && state.activeView === 'calendar' && calendarColorFilter !== 'all') depth += 1;
         if (state && state.activeView === 'notepads' && mobileNotepadsPane === 'editor' && window.innerWidth < 768) depth += 1;
-        if (isEditingDailyNote || isEditingStandalone) depth += 1;
+        if (isEditingDailyNote || isEditingStandalone) depth += 2;
         if (getKeyboardOverlayState().open && hasFocusedTextField()) depth += 1;
+        if ((window.scrollY || 0) > 60) depth += 1;
         if (isColorPopoverOpen()) depth += 1;
         if (isNewStandaloneMenuOpen()) depth += 1;
         if (isChecklistMenuOpen()) depth += 1;
@@ -3626,15 +3699,38 @@ Grouped item
         // 3a. Back once closes the keyboard while staying in editing mode
         if (getKeyboardOverlayState().open && hasFocusedTextField()) {
           const savedY = window.scrollY || 0;
-          if (document.activeElement && typeof document.activeElement.blur === 'function') {
-            document.activeElement.blur();
-          }
+          window.__plannerEditBackCursorPending = true;
+          const ae = document.activeElement;
+          window.__plannerLastEditLineEl = (ae && ae.closest) ? ae.closest('.doc-line') : null;
+          if (ae && typeof ae.blur === 'function') ae.blur();
           try { window.scrollTo({ left: window.scrollX, top: savedY, behavior: 'instant' }); } catch (err) { window.scrollTo(window.scrollX, savedY); }
           syncAppBackGuard(false);
           return;
         }
-        // 3b. Back again closes editing mode without scrolling the page at all
+        // 3b1. Back again in edit mode scrolls back to where the cursor is (without exiting edit mode)
+        if ((isEditingDailyNote || isEditingStandalone) && window.__plannerEditBackCursorPending) {
+          window.__plannerEditBackCursorPending = false;
+          const edSel = state.activeView === 'notepads' ? '#standalone-blocks .note-doc-editor' : '#notepad-blocks .note-doc-editor';
+          const ed = document.querySelector(edSel);
+          let cursorLine = window.__plannerLastEditLineEl && window.__plannerLastEditLineEl.isConnected ? window.__plannerLastEditLineEl : null;
+          if (!cursorLine && ed && typeof activeEditorContext === 'object' && activeEditorContext && activeEditorContext.blockId) {
+            cursorLine = ed.querySelector(`.doc-line[data-block-id="${CSS.escape(activeEditorContext.blockId)}"]`);
+          }
+          if (!cursorLine && ed) {
+            const sel = window.getSelection ? window.getSelection() : null;
+            if (sel && sel.anchorNode && ed.contains(sel.anchorNode)) {
+              cursorLine = getLineElFromNode(ed, sel.anchorNode);
+            }
+          }
+          if (cursorLine) {
+            scheduleCenterCaret(cursorLine);
+            syncAppBackGuard(false);
+            return;
+          }
+        }
+        // 3b2. Back again exits editing mode keeping the page scroll position where it was
         if (isEditingDailyNote || isEditingStandalone) {
+          window.__plannerEditBackCursorPending = false;
           const savedY = window.scrollY || 0;
           finishAllEditing();
           try { window.scrollTo({ left: window.scrollX, top: savedY, behavior: 'instant' }); } catch (err) { window.scrollTo(window.scrollX, savedY); }
@@ -3663,6 +3759,14 @@ Grouped item
           calendarColorFilter = 'all';
           renderCalendar();
           renderNav();
+          syncAppBackGuard(false);
+          return;
+        }
+
+        // 3d. In view mode inside a note, if scrolled down, scroll to top of note first
+        const inOpenNote = (state.activeView === 'notepads' && mobileNotepadsPane === 'editor') || state.activeView === 'calendar';
+        if (inOpenNote && (window.scrollY || document.documentElement.scrollTop || 0) > 60) {
+          window.scrollTo({ top: 0, behavior: 'smooth' });
           syncAppBackGuard(false);
           return;
         }
