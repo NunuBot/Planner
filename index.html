@@ -923,11 +923,21 @@
 
     /* Toast */
     @keyframes toastIn {
-      from { opacity: 0; transform: translate(-50%, 12px); }
+      from { opacity: 0; transform: translate(-50%, 6px); }
       to { opacity: 1; transform: translate(-50%, 0); }
     }
     .toast-anim {
-      animation: toastIn 0.2s ease-out forwards;
+      animation: toastIn 0.18s ease-out forwards;
+    }
+    @keyframes undoPulseYellow {
+      0%   { background-color: rgba(250, 204, 21, 0.56); box-shadow: 0 0 0 2px rgba(250, 204, 21, 0.55); }
+      35%  { background-color: rgba(250, 204, 21, 0.22); box-shadow: 0 0 0 1px rgba(250, 204, 21, 0.28); }
+      65%  { background-color: rgba(250, 204, 21, 0.48); box-shadow: 0 0 0 2px rgba(250, 204, 21, 0.46); }
+      100% { background-color: transparent; box-shadow: none; }
+    }
+    .undo-change-pulse {
+      animation: undoPulseYellow 1.45s ease-out forwards;
+      border-radius: 6px;
     }
 
     /* Draggable Checklist Editor */
@@ -1735,11 +1745,21 @@
   <!-- MODAL: Add / Edit Calendar Event -->
   <div id="modal-event" class="fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4 hidden">
     <div class="surface rounded-2xl w-full max-w-md p-5 space-y-4 max-h-full overflow-y-auto">
-      <div class="flex items-center justify-between">
-        <h3 id="modal-event-title" class="font-bold text-base">Edit Calendar Event</h3>
-        <button data-close-modal="modal-event" type="button" class="btn-ghost p-1.5 rounded-lg" aria-label="Close">
-          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="x" class="lucide lucide-x w-4 h-4"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg>
-        </button>
+      <div class="flex items-center justify-between gap-2">
+        <h3 id="modal-event-title" class="font-bold text-base truncate">Edit Calendar Event</h3>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button id="btn-event-color-toggle" type="button" class="btn-soft px-2.5 py-1.5 rounded-xl text-xs font-semibold inline-flex items-center gap-2" aria-label="Choose event color">
+            <span id="event-current-color-dot" class="w-3.5 h-3.5 rounded-full border border-white/20 shrink-0" style="background: rgb(244, 128, 255);"></span>
+            <span id="event-current-color-name">Lilac</span>
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-3.5 h-3.5 text-mut"><path d="m6 9 6 6 6-6"></path></svg>
+          </button>
+          <button data-close-modal="modal-event" type="button" class="btn-ghost p-1.5 rounded-lg" aria-label="Close">
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="x" class="lucide lucide-x w-4 h-4"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg>
+          </button>
+        </div>
+      </div>
+      <div id="event-color-tray" class="pt-1 hidden">
+        <div id="event-color-picker" class="flex items-center gap-1.5 flex-wrap"></div>
       </div>
       <div class="space-y-3">
         <div>
@@ -1816,18 +1836,7 @@
           <textarea id="event-details-input" rows="2" class="w-full px-3 py-2 rounded-xl border border-theme subtle-bg text-main text-sm outline-none resize-none"></textarea>
         </div>
 
-        <div class="space-y-2">
-          <div class="flex items-center justify-end gap-2">
-            <button id="btn-event-color-toggle" type="button" class="btn-soft px-2.5 py-1.5 rounded-xl text-xs font-semibold inline-flex items-center gap-2" aria-label="Choose event color">
-              <span id="event-current-color-dot" class="w-3.5 h-3.5 rounded-full border border-white/20 shrink-0" style="background: rgb(244, 128, 255);"></span>
-              <span id="event-current-color-name">Lilac</span>
-              <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-3.5 h-3.5 text-mut"><path d="m6 9 6 6 6-6"></path></svg>
-            </button>
-          </div>
-          <div id="event-color-tray" class="pt-1 hidden">
-            <div id="event-color-picker" class="flex items-center gap-1.5 flex-wrap"><button type="button" class="px-2 py-1 rounded-xl text-[11px] font-semibold flex items-center gap-1.5 border transition" style="border-color: var(--border-color); background: var(--bg-subtle); color: var(--text-secondary);"><span class="w-2.5 h-2.5 rounded-full" style="background:#FF88C0"></span><span>Blush</span></button><button type="button" class="px-2 py-1 rounded-xl text-[11px] font-semibold flex items-center gap-1.5 border transition" style="border-color: var(--border-color); background: var(--bg-subtle); color: var(--text-secondary);"><span class="w-2.5 h-2.5 rounded-full" style="background:#FF3847"></span><span>Rose</span></button><button type="button" class="px-2 py-1 rounded-xl text-[11px] font-semibold flex items-center gap-1.5 border transition" style="border-color: var(--border-color); background: var(--bg-subtle); color: var(--text-secondary);"><span class="w-2.5 h-2.5 rounded-full" style="background:#FF7A48"></span><span>Peach</span></button><button type="button" class="px-2 py-1 rounded-xl text-[11px] font-semibold flex items-center gap-1.5 border transition" style="border-color: var(--border-color); background: var(--bg-subtle); color: var(--text-secondary);"><span class="w-2.5 h-2.5 rounded-full" style="background:#FFD601"></span><span>Lemon</span></button><button type="button" class="px-2 py-1 rounded-xl text-[11px] font-semibold flex items-center gap-1.5 border transition" style="border-color: var(--border-color); background: var(--bg-subtle); color: var(--text-secondary);"><span class="w-2.5 h-2.5 rounded-full" style="background:#007490"></span><span>Ocean</span></button><button type="button" class="px-2 py-1 rounded-xl text-[11px] font-semibold flex items-center gap-1.5 border transition" style="border-color: var(--border-color); background: var(--bg-subtle); color: var(--text-secondary);"><span class="w-2.5 h-2.5 rounded-full" style="background:#5EABFF"></span><span>Sky</span></button><button type="button" class="px-2 py-1 rounded-xl text-[11px] font-semibold flex items-center gap-1.5 border transition" style="border-color: var(--border-color); background: var(--bg-subtle); color: var(--text-secondary);"><span class="w-2.5 h-2.5 rounded-full" style="background:#6861D3"></span><span>Periwinkle</span></button><button type="button" class="px-2 py-1 rounded-xl text-[11px] font-semibold flex items-center gap-1.5 border transition" style="border-color: var(--border-color); background: var(--bg-subtle); color: var(--text-secondary);"><span class="w-2.5 h-2.5 rounded-full" style="background:#B56CFF"></span><span>Lavender</span></button><button type="button" class="px-2 py-1 rounded-xl text-[11px] font-semibold flex items-center gap-1.5 border transition" style="border-color: rgb(244, 128, 255); background: rgba(244, 128, 255, 0.14); color: rgb(244, 128, 255);"><span class="w-2.5 h-2.5 rounded-full" style="background:#F480FF"></span><span>Lilac</span></button><button type="button" class="px-2 py-1 rounded-xl text-[11px] font-semibold flex items-center gap-1.5 border transition" style="border-color: var(--border-color); background: var(--bg-subtle); color: var(--text-secondary);"><span class="w-2.5 h-2.5 rounded-full" style="background:#900782"></span><span>Berry</span></button><button type="button" class="px-2 py-1 rounded-xl text-[11px] font-semibold flex items-center gap-1.5 border transition" style="border-color: var(--border-color); background: var(--bg-subtle); color: var(--text-secondary);"><span class="w-2.5 h-2.5 rounded-full" style="background:#FFFFFF"></span><span>Snow</span></button><button type="button" class="px-2 py-1 rounded-xl text-[11px] font-semibold flex items-center gap-1.5 border transition" style="border-color: var(--border-color); background: var(--bg-subtle); color: var(--text-secondary);"><span class="w-2.5 h-2.5 rounded-full" style="background:#7E7E7E"></span><span>Storm</span></button><button type="button" class="px-2 py-1 rounded-xl text-[11px] font-semibold flex items-center gap-1.5 border transition" style="border-color: var(--border-color); background: var(--bg-subtle); color: var(--text-secondary);"><span class="w-2.5 h-2.5 rounded-full" style="background:#0F0F0F"></span><span>Shadow</span></button></div>
-          </div>
-        </div>
+
       </div>
       <div class="flex items-center justify-between pt-2">
         <button id="btn-delete-event" type="button" class="text-xs font-semibold text-red-400 hover:text-red-300 px-2.5 py-1.5 rounded-lg hover:bg-red-500/10">Delete Event</button>
@@ -2300,7 +2309,7 @@ Grouped item
       </div>
 
       <div class="flex items-center justify-between pt-3 border-t border-theme">
-        <span id="app-version-badge" class="text-xs font-semibold text-mut select-none">Version v2.46</span>
+        <span id="app-version-badge" class="text-xs font-semibold text-mut select-none">Version v2.47</span>
         <button data-close-modal="modal-settings" type="button" class="btn-accent px-4 py-2 rounded-xl text-xs font-semibold">Done</button>
       </div>
     </div>
@@ -2456,7 +2465,7 @@ Grouped item
   </div>
 
   <!-- Toast Notification -->
-  <div id="toast" class="fixed bottom-20 left-1/2 -translate-x-1/2 z-[74] px-4 py-2 rounded-full text-xs font-semibold shadow-lg toast-anim hidden" style="background: var(--text-primary); color: var(--bg-surface); bottom: 114px;"></div>
+  <div id="toast" class="fixed left-1/2 -translate-x-1/2 z-[76] px-4 py-2 rounded-full text-xs font-semibold shadow-lg toast-anim hidden pointer-events-none" style="background: var(--text-primary); color: var(--bg-surface); bottom: 132px;"></div>
 
   <script>
     (function () {
@@ -2866,6 +2875,7 @@ Grouped item
         pendingDeleteUndoFn = null;
         recordUndoPoint();
         updateUndoRedoBar();
+        if (typeof positionDeleteUndoBar === 'function') positionDeleteUndoBar();
         if (message && typeof showToast === 'function') showToast(message);
       }
 
@@ -2891,6 +2901,8 @@ Grouped item
           noteFolders: state.noteFolders || [],
           eventItems: state.eventItems || [],
           trashedNotes: state.trashedNotes || [],
+          dailyTemplates: state.dailyTemplates || [],
+          weeklyTemplates: state.weeklyTemplates || [],
           meta: {
             view: state.activeView || 'calendar',
             selectedDate: state.selectedDate,
@@ -3129,15 +3141,17 @@ Grouped item
               const off = Math.min(Math.max(0, rawOff), txtLen);
               if (shouldFocus) setCaretInLine(targetLine, off);
               if (changedLoc) {
-                targetLine.style.transition = 'background-color 0.6s ease';
-                targetLine.style.backgroundColor = 'color-mix(in srgb, var(--highlight-color, #468A9B) 22%, transparent)';
+                targetLine.classList.remove('undo-change-pulse');
+                void targetLine.offsetWidth;
+                targetLine.classList.add('undo-change-pulse');
                 setTimeout(() => {
-                  if (targetLine.isConnected) targetLine.style.backgroundColor = '';
-                }, 700);
+                  if (targetLine.isConnected) targetLine.classList.remove('undo-change-pulse');
+                }, 1500);
               }
               if (shouldFocus) {
                 scheduleCenterCaret(targetLine);
               } else if (changedLoc) {
+                scheduleCenterCaret(targetLine);
                 requestAnimationFrame(() => {
                   if (targetLine.isConnected) {
                     targetLine.scrollIntoView({ behavior: 'smooth', block: 'center', inline: 'nearest' });
@@ -3162,11 +3176,12 @@ Grouped item
             if (viewRows.length) {
               const targetRow = viewRows[Math.min(Math.max(0, changedLoc.lineIdx), viewRows.length - 1)];
               if (targetRow) {
-                targetRow.style.transition = 'background-color 0.6s ease';
-                targetRow.style.backgroundColor = 'color-mix(in srgb, var(--highlight-color, #468A9B) 22%, transparent)';
+                targetRow.classList.remove('undo-change-pulse');
+                void targetRow.offsetWidth;
+                targetRow.classList.add('undo-change-pulse');
                 setTimeout(() => {
-                  if (targetRow.isConnected) targetRow.style.backgroundColor = '';
-                }, 700);
+                  if (targetRow.isConnected) targetRow.classList.remove('undo-change-pulse');
+                }, 1500);
                 requestAnimationFrame(() => {
                   if (targetRow.isConnected) {
                     targetRow.scrollIntoView({ behavior: 'smooth', block: 'center', inline: 'nearest' });
@@ -3196,6 +3211,8 @@ Grouped item
         if (Array.isArray(prev.noteFolders)) state.noteFolders = prev.noteFolders;
         if (Array.isArray(prev.eventItems)) state.eventItems = prev.eventItems;
         if (Array.isArray(prev.trashedNotes)) state.trashedNotes = prev.trashedNotes;
+        if (Array.isArray(prev.dailyTemplates)) state.dailyTemplates = prev.dailyTemplates;
+        if (Array.isArray(prev.weeklyTemplates)) state.weeklyTemplates = prev.weeklyTemplates;
         const canRestoreEdit = wasFocused && !(targetMeta && targetMeta.view === 'notepads' && targetMeta.pane === 'list');
         navigateToUndoMeta(targetMeta);
         if (canRestoreEdit) openEditModeForUndoTarget();
@@ -3224,6 +3241,8 @@ Grouped item
         if (Array.isArray(next.noteFolders)) state.noteFolders = next.noteFolders;
         if (Array.isArray(next.eventItems)) state.eventItems = next.eventItems;
         if (Array.isArray(next.trashedNotes)) state.trashedNotes = next.trashedNotes;
+        if (Array.isArray(next.dailyTemplates)) state.dailyTemplates = next.dailyTemplates;
+        if (Array.isArray(next.weeklyTemplates)) state.weeklyTemplates = next.weeklyTemplates;
         const canRestoreEdit = wasFocused && !(targetMeta && targetMeta.view === 'notepads' && targetMeta.pane === 'list');
         navigateToUndoMeta(targetMeta);
         if (canRestoreEdit) openEditModeForUndoTarget();
@@ -3401,21 +3420,21 @@ Grouped item
         let nextBottom = kb.open ? (kb.bottomPx + 10) : 76;
         if (undoVisible) {
           const base = parseInt(undoBar.style.bottom || String(kb.bottomPx || 68), 10) || 68;
-          const h = undoBar.offsetHeight || 44;
-          nextBottom = base + h + 10;
+          const h = Math.max(40, Math.round(undoBar.getBoundingClientRect().height || undoBar.offsetHeight || 44));
+          nextBottom = base + h + 14;
         }
         const rsBar = document.getElementById('range-select-bar');
         if (rsBar) {
           rsBar.style.bottom = `${nextBottom}px`;
           if (!rsBar.classList.contains('hidden')) {
-            nextBottom += (rsBar.offsetHeight || 42) + 8;
+            nextBottom += Math.max(38, Math.round(rsBar.getBoundingClientRect().height || rsBar.offsetHeight || 42)) + 10;
           }
         }
         const delBar = document.getElementById('delete-undo-bar');
         if (delBar) {
           delBar.style.bottom = `${nextBottom}px`;
           if (!delBar.classList.contains('hidden')) {
-            nextBottom += (delBar.offsetHeight || 42) + 8;
+            nextBottom += Math.max(38, Math.round(delBar.getBoundingClientRect().height || delBar.offsetHeight || 42)) + 10;
           }
         }
         const toast = document.getElementById('toast');
@@ -3438,9 +3457,11 @@ Grouped item
           (state.activeView === 'notepads' && isEditingStandalone);
         if (editingActive && meBtn) meBtn.classList.add('hidden');
         const makeEventVisible = !!(meBtn && !meBtn.classList.contains('hidden'));
-        if (undoBtn) undoBtn.classList.remove('hidden');
-        if (redoBtn) redoBtn.classList.remove('hidden');
-        if (urSep) urSep.classList.remove('hidden');
+        const settingsModalEl = document.getElementById('modal-settings');
+        const settingsOpen = !!(settingsModalEl && !settingsModalEl.classList.contains('hidden'));
+        if (undoBtn) undoBtn.classList.toggle('hidden', settingsOpen);
+        if (redoBtn) redoBtn.classList.toggle('hidden', settingsOpen);
+        if (urSep) urSep.classList.toggle('hidden', settingsOpen);
         const selBtn = document.getElementById('btn-floating-range-select');
         const isMobileWidth = (window.innerWidth || 0) < 768;
         const onDailyNote = state.activeView === 'calendar';
@@ -3451,8 +3472,8 @@ Grouped item
           selBtn.classList.toggle('hidden', !showSelectBtn);
           selBtn.style.bottom = `${kb.bottomPx}px`;
         }
-        if (meSep) meSep.classList.toggle('hidden', !makeEventVisible);
-        bar.classList.remove('hidden');
+        if (meSep) meSep.classList.toggle('hidden', settingsOpen || !makeEventVisible);
+        bar.classList.toggle('hidden', settingsOpen && !makeEventVisible);
         bar.style.bottom = `${kb.bottomPx}px`;
         if (editingTemplate && typeof updateTemplateUndoRedoButtons === 'function') {
           updateTemplateUndoRedoButtons();
@@ -5954,7 +5975,7 @@ Grouped item
               .filter(line => {
                 try { return range.intersectsNode(line); } catch (err) { return false; }
               });
-            const emptyBulletsToRemove = Array.from(editorEl.querySelectorAll('.doc-line[data-type="bullet"]'))
+            const emptyBulletsToRemove = Array.from(editorEl.querySelectorAll('.doc-line[data-type="bullet"], .doc-line[data-type="checkbox"]'))
               .filter(line => {
                 try { return range.intersectsNode(line); } catch (err) { return false; }
               });
@@ -6567,11 +6588,11 @@ Grouped item
       }
 
       // Click outside note finishes & saves editing (ignoring clicks on the Undo/Redo bar!)
-      function triggerHaptic(ms = 35) {
+      function triggerHaptic(ms = 45) {
         try {
           if (state.settings && state.settings.hapticFeedback === false) return;
           if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
-            navigator.vibrate(ms);
+            navigator.vibrate([Math.max(40, ms || 45)]);
           }
         } catch (err) {}
       }
@@ -7005,11 +7026,11 @@ Grouped item
             const cleanLinkTitle = title;
           const token = `[[${cleanLinkTitle}]]`;
             closeModal('modal-link-note');
-            if (linkNoteTarget === 'template') {
-              const ta = document.getElementById('weekly-template-day-editor');
+            if (linkNoteTarget === 'template' || linkNoteTarget === 'event') {
+              const ta = document.getElementById(linkNoteTarget === 'event' ? 'event-details-input' : 'weekly-template-day-editor');
               if (ta) {
-                const start = ta.selectionStart || ta.value.length;
-                const end = ta.selectionEnd || start;
+                const start = (typeof ta.selectionStart === 'number') ? ta.selectionStart : ta.value.length;
+                const end = (typeof ta.selectionEnd === 'number') ? ta.selectionEnd : start;
                 const val = ta.value;
                 ta.value = val.slice(0, start) + token + val.slice(end);
                 ta.focus();
@@ -7327,9 +7348,9 @@ Grouped item
           && lastDailyCaretBlockIndex >= 0
           && lastDailyCaretBlockIndex < visualLines.length;
         sel.innerHTML = `
-          <option value="cursor"${hasCursor ? ' selected' : ''}>Cursor</option>
+          <option value="cursor" selected>At cursor</option>
           <option value="top">Top of Note</option>
-          <option value="bottom"${!hasCursor ? ' selected' : ''}>Bottom of Note</option>
+          <option value="bottom">Bottom of Note</option>
         `;
       }
 
@@ -10110,7 +10131,7 @@ Grouped item
         const notesWrap = document.getElementById('event-view-notes-wrap');
         const notesEl = document.getElementById('event-view-notes');
         if (ev.details && ev.details.trim()) {
-          notesEl.textContent = ev.details.trim();
+          renderTextWithNoteLinks(notesEl, ev.details.trim());
           notesWrap.classList.remove('hidden');
         } else {
           notesWrap.classList.add('hidden');
@@ -12728,6 +12749,22 @@ Grouped item
       document.querySelectorAll('[data-close-modal]').forEach(btn => {
         btn.addEventListener('click', () => closeModal(btn.getAttribute('data-close-modal')));
       });
+      const _evDetailsEl = document.getElementById('event-details-input');
+      if (_evDetailsEl) {
+        _evDetailsEl.addEventListener('input', (e) => {
+          const ta = e.target;
+          if (!ta || typeof ta.selectionStart !== 'number') return;
+          const pos = ta.selectionStart;
+          const beforeNorm = ta.value.slice(0, pos).replace(/\u00a0/g, ' ');
+          if (/\[\[\]\]\s$/.test(beforeNorm) || /\[\[\s$/.test(beforeNorm)) {
+            const cutLen = /\[\[\]\]\s$/.test(beforeNorm) ? 5 : 3;
+            const newPos = Math.max(0, pos - cutLen);
+            ta.value = ta.value.slice(0, newPos) + ta.value.slice(pos);
+            ta.selectionStart = ta.selectionEnd = newPos;
+            openLinkNoteModal('event', true);
+          }
+        });
+      }
       const _evModalEl = document.getElementById('modal-event');
       if (_evModalEl) {
         _evModalEl.addEventListener('focusin', (e) => {
