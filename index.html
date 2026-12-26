@@ -2275,7 +2275,7 @@ Grouped item
       </div>
 
       <div class="flex items-center justify-between pt-3 border-t border-theme">
-        <span id="app-version-badge" class="text-xs font-semibold text-mut select-none">Version v2.40</span>
+        <span id="app-version-badge" class="text-xs font-semibold text-mut select-none">Version v2.42</span>
         <button data-close-modal="modal-settings" type="button" class="btn-accent px-4 py-2 rounded-xl text-xs font-semibold">Done</button>
       </div>
     </div>
@@ -2820,56 +2820,14 @@ Grouped item
       }
 
       function showDeleteUndoBar(message, undoFn, durationMs = 6500, isRedo = false) {
-        const originPane = (typeof mobileNotepadsPane !== 'undefined') ? mobileNotepadsPane : 'list';
-        const originMeta = {
-          view: state.activeView || 'calendar',
-          selectedDate: state.selectedDate,
-          selectedStandaloneId: state.selectedStandaloneId,
-          pane: originPane
-        };
-        pendingDeleteUndoFn = () => {
-          const preUndoSnap = captureQuickUndoSnapshot();
-          if (typeof undoFn === 'function') undoFn();
-          if (originMeta.view === 'notepads' && originMeta.pane === 'list') {
-            state.activeView = 'notepads';
-            mobileNotepadsPane = 'list';
-          } else {
-            navigateToUndoMeta(originMeta);
-          }
-          saveState();
-          renderAll();
-          if (originMeta.view === 'notepads' && originMeta.pane === 'list' && typeof updateNotepadsMobilePane === 'function') {
-            mobileNotepadsPane = 'list';
-            updateNotepadsMobilePane();
-          }
-          const postUndoSnap = captureQuickUndoSnapshot();
-          if (!isRedo && preUndoSnap !== postUndoSnap) {
-            const cleanMsg = String(message || 'action').replace(/^Undid\s+/i, '');
-            showDeleteUndoBar(`Undid ${cleanMsg}`, () => {
-              applyQuickUndoSnapshot(preUndoSnap);
-            }, 6500, true);
-          } else if (isRedo && preUndoSnap !== postUndoSnap) {
-            const cleanMsg = String(message || 'action').replace(/^Undid\s+/i, '');
-            showDeleteUndoBar(cleanMsg, () => {
-              applyQuickUndoSnapshot(preUndoSnap);
-            }, 6500, false);
-          }
-        };
+        // Route all quick-undo actions through the regular Undo/Redo buttons
         const bar = document.getElementById('delete-undo-bar');
-        const msg = document.getElementById('delete-undo-msg');
-        const actBtn = document.getElementById('btn-delete-undo');
-        const toast = document.getElementById('toast');
-        if (toast) toast.classList.add('hidden');
-        if (msg) msg.textContent = message;
-        if (actBtn) actBtn.textContent = isRedo ? 'Redo' : 'Undo';
-        if (bar) bar.classList.remove('hidden');
-        if (typeof positionDeleteUndoBar === 'function') positionDeleteUndoBar();
+        if (bar) bar.classList.add('hidden');
         clearTimeout(deleteUndoTimer);
-        deleteUndoTimer = setTimeout(() => {
-          if (bar) bar.classList.add('hidden');
-          if (actBtn) actBtn.textContent = 'Undo';
-          pendingDeleteUndoFn = null;
-        }, durationMs);
+        pendingDeleteUndoFn = null;
+        recordUndoPoint();
+        updateUndoRedoBar();
+        if (message && typeof showToast === 'function') showToast(message);
       }
 
       function hideDeleteUndoBar() {
@@ -2891,20 +2849,30 @@ Grouped item
         return JSON.stringify({
           notes: state.notes,
           standaloneNotes: state.standaloneNotes,
+          noteFolders: state.noteFolders || [],
+          eventItems: state.eventItems || [],
+          trashedNotes: state.trashedNotes || [],
           meta: {
             view: state.activeView || 'calendar',
             selectedDate: state.selectedDate,
-            selectedStandaloneId: state.selectedStandaloneId
+            selectedStandaloneId: state.selectedStandaloneId,
+            pane: (typeof mobileNotepadsPane !== 'undefined') ? mobileNotepadsPane : 'list'
           }
         });
       }
 
       function navigateToUndoMeta(meta) {
         if (!meta) return;
-        if (meta.view === 'notepads' && meta.selectedStandaloneId && state.standaloneNotes.some(n => n.id === meta.selectedStandaloneId)) {
+        if (meta.view === 'notepads') {
           state.activeView = 'notepads';
-          state.selectedStandaloneId = meta.selectedStandaloneId;
-          mobileNotepadsPane = 'editor';
+          if (meta.pane === 'list') {
+            mobileNotepadsPane = 'list';
+          } else if (meta.selectedStandaloneId && state.standaloneNotes.some(n => n.id === meta.selectedStandaloneId)) {
+            state.selectedStandaloneId = meta.selectedStandaloneId;
+            mobileNotepadsPane = 'editor';
+          } else {
+            mobileNotepadsPane = 'list';
+          }
         } else if (meta.selectedDate) {
           state.activeView = 'calendar';
           state.selectedDate = meta.selectedDate;
@@ -2920,7 +2888,10 @@ Grouped item
         const curObj = JSON.parse(snap);
         const sameData = prevObj
           && JSON.stringify(prevObj.notes) === JSON.stringify(curObj.notes)
-          && JSON.stringify(prevObj.standaloneNotes) === JSON.stringify(curObj.standaloneNotes);
+          && JSON.stringify(prevObj.standaloneNotes) === JSON.stringify(curObj.standaloneNotes)
+          && JSON.stringify(prevObj.noteFolders || []) === JSON.stringify(curObj.noteFolders || [])
+          && JSON.stringify(prevObj.eventItems || []) === JSON.stringify(curObj.eventItems || [])
+          && JSON.stringify(prevObj.trashedNotes || []) === JSON.stringify(curObj.trashedNotes || []);
         if (!sameData) {
           undoStack.push(snap);
           if (undoStack.length > MAX_HISTORY) undoStack.shift();
@@ -3183,11 +3154,15 @@ Grouped item
         );
         state.notes = prev.notes;
         state.standaloneNotes = prev.standaloneNotes;
+        if (Array.isArray(prev.noteFolders)) state.noteFolders = prev.noteFolders;
+        if (Array.isArray(prev.eventItems)) state.eventItems = prev.eventItems;
+        if (Array.isArray(prev.trashedNotes)) state.trashedNotes = prev.trashedNotes;
+        const canRestoreEdit = wasFocused && !(targetMeta && targetMeta.view === 'notepads' && targetMeta.pane === 'list');
         navigateToUndoMeta(targetMeta);
-        if (wasFocused) openEditModeForUndoTarget();
+        if (canRestoreEdit) openEditModeForUndoTarget();
         saveState();
         renderAll();
-        restoreActiveEditorAfterUndo(caretSnap, changedLoc, wasFocused);
+        restoreActiveEditorAfterUndo(caretSnap, changedLoc, canRestoreEdit);
         syncAppBackGuard(false);
         updateUndoRedoBar();
       }
@@ -3207,11 +3182,15 @@ Grouped item
         );
         state.notes = next.notes;
         state.standaloneNotes = next.standaloneNotes;
+        if (Array.isArray(next.noteFolders)) state.noteFolders = next.noteFolders;
+        if (Array.isArray(next.eventItems)) state.eventItems = next.eventItems;
+        if (Array.isArray(next.trashedNotes)) state.trashedNotes = next.trashedNotes;
+        const canRestoreEdit = wasFocused && !(targetMeta && targetMeta.view === 'notepads' && targetMeta.pane === 'list');
         navigateToUndoMeta(targetMeta);
-        if (wasFocused) openEditModeForUndoTarget();
+        if (canRestoreEdit) openEditModeForUndoTarget();
         saveState();
         renderAll();
-        restoreActiveEditorAfterUndo(caretSnap, changedLoc, wasFocused);
+        restoreActiveEditorAfterUndo(caretSnap, changedLoc, canRestoreEdit);
         syncAppBackGuard(false);
         updateUndoRedoBar();
       }
@@ -6516,61 +6495,11 @@ Grouped item
 
       function bindCheckboxLinger(cbEl, onToggle) {
         if (!cbEl) return;
-        let lingerTimer = null;
-        let startX = 0;
-        let startY = 0;
-        let lingerReady = false;
-        let touchCanceled = false;
-        let lastTouchFireTs = 0;
-        const clear = () => {
-          if (lingerTimer) { clearTimeout(lingerTimer); lingerTimer = null; }
-          cbEl.classList.remove('cb-lingering');
-        };
-        cbEl.addEventListener('touchstart', (e) => {
-          if (!e.touches || e.touches.length !== 1) return;
-          e.stopPropagation();
-          lingerReady = false;
-          touchCanceled = false;
-          startX = e.touches[0].clientX;
-          startY = e.touches[0].clientY;
-          cbEl.classList.add('cb-lingering');
-          clearTimeout(lingerTimer);
-          lingerTimer = setTimeout(() => {
-            lingerTimer = null;
-            lingerReady = true;
-          }, 200);
-        }, { passive: true });
-        cbEl.addEventListener('touchmove', (e) => {
-          if (touchCanceled || !e.touches || e.touches.length !== 1) return;
-          if (Math.hypot(e.touches[0].clientX - startX, e.touches[0].clientY - startY) > 10) {
-            touchCanceled = true;
-            lingerReady = false;
-            clear();
-          }
-        }, { passive: true });
-        cbEl.addEventListener('touchend', (e) => {
-          const shouldFire = lingerReady && !touchCanceled;
-          clear();
-          lingerReady = false;
-          if (shouldFire) {
-            lastTouchFireTs = Date.now();
-            e.preventDefault();
-            e.stopPropagation();
-            triggerHaptic(35);
-            onToggle(e);
-          }
-        }, { passive: false });
-        cbEl.addEventListener('touchcancel', () => {
-          touchCanceled = true;
-          lingerReady = false;
-          clear();
-        }, { passive: true });
+        let lastFireTs = 0;
         cbEl.addEventListener('click', (e) => {
           e.stopPropagation();
-          if (Date.now() - lastTouchFireTs < 450) {
-            e.preventDefault();
-            return;
-          }
+          if (Date.now() - lastFireTs < 120) return;
+          lastFireTs = Date.now();
           triggerHaptic(35);
           onToggle(e);
         });
@@ -11276,7 +11205,11 @@ Grouped item
         if (window.getSelection) { try { window.getSelection().removeAllRanges(); } catch (err) {} }
         document.getElementById('sa-color-filter-popover').classList.add('hidden');
         closeModal('modal-search');
+        if (isEditingStandalone) finishAllEditing();
+        pruneBlankDraftStandaloneNotes();
         state.activeView = 'notepads';
+        mobileNotepadsPane = 'list';
+        if (typeof updateNotepadsMobilePane === 'function') updateNotepadsMobilePane();
         saveState();
         renderNav();
         renderStandaloneView();
