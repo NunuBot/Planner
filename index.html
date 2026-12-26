@@ -650,6 +650,13 @@
       -webkit-user-select: none !important;
       user-select: none !important;
     }
+    html[data-native-text-menu="off"] #notepad-blocks ::selection,
+    html[data-native-text-menu="off"] #standalone-blocks ::selection,
+    html[data-native-text-menu="off"] #notepad-blocks *::selection,
+    html[data-native-text-menu="off"] #standalone-blocks *::selection {
+      background: transparent !important;
+      color: inherit !important;
+    }
     .rs-char-hl {
       position: fixed;
       pointer-events: none;
@@ -2179,7 +2186,7 @@ Grouped item
         <div class="flex items-center justify-between pt-2 border-t border-theme">
           <div>
             <p class="text-xs font-semibold text-main">Native Text Menu</p>
-            <p class="text-[11px] text-mut">Hide Chrome copy/paste popup when holding text in notes</p>
+            <p class="text-[11px] text-mut">Hide Chrome copy/paste popup &amp; native highlight in notes</p>
           </div>
           <div class="flex items-center gap-1 subtle-bg p-1 rounded-xl border border-theme shrink-0">
             <button id="btn-native-menu-hide" type="button" class="px-2.5 py-1 rounded-lg text-xs font-semibold text-sec">Hide</button>
@@ -2322,7 +2329,7 @@ Grouped item
       </div>
 
       <div class="flex items-center justify-between pt-3 border-t border-theme">
-        <span id="app-version-badge" class="text-xs font-semibold text-mut select-none">Version v2.55</span>
+        <span id="app-version-badge" class="text-xs font-semibold text-mut select-none">Version v2.58</span>
         <button data-close-modal="modal-settings" type="button" class="btn-accent px-4 py-2 rounded-xl text-xs font-semibold">Done</button>
       </div>
     </div>
@@ -3704,23 +3711,50 @@ Grouped item
         return tag === 'INPUT' || tag === 'TEXTAREA' || ae.isContentEditable;
       }
 
+      // Track last Calendar scroll position so Back from Notes lands right where you were viewing/editing
+      window.__plannerLastCalendarScrollY = 0;
+      window.addEventListener('scroll', () => {
+        if (state && state.activeView === 'calendar') {
+          window.__plannerLastCalendarScrollY = window.scrollY || document.documentElement.scrollTop || 0;
+        }
+      }, { passive: true });
+
       function getDesiredBackGuardDepth() {
         let depth = 0;
-        if (state && state.activeView && state.activeView !== 'calendar') depth += 1;
+        // 1a. Selector menu (#range-select-bar) gets its own depth so it always closes before any open modal/popup
         if (typeof isRangeSelectActive === 'function' && isRangeSelectActive()) depth += 1;
-        if (state && state.activeView === 'notepads' && isStandaloneSelectMode) depth += 1;
-        if (state && state.activeView === 'notepads' && standaloneColorFilter !== 'all') depth += 1;
-        if (state && state.activeView === 'calendar' && calendarColorFilter !== 'all') depth += 1;
-        if (state && state.activeView === 'notepads' && mobileNotepadsPane === 'editor') depth += 1;
-        if (isEditingDailyNote || isEditingStandalone) depth += 2;
+
+        // 1b. Any popup, modal, Find bar, multi-select, or color filter
+        const hasPopup =
+          !!getTopOpenModalId() ||
+          isCalJumpPopoverOpen() ||
+          isChecklistMenuOpen() ||
+          isNewStandaloneMenuOpen() ||
+          isColorPopoverOpen() ||
+          (typeof isNoteFindBarOpen === 'function' && isNoteFindBarOpen()) ||
+          (state && state.activeView === 'notepads' && isStandaloneSelectMode) ||
+          (state && state.activeView === 'notepads' && standaloneColorFilter !== 'all') ||
+          (state && state.activeView === 'calendar' && calendarColorFilter !== 'all');
+        if (hasPopup) depth += 1;
+
+        // 2. Soft keyboard open
         if (getKeyboardOverlayState().open && hasFocusedTextField()) depth += 1;
-        if ((window.scrollY || 0) > 60) depth += 1;
-        if (isColorPopoverOpen()) depth += 1;
-        if (isNewStandaloneMenuOpen()) depth += 1;
-        if (isChecklistMenuOpen()) depth += 1;
-        if (isCalJumpPopoverOpen()) depth += 1;
-        if (typeof isNoteFindBarOpen === 'function' && isNoteFindBarOpen()) depth += 1;
-        if (getTopOpenModalId()) depth += 1;
+
+        // 3. Edit mode active (daily note or standalone note)
+        if (isEditingDailyNote || isEditingStandalone) depth += 1;
+
+        // 4. Open standalone note -> Notes menu
+        if (state && state.activeView === 'notepads' && mobileNotepadsPane === 'editor') depth += 1;
+
+        // 5. Notes menu -> Calendar
+        if (state && state.activeView !== 'calendar') depth += 1;
+
+        // 6. Scroll to top of Calendar before exiting app
+        const curY = window.scrollY || document.documentElement.scrollTop || 0;
+        const calY = (state && state.activeView === 'calendar') ? curY : (window.__plannerLastCalendarScrollY || 0);
+        if (calY > 24) depth += 1;
+
+        // 7. At top of Calendar with nothing open -> depth 0 lets Android exit app
         return depth;
       }
 
@@ -3755,7 +3789,14 @@ Grouped item
         }
         appBackGuardDepth = Math.max(0, appBackGuardDepth - 1);
 
-        // 1. Close topmost open modal (Search, Event, Templates, Appearance, Backup, etc.)
+        // 1a. Always close the selector menu (#range-select-bar) first, even when a modal (e.g. Templates) is open
+        if (typeof isRangeSelectActive === 'function' && isRangeSelectActive()) {
+          exitRangeSelectMode();
+          syncAppBackGuard(false);
+          return;
+        }
+
+        // 1b. Close any popup, modal, Find bar, multi-select, or color filter
         const openModalId = getTopOpenModalId();
         if (openModalId) {
           if (document.activeElement && typeof document.activeElement.blur === 'function') {
@@ -3765,8 +3806,6 @@ Grouped item
           syncAppBackGuard(false);
           return;
         }
-
-        // 2. Close color filter popover or new-note menu
         if (isCalJumpPopoverOpen()) {
           closeCalJumpPopover();
           syncAppBackGuard(false);
@@ -3788,77 +3827,16 @@ Grouped item
           syncAppBackGuard(false);
           return;
         }
-
-        // 2b. Close in-note find bar if open
         if (typeof isNoteFindBarOpen === 'function' && isNoteFindBarOpen()) {
           closeNoteFindBar();
           syncAppBackGuard(false);
           return;
         }
-
-        // 3a0. Exit Range Select mode first without closing keyboard or exiting edit mode
-        if (typeof isRangeSelectActive === 'function' && isRangeSelectActive()) {
-          exitRangeSelectMode();
-          syncAppBackGuard(false);
-          return;
-        }
-
-        // 3a. Back once closes the keyboard while staying in editing mode
-        if (getKeyboardOverlayState().open && hasFocusedTextField()) {
-          const savedY = window.scrollY || 0;
-          window.__plannerEditBackCursorPending = true;
-          const ae = document.activeElement;
-          window.__plannerLastEditLineEl = (ae && ae.closest) ? ae.closest('.doc-line') : null;
-          if (ae && typeof ae.blur === 'function') ae.blur();
-          try { window.scrollTo({ left: window.scrollX, top: savedY, behavior: 'instant' }); } catch (err) { window.scrollTo(window.scrollX, savedY); }
-          syncAppBackGuard(false);
-          return;
-        }
-        // 3b1. Back again in edit mode scrolls back to where the cursor is (centered midway) if pending OR scrolled off-center
-        if (isEditingDailyNote || isEditingStandalone) {
-          const edSel = state.activeView === 'notepads' ? '#standalone-blocks .note-doc-editor' : '#notepad-blocks .note-doc-editor';
-          const ed = document.querySelector(edSel);
-          let cursorLine = window.__plannerLastEditLineEl && window.__plannerLastEditLineEl.isConnected ? window.__plannerLastEditLineEl : null;
-          if (!cursorLine && ed && typeof activeEditorContext === 'object' && activeEditorContext && activeEditorContext.blockId) {
-            cursorLine = ed.querySelector(`.doc-line[data-block-id="${CSS.escape(activeEditorContext.blockId)}"]`);
-          }
-          if (!cursorLine && ed) {
-            const sel = window.getSelection ? window.getSelection() : null;
-            if (sel && sel.anchorNode && ed.contains(sel.anchorNode)) {
-              cursorLine = getLineElFromNode(ed, sel.anchorNode);
-            }
-          }
-          const vvH = (window.visualViewport && window.visualViewport.height) || window.innerHeight || 800;
-          const rCur = cursorLine ? cursorLine.getBoundingClientRect() : null;
-          const offCenter = !!(rCur && Math.abs((rCur.top + rCur.height / 2) - (vvH / 2)) > 95);
-          if (cursorLine && (window.__plannerEditBackCursorPending || offCenter)) {
-            window.__plannerEditBackCursorPending = false;
-            scheduleCenterCaret(cursorLine);
-            syncAppBackGuard(false);
-            return;
-          }
-        }
-        // 3b2. Back again exits editing mode keeping the page scroll position where it was
-        if (isEditingDailyNote || isEditingStandalone) {
-          window.__plannerEditBackCursorPending = false;
-          const savedY = window.scrollY || 0;
-          finishAllEditing();
-          try { window.scrollTo({ left: window.scrollX, top: savedY, behavior: 'instant' }); } catch (err) { window.scrollTo(window.scrollX, savedY); }
-          requestAnimationFrame(() => {
-            try { window.scrollTo({ left: window.scrollX, top: savedY, behavior: 'instant' }); } catch (err) { window.scrollTo(window.scrollX, savedY); }
-          });
-          syncAppBackGuard(false);
-          return;
-        }
-
-        // 3b. Exit Notes multi-select mode
         if (state.activeView === 'notepads' && isStandaloneSelectMode) {
           exitStandaloneSelectMode();
           syncAppBackGuard(false);
           return;
         }
-
-        // 3c. Exit active color filter (Notes or Events)
         if (state.activeView === 'notepads' && standaloneColorFilter !== 'all') {
           standaloneColorFilter = 'all';
           renderStandaloneView();
@@ -3873,15 +3851,30 @@ Grouped item
           return;
         }
 
-        // 3d. In view mode inside a note, if scrolled down, scroll to top of note first
-        const inOpenNote = (state.activeView === 'notepads' && mobileNotepadsPane === 'editor') || state.activeView === 'calendar';
-        if (inOpenNote && (window.scrollY || document.documentElement.scrollTop || 0) > 60) {
-          window.scrollTo({ top: 0, behavior: 'smooth' });
+        // 2. Hide the keyboard (stay in edit mode; Undo/Redo remain visible)
+        if (getKeyboardOverlayState().open && hasFocusedTextField()) {
+          const savedY = window.scrollY || document.documentElement.scrollTop || 0;
+          const ae = document.activeElement;
+          window.__plannerLastEditLineEl = (ae && ae.closest) ? ae.closest('.doc-line') : null;
+          if (ae && typeof ae.blur === 'function') ae.blur();
+          try { window.scrollTo({ left: window.scrollX, top: savedY, behavior: 'instant' }); } catch (err) { window.scrollTo(window.scrollX, savedY); }
           syncAppBackGuard(false);
           return;
         }
 
-        // 4. On mobile Notes editor, go back to Notes list
+        // 3. Exit edit mode (keep current scroll position; hide Undo/Redo)
+        if (isEditingDailyNote || isEditingStandalone) {
+          const savedY = window.scrollY || document.documentElement.scrollTop || 0;
+          finishAllEditing();
+          try { window.scrollTo({ left: window.scrollX, top: savedY, behavior: 'instant' }); } catch (err) { window.scrollTo(window.scrollX, savedY); }
+          requestAnimationFrame(() => {
+            try { window.scrollTo({ left: window.scrollX, top: savedY, behavior: 'instant' }); } catch (err) { window.scrollTo(window.scrollX, savedY); }
+          });
+          syncAppBackGuard(false);
+          return;
+        }
+
+        // 4. Leave open standalone note -> go to Notes menu
         if (state.activeView === 'notepads' && mobileNotepadsPane === 'editor') {
           pruneBlankDraftStandaloneNotes();
           mobileNotepadsPane = 'list';
@@ -3890,14 +3883,35 @@ Grouped item
           return;
         }
 
-        // 5. On Notes tab, go back to Calendar tab
+        // 5. Leave Notes menu -> go to Calendar (landing where last viewing or editing)
         if (state.activeView !== 'calendar') {
+          const targetCalY = window.__plannerLastCalendarScrollY || 0;
           state.activeView = 'calendar';
           saveState();
           renderAll();
+          if (isEditingDailyNote) {
+            const ed = document.querySelector('#notepad-blocks .note-doc-editor');
+            const ln = (window.__plannerLastEditLineEl && window.__plannerLastEditLineEl.isConnected)
+              ? window.__plannerLastEditLineEl
+              : (ed ? ed.querySelector('.doc-line') : null);
+            if (ln && typeof scheduleCenterCaret === 'function') scheduleCenterCaret(ln);
+          } else {
+            try { window.scrollTo({ left: 0, top: targetCalY, behavior: 'instant' }); } catch (err) { window.scrollTo(0, targetCalY); }
+          }
           syncAppBackGuard(false);
           return;
         }
+
+        // 6. Scroll to top of Calendar page
+        const curY = window.scrollY || document.documentElement.scrollTop || 0;
+        if (state.activeView === 'calendar' && curY > 24) {
+          window.__plannerLastCalendarScrollY = 0;
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+          syncAppBackGuard(false);
+          return;
+        }
+
+        // 7. Exit app naturally (depth is now 0)
       });
 
       // Re-arm guard depth during genuine user gestures so Chrome Android never marks entries skippable
