@@ -1660,7 +1660,7 @@
   </section>
 
   <!-- MOBILE KEYBOARD ACCESSORY BAR: CENTERED UNDO / REDO + MAKE EVENT -->
-  <div id="mobile-undo-bar" class="surface rounded-full px-2 py-1 shadow-xl flex items-center gap-1 border border-theme" style="bottom: 68px;">
+  <div id="mobile-undo-bar" class="surface rounded-full px-2 py-1 shadow-xl flex items-center gap-1 border border-theme hidden" style="bottom: 68px;">
     <button id="btn-undo" type="button" class="btn-ghost px-3 py-1.5 rounded-full text-xs font-semibold inline-flex items-center gap-1.5" title="Undo (Ctrl+Z)">
       <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="undo-2" class="lucide lucide-undo-2 w-3.5 h-3.5"><path d="M9 14 4 9l5-5"></path><path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5a5.5 5.5 0 0 1-5.5 5.5H11"></path></svg>
       <span>Undo</span>
@@ -2359,7 +2359,7 @@ Grouped item
       </div>
 
       <div class="flex items-center justify-between pt-3 border-t border-theme">
-        <span id="app-version-badge" class="text-xs font-semibold text-mut select-none">Version v2.76</span>
+        <span id="app-version-badge" class="text-xs font-semibold text-mut select-none">Version v2.77</span>
         <button data-close-modal="modal-settings" type="button" class="btn-accent px-4 py-2 rounded-xl text-xs font-semibold">Done</button>
       </div>
     </div>
@@ -2511,7 +2511,7 @@ Grouped item
   </div>
 
   <!-- Quick Undo/Redo & History Action Bar (stacks cleanly above Undo/Redo pill) -->
-  <div id="delete-undo-bar" class="fixed left-1/2 -translate-x-1/2 z-[75] surface rounded-full pl-3.5 pr-2 py-1.5 shadow-2xl border border-theme flex items-center gap-1.5 max-w-[95vw]" style="bottom: 122px;">
+  <div id="delete-undo-bar" class="fixed left-1/2 -translate-x-1/2 z-[75] surface rounded-full pl-3.5 pr-2 py-1.5 shadow-2xl border border-theme flex items-center gap-1.5 max-w-[95vw] hidden" style="bottom: 122px;">
     <span id="delete-undo-msg" class="text-xs font-semibold text-main whitespace-nowrap truncate max-w-[145px]">Deleted selection</span>
     <button id="btn-delete-undo" type="button" class="btn-accent px-2.5 py-1 rounded-full text-[11px] font-semibold shrink-0">Undo</button>
     <button id="btn-delete-redo" type="button" class="btn-soft px-2.5 py-1 rounded-full text-[11px] font-semibold shrink-0" disabled="">Redo</button>
@@ -12204,6 +12204,7 @@ Grouped item
             if (ln && typeof scheduleCenterCaret === 'function') scheduleCenterCaret(ln);
           }, 80);
         }
+        window.__plannerTitleEditActive = false;
         updateUndoRedoBar();
       });
       navNpBtn.addEventListener('click', () => {
@@ -16541,6 +16542,9 @@ Grouped item
           localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
         } catch (e) {}
       }
+      // Ensure Quick Undo bar & Edit Undo/Redo bar start cleanly hidden on load
+      if (typeof hideDeleteUndoBar === 'function') hideDeleteUndoBar();
+      if (typeof positionMobileUndoBar === 'function') positionMobileUndoBar();
       window.addEventListener('pagehide', persistLastSessionNow);
       window.addEventListener('beforeunload', persistLastSessionNow);
       document.addEventListener('visibilitychange', () => {
