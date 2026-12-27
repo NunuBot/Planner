@@ -863,6 +863,19 @@
       position: relative;
       z-index: 2;
       pointer-events: auto;
+      background: transparent !important;
+      background-color: transparent !important;
+      -webkit-appearance: none;
+      appearance: none;
+    }
+    #standalone-title-input:-webkit-autofill,
+    #standalone-title-input:-webkit-autofill:hover,
+    #standalone-title-input:-webkit-autofill:focus {
+      -webkit-text-fill-color: var(--text-primary) !important;
+      -webkit-box-shadow: 0 0 0px 1000px transparent inset !important;
+      box-shadow: 0 0 0px 1000px transparent inset !important;
+      transition: background-color 9999s ease-in-out 0s;
+      background-color: transparent !important;
     }
     /* Calendar Size presets */
     [data-cal-size="compact"] #calendar-card { padding: 0.5rem 0.65rem !important; }
@@ -1190,6 +1203,7 @@
         <div class="min-w-0">
           <div class="flex items-center gap-1.5 min-w-0">
             <input id="app-title-input" type="text" value="Planner" maxlength="32" aria-label="App name" title="Tap to rename" class="bg-transparent font-bold text-base leading-tight tracking-tight text-main outline-none min-w-0 max-w-[155px] sm:max-w-[240px] truncate rounded px-1 -ml-1 focus:ring-1 focus:ring-[var(--accent)]" style="width: 8ch;">
+            <span id="active-profile-badge" class="hidden text-[10px] font-semibold px-1.5 py-0.5 rounded-md subtle-bg text-mut border border-theme truncate max-w-[110px] shrink-0" title="Active planner profile"></span>
           </div>
           <p id="save-status" class="text-xs text-mut leading-tight truncate">Saved 5:48 PM</p>
         </div>
@@ -2042,6 +2056,34 @@ Grouped item
         </button>
       </div>
 
+      <!-- Section 0: Profiles (Nicknamed Planners) -->
+      <section class="space-y-2.5 pb-4 border-b border-theme">
+        <div class="flex items-center justify-between gap-2">
+          <h4 class="text-xs font-bold uppercase tracking-wider text-mut">Planner Profile</h4>
+          <span id="profiles-count-label" class="text-[10px] font-semibold text-mut">1 planner</span>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <select id="profile-switcher-select" aria-label="Switch planner profile" class="flex-1 min-w-0 px-3 py-2 rounded-xl border border-theme subtle-bg text-main text-xs font-semibold outline-none focus:ring-1" style="--tw-ring-color: var(--accent);"></select>
+          <button id="btn-profile-new" type="button" class="btn-accent px-2.5 py-2 rounded-xl text-xs font-semibold shrink-0">+ New</button>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <button id="btn-profile-rename" type="button" class="btn-soft px-2.5 py-1.5 rounded-lg text-[11px] font-semibold">Rename</button>
+          <button id="btn-profile-delete" type="button" class="hidden btn-ghost px-2.5 py-1.5 rounded-lg text-[11px] font-semibold text-red-400 hover:bg-red-500/10">Delete</button>
+        </div>
+        <div id="profile-editor-row" class="hidden flex items-center gap-1.5 pt-1">
+          <input id="profile-name-input" type="text" maxlength="32" placeholder="Planner nickname..." class="flex-1 min-w-0 px-2.5 py-1.5 rounded-lg border border-theme subtle-bg text-main text-xs outline-none focus:ring-1" style="--tw-ring-color: var(--accent);">
+          <button id="btn-profile-save" type="button" class="btn-accent px-2.5 py-1.5 rounded-lg text-[11px] font-semibold shrink-0">Save</button>
+          <button id="btn-profile-cancel" type="button" class="btn-ghost px-2 py-1.5 rounded-lg text-[11px] font-semibold text-mut shrink-0">Cancel</button>
+        </div>
+        <div id="profile-delete-confirm" class="hidden p-2.5 rounded-xl border border-red-500/30 bg-red-500/10 flex items-center justify-between gap-2">
+          <span id="profile-delete-label" class="text-[11px] text-main truncate">Delete this planner?</span>
+          <div class="flex items-center gap-1 shrink-0">
+            <button id="btn-profile-delete-yes" type="button" class="px-2 py-1 rounded-lg text-[11px] font-semibold bg-red-500 text-white">Delete</button>
+            <button id="btn-profile-delete-no" type="button" class="btn-ghost px-2 py-1 rounded-lg text-[11px] font-semibold text-sec">Cancel</button>
+          </div>
+        </div>
+      </section>
+
       <!-- Section 1: Appearance -->
       <section class="space-y-4">
         <h4 class="text-xs font-bold uppercase tracking-wider text-mut">Appearance</h4>
@@ -2375,7 +2417,7 @@ Grouped item
       </div>
 
       <div class="flex items-center justify-between pt-3 border-t border-theme">
-        <span id="app-version-badge" class="text-xs font-semibold text-mut select-none">Version v2.79</span>
+        <span id="app-version-badge" class="text-xs font-semibold text-mut select-none">Version v2.83</span>
         <button data-close-modal="modal-settings" type="button" class="btn-accent px-4 py-2 rounded-xl text-xs font-semibold">Done</button>
       </div>
     </div>
@@ -2424,8 +2466,23 @@ Grouped item
           <h3 id="backup-preview-title" class="text-sm font-bold text-main truncate">Backup Preview</h3>
           <p id="backup-preview-sub" class="text-[11px] text-mut truncate">Read-only snapshot</p>
         </div>
-        <button data-close-modal="modal-backup-preview" type="button" class="btn-ghost p-1.5 rounded-lg shrink-0" aria-label="Close backup preview">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg>
+        <div class="flex items-center gap-1 shrink-0">
+          <button id="btn-search-backup-preview" type="button" class="btn-ghost p-1.5 rounded-lg text-mut hover:text-main" title="Search this backup" aria-label="Search this backup">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.3-4.3"></path></svg>
+          </button>
+          <button data-close-modal="modal-backup-preview" type="button" class="btn-ghost p-1.5 rounded-lg" aria-label="Close backup preview">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg>
+          </button>
+        </div>
+      </div>
+      <div id="backup-preview-search-wrap" class="hidden px-4 pt-2.5 pb-1 flex items-center gap-1.5 shrink-0">
+        <input id="backup-preview-search-input" type="search" placeholder="Find in backup..." class="flex-1 min-w-0 px-2.5 py-1.5 rounded-lg border border-theme subtle-bg text-main text-xs outline-none focus:ring-1" style="--tw-ring-color: var(--accent);">
+        <span id="backup-preview-search-count" class="text-[11px] font-semibold text-mut tabular-nums min-w-[30px] text-center">0/0</span>
+        <button id="btn-bp-find-prev" type="button" class="btn-soft p-1 rounded-lg disabled:opacity-40" title="Previous match" aria-label="Previous match" disabled>
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m18 15-6-6-6 6"></path></svg>
+        </button>
+        <button id="btn-bp-find-next" type="button" class="btn-soft p-1 rounded-lg disabled:opacity-40" title="Next match" aria-label="Next match" disabled>
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"></path></svg>
         </button>
       </div>
       <div id="backup-preview-tabs" class="px-4 pt-3 pb-2 flex items-center gap-1.5 shrink-0">
@@ -2557,9 +2614,52 @@ Grouped item
 
   <script>
     (function () {
-      const STORAGE_KEY = 'planner_notes_calendar_v3';
-      const BACKUP_VAULT_KEY = 'planner_daily_backups_v1';
+      const PROFILES_KEY = 'planner_profiles_registry_v1';
+      const DEFAULT_STORAGE_KEY = 'planner_notes_calendar_v3';
+      const DEFAULT_BACKUP_VAULT_KEY = 'planner_daily_backups_v1';
       const BACKUP_RETENTION_DAYS = 65;
+
+      function loadProfilesRegistry() {
+        const fallback = {
+          activeId: 'default',
+          profiles: [{
+            id: 'default',
+            name: 'Main Planner',
+            storageKey: DEFAULT_STORAGE_KEY,
+            backupKey: DEFAULT_BACKUP_VAULT_KEY
+          }]
+        };
+        try {
+          const raw = localStorage.getItem(PROFILES_KEY);
+          if (!raw) return fallback;
+          const parsed = JSON.parse(raw);
+          if (!parsed || !Array.isArray(parsed.profiles) || parsed.profiles.length === 0) return fallback;
+          const clean = parsed.profiles
+            .filter(p => p && p.id && p.storageKey && p.backupKey)
+            .map(p => ({
+              id: String(p.id),
+              name: String(p.name || 'Planner').trim() || 'Planner',
+              storageKey: String(p.storageKey),
+              backupKey: String(p.backupKey)
+            }));
+          if (clean.length === 0) return fallback;
+          const activeId = clean.some(p => p.id === parsed.activeId) ? parsed.activeId : clean[0].id;
+          return { activeId, profiles: clean };
+        } catch (err) {
+          return fallback;
+        }
+      }
+
+      function saveProfilesRegistry(reg) {
+        try { localStorage.setItem(PROFILES_KEY, JSON.stringify(reg)); } catch (err) {}
+      }
+
+      let profilesRegistry = loadProfilesRegistry();
+      function getActiveProfile() {
+        return profilesRegistry.profiles.find(p => p.id === profilesRegistry.activeId) || profilesRegistry.profiles[0];
+      }
+      let STORAGE_KEY = getActiveProfile().storageKey;
+      let BACKUP_VAULT_KEY = getActiveProfile().backupKey;
 
       // Ordered accent colors (shared with events & notes): Blush, Rose, Peach, Lemon, Ocean, Sky, Periwinkle, Lavender, Lilac, Silver, Storm, Shadow
       const ACCENT_PRESETS = [
@@ -3545,7 +3645,9 @@ Grouped item
             if (titleEl) {
               window.__plannerTitleEditActive = true;
               if (wasFocused) {
+                window.__plannerRestoringUndo = true;
                 try { titleEl.focus({ preventScroll: true }); } catch (e) { titleEl.focus(); }
+                setTimeout(() => { window.__plannerRestoringUndo = false; }, 0);
               }
               titleEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
               titleEl.classList.remove('undo-input-pulse');
@@ -4092,11 +4194,20 @@ Grouped item
           return;
         }
 
-        // 2b. If scrolled away from cursor while still in edit mode (keyboard closed), center back on cursor BEFORE exiting edit mode
+        // 2b. If scrolled away from cursor (or last-toggled checkbox) while still in edit mode (keyboard closed), center back BEFORE exiting edit mode
         if ((state.activeView === 'calendar' && isEditingDailyNote) || (state.activeView === 'notepads' && isEditingStandalone)) {
           const edSel = state.activeView === 'notepads' ? '#standalone-blocks .note-doc-editor' : '#notepad-blocks .note-doc-editor';
           const ed = document.querySelector(edSel);
           let cursorLine = (window.__plannerLastEditLineEl && window.__plannerLastEditLineEl.isConnected) ? window.__plannerLastEditLineEl : null;
+          if (!cursorLine && window.__plannerLastCheckboxAnchor) {
+            const a = window.__plannerLastCheckboxAnchor;
+            const curScope = state.activeView === 'notepads' ? 'standalone' : 'daily';
+            const curTarget = state.activeView === 'notepads' ? state.selectedStandaloneId : state.selectedDate;
+            if (a.scope === curScope && a.targetId === curTarget && a.blockId) {
+              const container = document.getElementById(state.activeView === 'notepads' ? 'standalone-blocks' : 'notepad-blocks');
+              if (container) cursorLine = container.querySelector(`[data-block-id="${a.blockId}"]`);
+            }
+          }
           if (!cursorLine && ed) {
             const sel = window.getSelection ? window.getSelection() : null;
             if (sel && sel.anchorNode && ed.contains(sel.anchorNode)) cursorLine = getLineElFromNode(ed, sel.anchorNode);
@@ -4107,11 +4218,38 @@ Grouped item
           const offCenter = !!(rCur && Math.abs((rCur.top + rCur.height / 2) - (vvH / 2)) > 90);
           if (cursorLine && offCenter) {
             window.__plannerEditBackCursorPending = false;
-            scheduleCenterCaret(cursorLine);
+            window.__plannerLastCheckboxAnchor = null;
+            if (ed && ed.contains(cursorLine)) {
+              scheduleCenterCaret(cursorLine);
+            } else {
+              cursorLine.scrollIntoView({ behavior: 'smooth', block: 'center', inline: 'nearest' });
+            }
             _ensureNextBackGuarded();
             return;
           }
           window.__plannerEditBackCursorPending = false;
+          window.__plannerLastCheckboxAnchor = null;
+        }
+
+        // 2c. In view mode, if a checkbox was recently toggled and scrolled off-center, center back on it first
+        if (((state.activeView === 'calendar' && !isEditingDailyNote) || (state.activeView === 'notepads' && !isEditingStandalone && mobileNotepadsPane === 'editor')) && window.__plannerLastCheckboxAnchor) {
+          const a = window.__plannerLastCheckboxAnchor;
+          const curScope = state.activeView === 'notepads' ? 'standalone' : 'daily';
+          const curTarget = state.activeView === 'notepads' ? state.selectedStandaloneId : state.selectedDate;
+          if (a.scope === curScope && a.targetId === curTarget && a.blockId) {
+            const container = document.getElementById(state.activeView === 'notepads' ? 'standalone-blocks' : 'notepad-blocks');
+            const targetRow = container ? container.querySelector(`[data-block-id="${a.blockId}"]`) : null;
+            const vvH = (window.visualViewport && window.visualViewport.height) || window.innerHeight || 800;
+            const rRow = targetRow ? targetRow.getBoundingClientRect() : null;
+            const offCenter = !!(rRow && Math.abs((rRow.top + rRow.height / 2) - (vvH / 2)) > 90);
+            if (targetRow && offCenter) {
+              window.__plannerLastCheckboxAnchor = null;
+              targetRow.scrollIntoView({ behavior: 'smooth', block: 'center', inline: 'nearest' });
+              _ensureNextBackGuarded();
+              return;
+            }
+          }
+          window.__plannerLastCheckboxAnchor = null;
         }
 
         // 3. Exit edit mode for the CURRENT view only (keep scroll position; hide Undo/Redo)
@@ -6384,6 +6522,7 @@ Grouped item
               cb.innerHTML = block.checked
                 ? '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>'
                 : '';
+              row.dataset.blockId = block.id || '';
               bindCheckboxLinger(cb, () => {
                 const savedScrollY = window.scrollY || 0;
                 const savedScrollX = window.scrollX || 0;
@@ -6395,6 +6534,11 @@ Grouped item
                 } else {
                   block.checked = nextChecked;
                 }
+                window.__plannerLastCheckboxAnchor = {
+                  scope: scope === 'standalone' ? 'standalone' : 'daily',
+                  targetId: targetId,
+                  blockId: block.id || ''
+                };
                 recordUndoPoint();
                 onChange();
                 preserveScrollAfterRender(savedScrollY, savedScrollX);
@@ -6492,21 +6636,45 @@ Grouped item
 
           if (!container.__hasViewCopyHandler) {
             container.__hasViewCopyHandler = true;
-            container.addEventListener('copy', (e) => {
-              if (!e.clipboardData) return;
-              const sel = window.getSelection();
-              if (!sel || sel.rangeCount === 0 || sel.isCollapsed) return;
-              const range = sel.getRangeAt(0);
+            const extractViewSelectionWithLinks = (el, range) => {
+              if (!el || !range) return '';
+              const walk = (node) => {
+                if (node.nodeType === 3) {
+                  if (!range.intersectsNode(node)) return '';
+                  const txt = node.textContent || '';
+                  const start = (node === range.startContainer) ? range.startOffset : 0;
+                  const end = (node === range.endContainer) ? range.endOffset : txt.length;
+                  return txt.slice(start, end);
+                }
+                if (node.nodeType === 1) {
+                  if (node.classList && node.classList.contains('note-link-chip') && node.dataset.noteLink) {
+                    return range.intersectsNode(node) ? `[[${node.dataset.noteLink}]]` : '';
+                  }
+                  if (node.tagName === 'BR') return '\n';
+                  let out = '';
+                  node.childNodes.forEach(ch => { out += walk(ch); });
+                  return out;
+                }
+                return '';
+              };
+              return walk(el).replace(/\u00a0/g, ' ');
+            };
+            const buildViewClipboardPayload = (range) => {
               const rows = Array.from(container.querySelectorAll('[data-view-block-idx]'));
-              if (!rows.length) return;
+              if (!rows.length) return null;
               const curBlocks = scope === 'standalone'
                 ? (getActiveStandaloneNote() ? getActiveStandaloneNote().blocks : [])
                 : ensureDayBlocks(state.selectedDate);
-              const intersected = rows.filter(x => range.intersectsNode(x));
+              const intersected = rows.filter(x => {
+                try { return range.intersectsNode(x); } catch (err) { return false; }
+              });
               const picked = [];
+              const hitRowIndices = [];
               intersected.forEach(r => {
-                const b = curBlocks[Number(r.dataset.viewBlockIdx)];
+                const idx = Number(r.dataset.viewBlockIdx);
+                const b = curBlocks[idx];
                 if (!b) return;
+                hitRowIndices.push(idx);
                 if (b.type === 'divider') {
                   picked.push({ type: 'divider', text: '', checked: false });
                   return;
@@ -6514,15 +6682,16 @@ Grouped item
                 const txtEl = r.querySelector('.note-text-view');
                 const full = (b.text || '').replace(/\u00a0/g, ' ');
                 if (intersected.length === 1 && txtEl) {
-                  const selStr = sel.toString().replace(/\u00a0/g, ' ');
-                  if (selStr && selStr.length < full.length) {
-                    picked.push({ type: 'text', text: selStr, checked: false, _partial: true });
+                  const rawSel = extractViewSelectionWithLinks(txtEl, range);
+                  const trimmedSel = rawSel.trim();
+                  if (trimmedSel && trimmedSel.length < full.trim().length) {
+                    picked.push({ type: 'text', text: rawSel, checked: false, _partial: true });
                     return;
                   }
                 }
                 picked.push({ type: b.type || 'text', text: full, checked: !!b.checked });
               });
-              if (!picked.length) return;
+              if (!picked.length) return null;
               const isPartial = picked.length === 1 && picked[0]._partial;
               const cleanBlocks = picked.map(b => ({ type: b.type, text: b.text, checked: b.checked }));
               const plain = cleanBlocks.map(b => {
@@ -6532,13 +6701,102 @@ Grouped item
                 if (b.type === 'bullet') return `* ${b.text}`;
                 return b.text;
               }).join('\n');
+              return { plain, blocks: cleanBlocks, isPartialInline: isPartial, hitRowIndices };
+            };
+            container.addEventListener('copy', (e) => {
+              if (!e.clipboardData) return;
+              const sel = window.getSelection();
+              if (!sel || sel.rangeCount === 0 || sel.isCollapsed) return;
+              const payload = buildViewClipboardPayload(sel.getRangeAt(0));
+              if (!payload) return;
               e.preventDefault();
-              e.clipboardData.setData('text/plain', plain);
-              try { e.clipboardData.setData('text/html', plannerBlocksToHtml(cleanBlocks)); } catch (err) {}
-              if (!isPartial) {
-                try { e.clipboardData.setData('application/x-planner-blocks', JSON.stringify(cleanBlocks)); } catch (err) {}
+              e.clipboardData.setData('text/plain', payload.plain);
+              try { e.clipboardData.setData('text/html', plannerBlocksToHtml(payload.blocks)); } catch (err) {}
+              if (!payload.isPartialInline) {
+                try { e.clipboardData.setData('application/x-planner-blocks', JSON.stringify(payload.blocks)); } catch (err) {}
               }
-              window.__plannerLastCopied = { plain, blocks: cleanBlocks, isPartialInline: isPartial };
+              window.__plannerLastCopied = { plain: payload.plain, blocks: payload.blocks, isPartialInline: payload.isPartialInline };
+            });
+            container.addEventListener('cut', (e) => {
+              if (!e.clipboardData) return;
+              const sel = window.getSelection();
+              if (!sel || sel.rangeCount === 0 || sel.isCollapsed) return;
+              const range = sel.getRangeAt(0);
+              const payload = buildViewClipboardPayload(range);
+              if (!payload) return;
+              e.preventDefault();
+              e.clipboardData.setData('text/plain', payload.plain);
+              try { e.clipboardData.setData('text/html', plannerBlocksToHtml(payload.blocks)); } catch (err) {}
+              if (!payload.isPartialInline) {
+                try { e.clipboardData.setData('application/x-planner-blocks', JSON.stringify(payload.blocks)); } catch (err) {}
+              }
+              window.__plannerLastCopied = { plain: payload.plain, blocks: payload.blocks, isPartialInline: payload.isPartialInline };
+              const curBlocks = scope === 'standalone'
+                ? (getActiveStandaloneNote() ? getActiveStandaloneNote().blocks : null)
+                : ensureDayBlocks(state.selectedDate);
+              if (!curBlocks) return;
+              if (payload.isPartialInline && payload.hitRowIndices.length === 1) {
+                const b = curBlocks[payload.hitRowIndices[0]];
+                if (b) {
+                  const cutStr = payload.blocks[0].text;
+                  b.text = (b.text || '').replace(cutStr, '').replace(/  +/g, ' ').trim();
+                }
+              } else {
+                const delSet = new Set(payload.hitRowIndices);
+                const nextBlocks = curBlocks.filter((_, idx) => !delSet.has(idx));
+                if (nextBlocks.length === 0) nextBlocks.push({ id: uid(), type: 'text', text: '', checked: false });
+                if (scope === 'standalone') {
+                  const activeSa = getActiveStandaloneNote();
+                  if (activeSa) activeSa.blocks = nextBlocks;
+                } else {
+                  state.notes[state.selectedDate] = nextBlocks;
+                }
+              }
+              recordUndoPoint();
+              saveState();
+              if (scope === 'standalone') renderStandaloneView();
+              else renderNotepad();
+              showToast('Cut selection');
+            });
+            container.addEventListener('paste', (e) => {
+              if (!e.clipboardData) return;
+              const htmlData = e.clipboardData.getData('text/html') || '';
+              const customData = e.clipboardData.getData('application/x-planner-blocks') || '';
+              const plainData = e.clipboardData.getData('text/plain') || '';
+              let pastedBlocks = null;
+              if (customData) {
+                try { pastedBlocks = JSON.parse(customData); } catch (err) {}
+              }
+              if ((!pastedBlocks || !pastedBlocks.length) && htmlData && typeof parseClipboardHtmlToBlocks === 'function') {
+                pastedBlocks = parseClipboardHtmlToBlocks(htmlData);
+              }
+              if ((!pastedBlocks || !pastedBlocks.length) && plainData && /\[\[[^\[\]]+\]\]/.test(plainData)) {
+                pastedBlocks = plainData.split(/\r?\n/).map(line => {
+                  const trimmed = line.trim();
+                  if (trimmed === '---') return { type: 'divider', text: '', checked: false };
+                  const h = line.match(/^#{1,3}\s+(.*)$/);
+                  if (h) return { type: 'heading', text: h[1], checked: false };
+                  const cb = line.match(/^(?:-\s*)?\[([ xX])\]\s*(.*)$/);
+                  if (cb) return { type: 'checkbox', text: cb[2], checked: cb[1].toLowerCase() === 'x' };
+                  const bu = line.match(/^[*-]\s+(.*)$/);
+                  if (bu) return { type: 'bullet', text: bu[1], checked: false };
+                  return { type: 'text', text: line, checked: false };
+                });
+              }
+              if (!pastedBlocks || !pastedBlocks.length) return;
+              e.preventDefault();
+              const targetBlocks = scope === 'standalone'
+                ? (getActiveStandaloneNote() ? getActiveStandaloneNote().blocks : null)
+                : ensureDayBlocks(state.selectedDate);
+              if (!targetBlocks) return;
+              pastedBlocks.forEach(pb => {
+                targetBlocks.push({ id: uid(), type: pb.type || 'text', text: pb.text || '', checked: !!pb.checked, collapsed: pb.type === 'toggle' });
+              });
+              recordUndoPoint();
+              saveState();
+              if (scope === 'standalone') renderStandaloneView();
+              else renderNotepad();
+              showToast('Pasted');
             });
           }
           return;
@@ -7171,6 +7429,12 @@ Grouped item
           } else {
             cbLine.dataset.checked = nextChecked ? 'true' : 'false';
           }
+          window.__plannerLastEditLineEl = cbLine;
+          window.__plannerLastCheckboxAnchor = {
+            scope: scope === 'standalone' ? 'standalone' : 'daily',
+            targetId: targetId,
+            blockId: cbLine.dataset.blockId || ''
+          };
           triggerHaptic(25);
           serializeDocEditorIntoBlocks(editorEl, blocks, scope);
           recordUndoPoint();
@@ -10230,10 +10494,16 @@ Grouped item
             if (blk.checked) {
               chk.innerHTML = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>';
             }
+            row.dataset.blockId = blk.id || '';
             bindCheckboxLinger(chk, () => {
               const savedScrollY = window.scrollY || 0;
               const savedScrollX = window.scrollX || 0;
               blk.checked = !blk.checked;
+              window.__plannerLastCheckboxAnchor = {
+                scope: 'standalone',
+                targetId: activeNote.id,
+                blockId: blk.id || ''
+              };
               if (activeNote.autoSortChecked) {
                 activeNote.blocks = activeNote.blocks.filter(b => !b.checked).concat(activeNote.blocks.filter(b => !!b.checked));
               }
@@ -10426,6 +10696,12 @@ Grouped item
             const savedScrollY = window.scrollY || 0;
             const savedScrollX = window.scrollX || 0;
             blk.checked = !blk.checked;
+            window.__plannerLastEditLineEl = row;
+            window.__plannerLastCheckboxAnchor = {
+              scope: 'standalone',
+              targetId: activeNote.id,
+              blockId: blk.id || ''
+            };
             if (activeNote.autoSortChecked) {
               activeNote.blocks = activeNote.blocks.filter(b => !b.checked).concat(activeNote.blocks.filter(b => !!b.checked));
             }
@@ -12131,11 +12407,21 @@ Grouped item
           info.className = 'min-w-0';
           const title = document.createElement('p');
           title.className = 'text-xs font-semibold text-main truncate';
-          title.textContent = `${MONTH_SHORT[d.getMonth()]} ${d.getDate()}, ${d.getFullYear()}`;
+          const dateLabelText = `${MONTH_SHORT[d.getMonth()]} ${d.getDate()}, ${d.getFullYear()}`;
+          if (backupQuery) {
+            appendHighlightedText(title, dateLabelText, backupQuery);
+          } else {
+            title.textContent = dateLabelText;
+          }
           const sub = document.createElement('p');
           sub.className = 'text-[10px] text-mut truncate';
           const savedTime = entry.savedAt ? new Date(entry.savedAt).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) : '';
-          sub.textContent = `${savedTime}${entry.summary ? ' · ' + entry.summary : ''}`;
+          const subText = `${savedTime}${entry.summary ? ' · ' + entry.summary : ''}`;
+          if (backupQuery) {
+            appendHighlightedText(sub, subText, backupQuery);
+          } else {
+            sub.textContent = subText;
+          }
           info.appendChild(title);
           info.appendChild(sub);
 
@@ -12182,10 +12468,84 @@ Grouped item
           row.appendChild(actions);
           listEl.appendChild(row);
         });
+        if (backupQuery) {
+          const firstListHit = listEl.querySelector('.search-hl');
+          if (firstListHit) {
+            firstListHit.classList.add('search-hl-active');
+            requestAnimationFrame(() => {
+              firstListHit.scrollIntoView({ behavior: 'smooth', block: 'center', inline: 'nearest' });
+            });
+          }
+        }
+      }
+
+      function appendHighlightedText(parentEl, rawText, queryStr) {
+        const text = String(rawText || '');
+        const q = String(queryStr || '').trim();
+        if (!q) {
+          parentEl.textContent = text;
+          return;
+        }
+        const escaped = q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        const re = new RegExp(escaped, 'gi');
+        let lastIdx = 0;
+        let m;
+        while ((m = re.exec(text)) !== null) {
+          if (m.index > lastIdx) {
+            parentEl.appendChild(document.createTextNode(text.slice(lastIdx, m.index)));
+          }
+          const mark = document.createElement('mark');
+          mark.className = 'search-hl';
+          mark.textContent = m[0];
+          parentEl.appendChild(mark);
+          lastIdx = re.lastIndex;
+          if (m[0].length === 0) break;
+        }
+        if (lastIdx < text.length) {
+          parentEl.appendChild(document.createTextNode(text.slice(lastIdx)));
+        }
       }
 
       let activeBackupPreviewData = null;
       let activeBackupPreviewTab = 'notes';
+      let backupPreviewSearchIndex = 0;
+
+      function syncBackupPreviewSearchMatches(scrollToActive = true) {
+        const body = document.getElementById('backup-preview-body');
+        const countEl = document.getElementById('backup-preview-search-count');
+        const prevBtn = document.getElementById('btn-bp-find-prev');
+        const nextBtn = document.getElementById('btn-bp-find-next');
+        if (!body) return;
+        const hits = Array.from(body.querySelectorAll('.search-hl'));
+        hits.forEach(el => el.classList.remove('search-hl-active'));
+        if (!hits.length) {
+          if (countEl) countEl.textContent = '0/0';
+          if (prevBtn) prevBtn.disabled = true;
+          if (nextBtn) nextBtn.disabled = true;
+          backupPreviewSearchIndex = 0;
+          return;
+        }
+        if (prevBtn) prevBtn.disabled = false;
+        if (nextBtn) nextBtn.disabled = false;
+        backupPreviewSearchIndex = ((backupPreviewSearchIndex % hits.length) + hits.length) % hits.length;
+        const activeEl = hits[backupPreviewSearchIndex];
+        activeEl.classList.add('search-hl-active');
+        if (countEl) countEl.textContent = `${backupPreviewSearchIndex + 1}/${hits.length}`;
+        if (scrollToActive) {
+          requestAnimationFrame(() => {
+            activeEl.scrollIntoView({ behavior: 'smooth', block: 'center', inline: 'nearest' });
+          });
+        }
+      }
+
+      function stepBackupPreviewSearchMatch(delta) {
+        const body = document.getElementById('backup-preview-body');
+        if (!body) return;
+        const hits = Array.from(body.querySelectorAll('.search-hl'));
+        if (!hits.length) return;
+        backupPreviewSearchIndex = (backupPreviewSearchIndex + delta + hits.length) % hits.length;
+        syncBackupPreviewSearchMatches(true);
+      }
 
       function openBackupPreviewModal(entry, dateKey) {
         const d = fromDateKey(dateKey);
@@ -12198,13 +12558,33 @@ Grouped item
         const evCount = (activeBackupPreviewData.eventItems || []).length;
         if (titleEl) titleEl.textContent = `Backup · ${MONTH_SHORT[d.getMonth()]} ${d.getDate()}, ${d.getFullYear()}`;
         if (subEl) subEl.textContent = `Read-only · ${saCount} notes · ${dailyKeys.length} daily · ${evCount} events`;
+        const mainBackupSearch = document.getElementById('daily-backups-search-input');
+        const carriedQuery = (mainBackupSearch ? mainBackupSearch.value : '').trim();
+        const bpWrap = document.getElementById('backup-preview-search-wrap');
+        const bpInp = document.getElementById('backup-preview-search-input');
+        backupPreviewSearchIndex = 0;
+        if (bpWrap && bpInp) {
+          if (carriedQuery) {
+            bpWrap.classList.remove('hidden');
+            bpInp.value = carriedQuery;
+          } else {
+            bpWrap.classList.add('hidden');
+            bpInp.value = '';
+          }
+        }
         renderBackupPreviewModal();
         openModal('modal-backup-preview');
+        if (carriedQuery) {
+          setTimeout(() => syncBackupPreviewSearchMatches(true), 60);
+        }
       }
 
       function renderBackupPreviewModal() {
         const body = document.getElementById('backup-preview-body');
         if (!body || !activeBackupPreviewData) return;
+        const bpInp = document.getElementById('backup-preview-search-input');
+        const bpQuery = (bpInp ? bpInp.value : '').trim();
+        const bpQueryLower = bpQuery.toLowerCase();
         document.querySelectorAll('#backup-preview-tabs [data-bp-tab]').forEach(btn => {
           const isActive = btn.dataset.bpTab === activeBackupPreviewTab;
           btn.className = `px-3 py-1.5 rounded-lg text-xs font-semibold ${isActive ? 'btn-accent' : 'btn-soft'}`;
@@ -12214,6 +12594,7 @@ Grouped item
           const notes = activeBackupPreviewData.standaloneNotes || [];
           if (!notes.length) {
             body.innerHTML = '<p class="text-xs text-mut text-center py-6">No notes in this backup.</p>';
+            syncBackupPreviewSearchMatches(false);
             return;
           }
           notes.forEach(n => {
@@ -12221,11 +12602,17 @@ Grouped item
             card.className = 'p-3 rounded-xl subtle-bg border border-theme space-y-1';
             const t = document.createElement('p');
             t.className = 'text-xs font-bold text-main';
-            t.textContent = n.title || 'Untitled Note';
+            const titleTxt = n.title || 'Untitled Note';
+            if (bpQuery) appendHighlightedText(t, titleTxt, bpQuery);
+            else t.textContent = titleTxt;
             const p = document.createElement('p');
             p.className = 'text-[11px] text-sec whitespace-pre-wrap break-words';
-            const previewText = (n.blocks || []).map(b => (b.type === 'check' ? (b.checked ? '[x] ' : '[ ] ') : '') + (b.text || '')).filter(Boolean).slice(0, 8).join('\n');
-            p.textContent = previewText || '(Empty)';
+            const allText = (n.blocks || []).map(b => (b.type === 'check' || b.type === 'checkbox' ? (b.checked ? '[x] ' : '[ ] ') : '') + (b.text || '')).filter(Boolean).join('\n');
+            const previewText = (bpQuery && allText.toLowerCase().includes(bpQueryLower))
+              ? allText
+              : (n.blocks || []).map(b => (b.type === 'check' || b.type === 'checkbox' ? (b.checked ? '[x] ' : '[ ] ') : '') + (b.text || '')).filter(Boolean).slice(0, 8).join('\n');
+            if (bpQuery) appendHighlightedText(p, previewText || '(Empty)', bpQuery);
+            else p.textContent = previewText || '(Empty)';
             card.appendChild(t);
             card.appendChild(p);
             body.appendChild(card);
@@ -12235,6 +12622,7 @@ Grouped item
           const keys = Object.keys(notesMap).filter(k => (notesMap[k] || []).some(b => (b.text || '').trim())).sort().reverse();
           if (!keys.length) {
             body.innerHTML = '<p class="text-xs text-mut text-center py-6">No daily notes in this backup.</p>';
+            syncBackupPreviewSearchMatches(false);
             return;
           }
           keys.forEach(k => {
@@ -12243,10 +12631,17 @@ Grouped item
             card.className = 'p-3 rounded-xl subtle-bg border border-theme space-y-1';
             const t = document.createElement('p');
             t.className = 'text-xs font-bold text-main';
-            t.textContent = `${MONTH_SHORT[d.getMonth()]} ${d.getDate()}, ${d.getFullYear()}`;
+            const dateTxt = `${MONTH_SHORT[d.getMonth()]} ${d.getDate()}, ${d.getFullYear()}`;
+            if (bpQuery) appendHighlightedText(t, dateTxt, bpQuery);
+            else t.textContent = dateTxt;
             const p = document.createElement('p');
             p.className = 'text-[11px] text-sec whitespace-pre-wrap break-words';
-            p.textContent = (notesMap[k] || []).map(b => (b.type === 'check' ? (b.checked ? '[x] ' : '[ ] ') : '') + (b.text || '')).filter(Boolean).slice(0, 10).join('\n');
+            const allText = (notesMap[k] || []).map(b => (b.type === 'check' || b.type === 'checkbox' ? (b.checked ? '[x] ' : '[ ] ') : '') + (b.text || '')).filter(Boolean).join('\n');
+            const previewText = (bpQuery && allText.toLowerCase().includes(bpQueryLower))
+              ? allText
+              : (notesMap[k] || []).map(b => (b.type === 'check' || b.type === 'checkbox' ? (b.checked ? '[x] ' : '[ ] ') : '') + (b.text || '')).filter(Boolean).slice(0, 10).join('\n');
+            if (bpQuery) appendHighlightedText(p, previewText, bpQuery);
+            else p.textContent = previewText;
             card.appendChild(t);
             card.appendChild(p);
             body.appendChild(card);
@@ -12255,6 +12650,7 @@ Grouped item
           const events = activeBackupPreviewData.eventItems || [];
           if (!events.length) {
             body.innerHTML = '<p class="text-xs text-mut text-center py-6">No events in this backup.</p>';
+            syncBackupPreviewSearchMatches(false);
             return;
           }
           events.slice().sort((a, b) => (a.date || '').localeCompare(b.date || '')).forEach(ev => {
@@ -12264,24 +12660,241 @@ Grouped item
             left.className = 'min-w-0';
             const t = document.createElement('p');
             t.className = 'text-xs font-bold text-main truncate';
-            t.textContent = ev.title || 'Untitled Event';
+            const evTitle = ev.title || 'Untitled Event';
+            if (bpQuery) appendHighlightedText(t, evTitle, bpQuery);
+            else t.textContent = evTitle;
             const sub = document.createElement('p');
             sub.className = 'text-[11px] text-mut truncate';
-            sub.textContent = `${ev.date || ''}${ev.time ? ' · ' + ev.time : ''}`;
+            const evSub = `${ev.date || ev.startDate || ''}${ev.time ? ' · ' + ev.time : ''}`;
+            if (bpQuery) appendHighlightedText(sub, evSub, bpQuery);
+            else sub.textContent = evSub;
             left.appendChild(t);
             left.appendChild(sub);
             card.appendChild(left);
             body.appendChild(card);
           });
         }
+        syncBackupPreviewSearchMatches(!!bpQuery);
       }
 
       document.querySelectorAll('#backup-preview-tabs [data-bp-tab]').forEach(btn => {
         btn.addEventListener('click', () => {
           activeBackupPreviewTab = btn.dataset.bpTab;
+          backupPreviewSearchIndex = 0;
           renderBackupPreviewModal();
         });
       });
+      const btnSearchBp = document.getElementById('btn-search-backup-preview');
+      const bpSearchWrap = document.getElementById('backup-preview-search-wrap');
+      const bpSearchInput = document.getElementById('backup-preview-search-input');
+      const btnBpPrev = document.getElementById('btn-bp-find-prev');
+      const btnBpNext = document.getElementById('btn-bp-find-next');
+      if (btnSearchBp && bpSearchWrap && bpSearchInput) {
+        btnSearchBp.addEventListener('click', () => {
+          const willShow = bpSearchWrap.classList.contains('hidden');
+          bpSearchWrap.classList.toggle('hidden', !willShow);
+          if (willShow) {
+            setTimeout(() => bpSearchInput.focus(), 40);
+          } else {
+            bpSearchInput.value = '';
+            backupPreviewSearchIndex = 0;
+            renderBackupPreviewModal();
+          }
+        });
+        bpSearchInput.addEventListener('input', () => {
+          backupPreviewSearchIndex = 0;
+          renderBackupPreviewModal();
+        });
+        bpSearchInput.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            stepBackupPreviewSearchMatch(e.shiftKey ? -1 : 1);
+          }
+        });
+      }
+      if (btnBpPrev) btnBpPrev.addEventListener('click', () => stepBackupPreviewSearchMatch(-1));
+      if (btnBpNext) btnBpNext.addEventListener('click', () => stepBackupPreviewSearchMatch(1));
+
+      let profileEditMode = null; // 'new' | 'rename' | null
+
+      function renderProfilesUI() {
+        const sel = document.getElementById('profile-switcher-select');
+        const countEl = document.getElementById('profiles-count-label');
+        const delBtn = document.getElementById('btn-profile-delete');
+        const badge = document.getElementById('active-profile-badge');
+        const active = getActiveProfile();
+        if (sel) {
+          sel.innerHTML = '';
+          profilesRegistry.profiles.forEach(p => {
+            const opt = document.createElement('option');
+            opt.value = p.id;
+            opt.textContent = p.name;
+            if (p.id === active.id) opt.selected = true;
+            sel.appendChild(opt);
+          });
+        }
+        if (countEl) {
+          const n = profilesRegistry.profiles.length;
+          countEl.textContent = `${n} planner${n === 1 ? '' : 's'}`;
+        }
+        if (delBtn) {
+          delBtn.classList.toggle('hidden', profilesRegistry.profiles.length <= 1);
+        }
+        if (badge) {
+          if (profilesRegistry.profiles.length > 1) {
+            badge.textContent = active.name;
+            badge.classList.remove('hidden');
+          } else {
+            badge.classList.add('hidden');
+          }
+        }
+      }
+
+      function switchPlannerProfile(targetId) {
+        const target = profilesRegistry.profiles.find(p => p.id === targetId);
+        if (!target || target.id === profilesRegistry.activeId) return;
+        try { saveState(); } catch (err) {}
+        finishAllEditing();
+        profilesRegistry.activeId = target.id;
+        saveProfilesRegistry(profilesRegistry);
+        STORAGE_KEY = target.storageKey;
+        BACKUP_VAULT_KEY = target.backupKey;
+        state = loadState();
+        isEditingDailyNote = false;
+        isEditingStandalone = false;
+        window.__plannerTitleEditActive = false;
+        window.__plannerLastCheckboxAnchor = null;
+        window.__plannerLastEditLineEl = null;
+        activeSearchHighlight = null;
+        undoStack = [getNotesSnapshot()];
+        redoStack = [];
+        try { applyAppearance(); } catch (err) {}
+        renderAll();
+        renderProfilesUI();
+        renderBackupModal();
+        showToast(`Switched to "${target.name}"`);
+      }
+
+      const profSel = document.getElementById('profile-switcher-select');
+      const profRow = document.getElementById('profile-editor-row');
+      const profInp = document.getElementById('profile-name-input');
+      const profSave = document.getElementById('btn-profile-save');
+      const profCancel = document.getElementById('btn-profile-cancel');
+      const profNewBtn = document.getElementById('btn-profile-new');
+      const profRenameBtn = document.getElementById('btn-profile-rename');
+      const profDelBtn = document.getElementById('btn-profile-delete');
+      const profDelConfirm = document.getElementById('profile-delete-confirm');
+      const profDelLabel = document.getElementById('profile-delete-label');
+      const profDelYes = document.getElementById('btn-profile-delete-yes');
+      const profDelNo = document.getElementById('btn-profile-delete-no');
+
+      const closeProfilePanels = () => {
+        profileEditMode = null;
+        if (profRow) profRow.classList.add('hidden');
+        if (profDelConfirm) profDelConfirm.classList.add('hidden');
+      };
+
+      if (profSel) {
+        profSel.addEventListener('change', (e) => {
+          closeProfilePanels();
+          switchPlannerProfile(e.target.value);
+        });
+      }
+      if (profNewBtn && profRow && profInp) {
+        profNewBtn.addEventListener('click', () => {
+          closeProfilePanels();
+          profileEditMode = 'new';
+          profInp.value = '';
+          profInp.placeholder = 'New planner nickname (e.g. Work, Fitness)...';
+          profRow.classList.remove('hidden');
+          setTimeout(() => profInp.focus(), 40);
+        });
+      }
+      if (profRenameBtn && profRow && profInp) {
+        profRenameBtn.addEventListener('click', () => {
+          closeProfilePanels();
+          profileEditMode = 'rename';
+          profInp.value = getActiveProfile().name;
+          profInp.placeholder = 'Planner nickname...';
+          profRow.classList.remove('hidden');
+          setTimeout(() => { profInp.focus(); profInp.select(); }, 40);
+        });
+      }
+      if (profCancel) profCancel.addEventListener('click', closeProfilePanels);
+      const commitProfileName = () => {
+        const name = (profInp ? profInp.value : '').trim();
+        if (!name) { showToast('Enter a planner nickname'); return; }
+        if (profileEditMode === 'new') {
+          const newId = 'p_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 6);
+          const entry = {
+            id: newId,
+            name,
+            storageKey: `${DEFAULT_STORAGE_KEY}__${newId}`,
+            backupKey: `${DEFAULT_BACKUP_VAULT_KEY}__${newId}`
+          };
+          profilesRegistry.profiles.push(entry);
+          saveProfilesRegistry(profilesRegistry);
+          closeProfilePanels();
+          switchPlannerProfile(newId);
+        } else if (profileEditMode === 'rename') {
+          const active = getActiveProfile();
+          active.name = name;
+          saveProfilesRegistry(profilesRegistry);
+          closeProfilePanels();
+          renderProfilesUI();
+          showToast(`Renamed planner to "${name}"`);
+        }
+      };
+      if (profSave) profSave.addEventListener('click', commitProfileName);
+      if (profInp) {
+        profInp.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') { e.preventDefault(); commitProfileName(); }
+          else if (e.key === 'Escape') { e.preventDefault(); closeProfilePanels(); }
+        });
+      }
+      if (profDelBtn && profDelConfirm && profDelLabel) {
+        profDelBtn.addEventListener('click', () => {
+          if (profilesRegistry.profiles.length <= 1) return;
+          closeProfilePanels();
+          profDelLabel.textContent = `Delete "${getActiveProfile().name}"?`;
+          profDelConfirm.classList.remove('hidden');
+        });
+      }
+      if (profDelNo) profDelNo.addEventListener('click', closeProfilePanels);
+      if (profDelYes) {
+        profDelYes.addEventListener('click', () => {
+          if (profilesRegistry.profiles.length <= 1) return;
+          const active = getActiveProfile();
+          const idx = profilesRegistry.profiles.findIndex(p => p.id === active.id);
+          const removedName = active.name;
+          try {
+            localStorage.removeItem(active.storageKey);
+            localStorage.removeItem(active.backupKey);
+          } catch (err) {}
+          profilesRegistry.profiles.splice(idx, 1);
+          const next = profilesRegistry.profiles[0];
+          profilesRegistry.activeId = next.id;
+          saveProfilesRegistry(profilesRegistry);
+          STORAGE_KEY = next.storageKey;
+          BACKUP_VAULT_KEY = next.backupKey;
+          state = loadState();
+          isEditingDailyNote = false;
+          isEditingStandalone = false;
+          window.__plannerTitleEditActive = false;
+          window.__plannerLastCheckboxAnchor = null;
+          window.__plannerLastEditLineEl = null;
+          activeSearchHighlight = null;
+          undoStack = [getNotesSnapshot()];
+          redoStack = [];
+          closeProfilePanels();
+          try { applyAppearance(); } catch (err) {}
+          renderAll();
+          renderProfilesUI();
+          renderBackupModal();
+          showToast(`Deleted "${removedName}"`);
+        });
+      }
+      renderProfilesUI();
       const bpBackdrop = document.getElementById('modal-backup-preview');
       if (bpBackdrop) {
         bpBackdrop.addEventListener('click', (e) => {
@@ -13550,6 +14163,25 @@ Grouped item
       });
 
       const saTitleInputEl = document.getElementById('standalone-title-input');
+      saTitleInputEl.addEventListener('paste', (e) => {
+        const dt = e.clipboardData;
+        if (!dt) return;
+        const raw = dt.getData('text/plain');
+        if (typeof raw !== 'string') return;
+        e.preventDefault();
+        const clean = raw.replace(/[\r\n\t]+/g, ' ').replace(/\u00a0/g, ' ');
+        const start = (typeof saTitleInputEl.selectionStart === 'number') ? saTitleInputEl.selectionStart : saTitleInputEl.value.length;
+        const end = (typeof saTitleInputEl.selectionEnd === 'number') ? saTitleInputEl.selectionEnd : start;
+        const cur = saTitleInputEl.value;
+        const maxLen = saTitleInputEl.maxLength > 0 ? saTitleInputEl.maxLength : 200;
+        const nextVal = (cur.slice(0, start) + clean + cur.slice(end)).slice(0, maxLen);
+        saTitleInputEl.value = nextVal;
+        const caret = Math.min(maxLen, start + clean.length);
+        try { saTitleInputEl.setSelectionRange(caret, caret); } catch (err) {}
+        saTitleInputEl.dispatchEvent(new Event('input', { bubbles: true }));
+        recordUndoPoint();
+        updateUndoRedoBar();
+      });
       saTitleInputEl.addEventListener('input', (e) => {
         const n = getActiveStandaloneNote();
         if (!n) return;
@@ -13560,7 +14192,8 @@ Grouped item
         n.updatedAt = new Date().toISOString();
         window.__plannerTitleDirty = true;
         saveState();
-        clearTimeout(typingDebounceTimer);
+        scheduleTypingUndoPoint();
+        updateUndoRedoBar();
       });
       saTitleInputEl.addEventListener('keydown', (e) => {
         if (e.key === 'Enter') {
@@ -13574,7 +14207,7 @@ Grouped item
           n._autoTitle = true;
           if (syncAutoStandaloneTitle(n)) saveState();
         }
-        if (window.__plannerTitleDirty) {
+        if (!window.__plannerRestoringUndo && window.__plannerTitleDirty) {
           window.__plannerTitleDirty = false;
           recordUndoPoint();
         }
@@ -14867,8 +15500,10 @@ Grouped item
       }
       document.getElementById('standalone-title-input').addEventListener('focus', (e) => {
         window.__plannerTitleEditActive = true;
-        clearTimeout(typingDebounceTimer);
-        recordUndoPoint();
+        if (!window.__plannerRestoringUndo) {
+          clearTimeout(typingDebounceTimer);
+          recordUndoPoint();
+        }
         if (typeof positionMobileUndoBar === 'function') positionMobileUndoBar();
         if (typeof syncAppBackGuard === 'function') syncAppBackGuard(false);
         const v = (e.target.value || '').trim();
