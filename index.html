@@ -2355,7 +2355,7 @@ Grouped item
       </div>
 
       <div class="flex items-center justify-between pt-3 border-t border-theme">
-        <span id="app-version-badge" class="text-xs font-semibold text-mut select-none">Version v2.72</span>
+        <span id="app-version-badge" class="text-xs font-semibold text-mut select-none">Version v2.73</span>
         <button data-close-modal="modal-settings" type="button" class="btn-accent px-4 py-2 rounded-xl text-xs font-semibold">Done</button>
       </div>
     </div>
@@ -2527,7 +2527,6 @@ Grouped item
       </div>
       <div id="action-history-list" class="space-y-1.5 overflow-y-auto max-h-[215px] pr-0.5"></div>
       <div class="flex items-center justify-end gap-2 pt-2 border-t border-theme shrink-0">
-        <button id="btn-history-undo" type="button" class="btn-accent px-3 py-1.5 rounded-xl text-xs font-semibold">Undo Last</button>
         <button id="btn-history-redo" type="button" class="btn-soft px-3 py-1.5 rounded-xl text-xs font-semibold">Redo</button>
       </div>
     </div>
@@ -2938,6 +2937,59 @@ Grouped item
 
       window.__plannerActionHistory = window.__plannerActionHistory || [];
 
+      function describeUndoHistoryDetail(entry) {
+        if (!entry || !entry.beforeSnap || !entry.afterSnap || entry.beforeSnap === entry.afterSnap) return '';
+        try {
+          const b = JSON.parse(entry.beforeSnap);
+          const a = JSON.parse(entry.afterSnap);
+          const parts = [];
+          const meta = a.meta || b.meta || {};
+          if (meta.view === 'notepads' && meta.selectedStandaloneId && Array.isArray(a.standaloneNotes)) {
+            const n = a.standaloneNotes.find(x => x.id === meta.selectedStandaloneId) ||
+                      (Array.isArray(b.standaloneNotes) ? b.standaloneNotes.find(x => x.id === meta.selectedStandaloneId) : null);
+            if (n && (n.title || '').trim()) parts.push('Note: ' + n.title.trim());
+          } else if (meta.selectedDate) {
+            parts.push('Date: ' + meta.selectedDate);
+          }
+          // Check standalone note additions/removals
+          const bNotes = Array.isArray(b.standaloneNotes) ? b.standaloneNotes : [];
+          const aNotes = Array.isArray(a.standaloneNotes) ? a.standaloneNotes : [];
+          if (aNotes.length !== bNotes.length) {
+            const bIds = new Set(bNotes.map(n => n.id));
+            const aIds = new Set(aNotes.map(n => n.id));
+            const added = aNotes.filter(n => !bIds.has(n.id));
+            const removed = bNotes.filter(n => !aIds.has(n.id));
+            if (added.length === 1) parts.push('Added "' + ((added[0].title || 'Untitled Note').trim()) + '"');
+            else if (removed.length === 1) parts.push('Removed "' + ((removed[0].title || 'Untitled Note').trim()) + '"');
+          }
+          // Check events added/removed/edited
+          const bEv = Array.isArray(b.eventItems) ? b.eventItems : [];
+          const aEv = Array.isArray(a.eventItems) ? a.eventItems : [];
+          if (JSON.stringify(bEv) !== JSON.stringify(aEv)) {
+            const bMap = new Map(bEv.map(e => [e.id, e]));
+            const aMap = new Map(aEv.map(e => [e.id, e]));
+            for (const ev of aEv) {
+              const old = bMap.get(ev.id);
+              if (!old) { parts.push('Event: ' + (ev.title || 'Untitled') + (ev.startDate ? ' (' + ev.startDate + ')' : '')); break; }
+              if (JSON.stringify(old) !== JSON.stringify(ev)) { parts.push('Edited event: ' + (ev.title || 'Untitled')); break; }
+            }
+            if (!parts.some(p => p.startsWith('Event:') || p.startsWith('Edited event:'))) {
+              for (const ev of bEv) {
+                if (!aMap.has(ev.id)) { parts.push('Removed event: ' + (ev.title || 'Untitled')); break; }
+              }
+            }
+          }
+          // Check template changes
+          if (JSON.stringify(b.dailyTemplates || []) !== JSON.stringify(a.dailyTemplates || []) ||
+              JSON.stringify(b.weeklyTemplates || []) !== JSON.stringify(a.weeklyTemplates || [])) {
+            parts.push('Templates updated');
+          }
+          return parts.slice(0, 2).join(' · ');
+        } catch (e) {
+          return '';
+        }
+      }
+
       function renderActionHistoryModal() {
         const listEl = document.getElementById('action-history-list');
         if (!listEl) return;
@@ -2952,7 +3004,10 @@ Grouped item
           row.className = 'flex items-center justify-between gap-2 px-2.5 py-2 rounded-xl border border-theme subtle-bg';
           const info = document.createElement('div');
           info.className = 'min-w-0 flex-1';
-          info.innerHTML = `<p class="text-xs font-medium text-main truncate">${escapeHtml(entry.message)}</p><p class="text-[10px] text-mut">${escapeHtml(entry.time)}</p>`;
+          const detailTxt = describeUndoHistoryDetail(entry);
+          info.innerHTML = `<p class="text-xs font-medium text-main truncate">${escapeHtml(entry.message)}</p>` +
+            (detailTxt ? `<p class="text-[10px] text-sec truncate">${escapeHtml(detailTxt)}</p>` : '') +
+            `<p class="text-[10px] text-mut">${escapeHtml(entry.time)}</p>`;
           const actBtn = document.createElement('button');
           actBtn.type = 'button';
           actBtn.className = entry.undone ? 'btn-soft px-2 py-1 rounded-lg text-[10px] font-semibold shrink-0' : 'btn-accent px-2 py-1 rounded-lg text-[10px] font-semibold shrink-0';
@@ -6637,7 +6692,14 @@ Grouped item
               .filter(line => {
                 try { return range.intersectsNode(line); } catch (err) { return false; }
               });
+            const linkChipsToRemove = Array.from(editorEl.querySelectorAll('.note-link-chip'))
+              .filter(chip => {
+                try { return range.intersectsNode(chip); } catch (err) { return false; }
+              });
             range.deleteContents();
+            linkChipsToRemove.forEach(chip => {
+              if (chip.parentNode) chip.remove();
+            });
             toggleTreeToRemove.forEach(line => {
               if (line.parentNode === editorEl) line.remove();
             });
