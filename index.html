@@ -2347,7 +2347,7 @@ Grouped item
       </div>
 
       <div class="flex items-center justify-between pt-3 border-t border-theme">
-        <span id="app-version-badge" class="text-xs font-semibold text-mut select-none">Version v2.68</span>
+        <span id="app-version-badge" class="text-xs font-semibold text-mut select-none">Version v2.70</span>
         <button data-close-modal="modal-settings" type="button" class="btn-accent px-4 py-2 rounded-xl text-xs font-semibold">Done</button>
       </div>
     </div>
@@ -6248,9 +6248,13 @@ Grouped item
             const sOff = getOffsetWithinLine(startLine, range.startContainer, range.startOffset);
             const eOff = getOffsetWithinLine(startLine, range.endContainer, range.endOffset);
             const selectedText = fullText.slice(sOff, eOff);
-            const isFullLine = sOff === 0 && eOff >= fullText.length;
+            const normFull = fullText.replace(/\u200B/g, '');
+            const trimmedStartLen = normFull.length - normFull.trimStart().length;
+            const trimmedEndIdx = normFull.trimEnd().length;
+            const isFullLine = (sOff <= trimmedStartLen) && (eOff >= trimmedEndIdx);
             const type = startLine.dataset.type || 'text';
-            if (!isFullLine && type !== 'divider') {
+            const hasNoteLink = /\[\[[^\]]+\]\]/.test(selectedText);
+            if (!isFullLine && type !== 'divider' && !hasNoteLink) {
               return { plain: selectedText, blocks: [{ type: 'text', text: selectedText, checked: false }], isPartialInline: true };
             }
             if (type === 'toggle') {
@@ -6369,8 +6373,19 @@ Grouped item
           if (!payload) {
             const sel = window.getSelection();
             const anchorLine = sel && sel.anchorNode ? getLineElFromNode(editorEl, sel.anchorNode) : null;
-            if (anchorLine && anchorLine.dataset.type === 'divider') {
-              payload = { plain: '---', blocks: [{ type: 'divider', text: '', checked: false }], isPartialInline: false };
+            if (anchorLine) {
+              const at = anchorLine.dataset.type || 'text';
+              const ax = (at === 'divider' || at === 'toggle_end' || at === 'group_end') ? '' : (anchorLine.textContent || '').replace(/\u00a0/g, ' ');
+              if (at === 'divider') {
+                payload = { plain: '---', blocks: [{ type: 'divider', text: '', checked: false }], isPartialInline: false };
+              } else if (at === 'toggle' || at === 'checkbox' || at === 'bullet' || at === 'heading' || /\[\[[^\]]+\]\]/.test(ax)) {
+                const md = at === 'heading' ? `### ${ax}`
+                  : at === 'toggle' ? `> ${ax}`
+                  : at === 'checkbox' ? `- [${anchorLine.dataset.checked === 'true' ? 'x' : ' '}] ${ax}`
+                  : at === 'bullet' ? `* ${ax}`
+                  : ax;
+                payload = { plain: md, blocks: [{ type: at, text: ax, checked: anchorLine.dataset.checked === 'true', collapsed: at === 'toggle' }], isPartialInline: false };
+              }
             }
           }
           if (!payload || !e.clipboardData) return;
@@ -6459,8 +6474,11 @@ Grouped item
             }
           } catch (err) {}
           const normalizedPasted = (pasted || '').replace(/\r\n/g, '\n').replace(/\r/g, '\n');
-          if (!parsedBlocks && window.__plannerLastCopied && !window.__plannerLastCopied.isPartialInline && normalizedPasted && window.__plannerLastCopied.plain === normalizedPasted) {
-            parsedBlocks = window.__plannerLastCopied.blocks;
+          if (!parsedBlocks && window.__plannerLastCopied && !window.__plannerLastCopied.isPartialInline && normalizedPasted) {
+            const lastPlain = (window.__plannerLastCopied.plain || '').replace(/\r\n/g, '\n').replace(/\r/g, '\n');
+            if (lastPlain === normalizedPasted || lastPlain.trim() === normalizedPasted.trim()) {
+              parsedBlocks = window.__plannerLastCopied.blocks;
+            }
           }
           if (!parsedBlocks) {
             if (!normalizedPasted) return false;
@@ -6528,14 +6546,18 @@ Grouped item
               if (!beforeText) {
                 curLine.dataset.type = item.type;
                 curLine.dataset.checked = item.checked ? 'true' : 'false';
+                if (item.type === 'toggle') curLine.dataset.collapsed = 'true';
                 const combined = (item.text || '') + afterText;
                 if (combined) curLine.textContent = combined;
                 else curLine.innerHTML = '<br>';
+                if (typeof applyToggleVisibilityInEditor === 'function') applyToggleVisibilityInEditor(editorEl);
                 setCaretInLine(curLine, (item.text || '').length);
               } else {
                 curLine.textContent = beforeText;
                 const newLine = createDocLineEl(item.type, (item.text || '') + afterText, !!item.checked, uid());
+                if (item.type === 'toggle') newLine.dataset.collapsed = 'true';
                 curLine.after(newLine);
+                if (typeof applyToggleVisibilityInEditor === 'function') applyToggleVisibilityInEditor(editorEl);
                 setCaretInLine(newLine, (item.text || '').length);
               }
             }
@@ -15414,72 +15436,7 @@ Grouped item
           }
         }, { capture: true, passive: false });
   
-      function triggerSelectorHaptic(ms) {
-        if (state && state.settings && state.settings.selectorHaptics === false) return;
-        if (typeof triggerHaptic === 'function') triggerHaptic(ms || 35);
-      }
-      const _selHapOffEl = document.getElementById('btn-selector-haptics-off');
-      const _selHapOnEl = document.getElementById('btn-selector-haptics-on');
-      if (_selHapOffEl) {
-        _selHapOffEl.addEventListener('click', () => {
-          state.settings.selectorHaptics = false;
-          saveState();
-          renderSettingsModal();
-        });
-      }
-      if (_selHapOnEl) {
-        _selHapOnEl.addEventListener('click', () => {
-          state.settings.selectorHaptics = true;
-          saveState();
-          renderSettingsModal();
-          triggerSelectorHaptic(35);
-        });
-      }
 
-      function getWordSpanAtPoint(blocks, pt) {
-          const b = blocks && blocks[pt.blockIdx];
-          if (!b) return { start: pt, end: pt };
-          const raw = getRangeBlockRawText(b);
-          if (!raw.length) return { start: { blockIdx: pt.blockIdx, offset: 0 }, end: { blockIdx: pt.blockIdx, offset: 0 } };
-          if (b.type === 'divider' || b.type === 'toggle_end' || b.type === 'group_end') {
-            return { start: { blockIdx: pt.blockIdx, offset: 0 }, end: { blockIdx: pt.blockIdx, offset: raw.length } };
-          }
-          if (typeof Intl !== 'undefined' && Intl.Segmenter) {
-            const seg = new Intl.Segmenter(undefined, { granularity: 'grapheme' });
-            const emojiRe = /\p{Extended_Pictographic}/u;
-            for (const part of seg.segment(raw)) {
-              const gs = part.index;
-              const ge = gs + part.segment.length;
-              if ((pt.offset >= gs && pt.offset < ge) || (pt.offset === ge && ge === raw.length)) {
-                if (emojiRe.test(part.segment)) {
-                  return { start: { blockIdx: pt.blockIdx, offset: gs }, end: { blockIdx: pt.blockIdx, offset: ge } };
-                }
-                break;
-              }
-            }
-          }
-          // Snap to full [[Note Title]] link chip if tapped inside one
-          const linkRe = /\[\[[^\[\]]+\]\]/g;
-          let lm;
-          while ((lm = linkRe.exec(raw)) !== null) {
-            const ls = lm.index;
-            const le = lm.index + lm[0].length;
-            if (pt.offset >= ls && pt.offset <= le) {
-              return { start: { blockIdx: pt.blockIdx, offset: ls }, end: { blockIdx: pt.blockIdx, offset: le } };
-            }
-          }
-          const isWordChar = (ch) => /[\p{L}\p{N}_'-]/u.test(ch);
-          let idx = Math.max(0, Math.min(raw.length - 1, pt.offset));
-          if (!isWordChar(raw[idx]) && idx > 0 && isWordChar(raw[idx - 1])) idx -= 1;
-          if (!isWordChar(raw[idx])) {
-            return { start: { blockIdx: pt.blockIdx, offset: idx }, end: { blockIdx: pt.blockIdx, offset: Math.min(raw.length, idx + 1) } };
-          }
-          let s = idx;
-          let en = idx + 1;
-          while (s > 0 && isWordChar(raw[s - 1])) s -= 1;
-          while (en < raw.length && isWordChar(raw[en])) en += 1;
-          return { start: { blockIdx: pt.blockIdx, offset: s }, end: { blockIdx: pt.blockIdx, offset: en } };
-        }
 
         function handleRangeTap(e) {
           if (!rangeSelectState.active || rangeSelectState.scope !== scope) return false;
@@ -15779,6 +15736,73 @@ Grouped item
         syncRangeStateFromNativeSelection();
       });
 
+
+      function triggerSelectorHaptic(ms) {
+        if (state && state.settings && state.settings.selectorHaptics === false) return;
+        if (typeof triggerHaptic === 'function') triggerHaptic(ms || 35);
+      }
+      const _selHapOffEl = document.getElementById('btn-selector-haptics-off');
+      const _selHapOnEl = document.getElementById('btn-selector-haptics-on');
+      if (_selHapOffEl) {
+        _selHapOffEl.addEventListener('click', () => {
+          state.settings.selectorHaptics = false;
+          saveState();
+          renderSettingsModal();
+        });
+      }
+      if (_selHapOnEl) {
+        _selHapOnEl.addEventListener('click', () => {
+          state.settings.selectorHaptics = true;
+          saveState();
+          renderSettingsModal();
+          triggerSelectorHaptic(35);
+        });
+      }
+
+      function getWordSpanAtPoint(blocks, pt) {
+          const b = blocks && blocks[pt.blockIdx];
+          if (!b) return { start: pt, end: pt };
+          const raw = getRangeBlockRawText(b);
+          if (!raw.length) return { start: { blockIdx: pt.blockIdx, offset: 0 }, end: { blockIdx: pt.blockIdx, offset: 0 } };
+          if (b.type === 'divider' || b.type === 'toggle_end' || b.type === 'group_end') {
+            return { start: { blockIdx: pt.blockIdx, offset: 0 }, end: { blockIdx: pt.blockIdx, offset: raw.length } };
+          }
+          if (typeof Intl !== 'undefined' && Intl.Segmenter) {
+            const seg = new Intl.Segmenter(undefined, { granularity: 'grapheme' });
+            const emojiRe = /\p{Extended_Pictographic}/u;
+            for (const part of seg.segment(raw)) {
+              const gs = part.index;
+              const ge = gs + part.segment.length;
+              if ((pt.offset >= gs && pt.offset < ge) || (pt.offset === ge && ge === raw.length)) {
+                if (emojiRe.test(part.segment)) {
+                  return { start: { blockIdx: pt.blockIdx, offset: gs }, end: { blockIdx: pt.blockIdx, offset: ge } };
+                }
+                break;
+              }
+            }
+          }
+          // Snap to full [[Note Title]] link chip if tapped inside one
+          const linkRe = /\[\[[^\[\]]+\]\]/g;
+          let lm;
+          while ((lm = linkRe.exec(raw)) !== null) {
+            const ls = lm.index;
+            const le = lm.index + lm[0].length;
+            if (pt.offset >= ls && pt.offset <= le) {
+              return { start: { blockIdx: pt.blockIdx, offset: ls }, end: { blockIdx: pt.blockIdx, offset: le } };
+            }
+          }
+          const isWordChar = (ch) => /[\p{L}\p{N}_'-]/u.test(ch);
+          let idx = Math.max(0, Math.min(raw.length - 1, pt.offset));
+          if (!isWordChar(raw[idx]) && idx > 0 && isWordChar(raw[idx - 1])) idx -= 1;
+          if (!isWordChar(raw[idx])) {
+            return { start: { blockIdx: pt.blockIdx, offset: idx }, end: { blockIdx: pt.blockIdx, offset: Math.min(raw.length, idx + 1) } };
+          }
+          let s = idx;
+          let en = idx + 1;
+          while (s > 0 && isWordChar(raw[s - 1])) s -= 1;
+          while (en < raw.length && isWordChar(raw[en])) en += 1;
+          return { start: { blockIdx: pt.blockIdx, offset: s }, end: { blockIdx: pt.blockIdx, offset: en } };
+        }
 
       // v2.65: Selector unit modes (W = Character, Word, Group), draggable handles & smooth steady edge auto-scroll
       rangeSelectState.unitMode = rangeSelectState.unitMode || 'word';
