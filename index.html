@@ -2347,7 +2347,7 @@ Grouped item
       </div>
 
       <div class="flex items-center justify-between pt-3 border-t border-theme">
-        <span id="app-version-badge" class="text-xs font-semibold text-mut select-none">Version v2.67</span>
+        <span id="app-version-badge" class="text-xs font-semibold text-mut select-none">Version v2.68</span>
         <button data-close-modal="modal-settings" type="button" class="btn-accent px-4 py-2 rounded-xl text-xs font-semibold">Done</button>
       </div>
     </div>
@@ -2934,7 +2934,7 @@ Grouped item
         const listEl = document.getElementById('action-history-list');
         if (!listEl) return;
         listEl.innerHTML = '';
-        const items = (window.__plannerActionHistory || []).slice(-15).reverse();
+        const items = (window.__plannerActionHistory || []).slice(-100).reverse();
         if (!items.length) {
           listEl.innerHTML = '<p class="text-xs text-mut text-center py-6">No recent actions yet.</p>';
           return;
@@ -3007,7 +3007,7 @@ Grouped item
             undoFn: entry.undoFn,
             undone: false
           });
-          if (window.__plannerActionHistory.length > 15) window.__plannerActionHistory.shift();
+          if (window.__plannerActionHistory.length > 100) window.__plannerActionHistory.shift();
         }
         window.__plannerQuickAction = entry;
         const bar = document.getElementById('delete-undo-bar');
@@ -3039,7 +3039,7 @@ Grouped item
 
 
       // Undo / Redo History Stack
-      const MAX_HISTORY = 50;
+      const MAX_HISTORY = 500;
       let undoStack = [];
       let redoStack = [];
       let typingDebounceTimer = null;
@@ -3908,7 +3908,7 @@ Grouped item
         // 1a. Always close the selector menu (#range-select-bar) first, even when a modal (e.g. Templates) is open
         if (typeof isRangeSelectActive === 'function' && isRangeSelectActive()) {
           exitRangeSelectMode();
-          syncAppBackGuard(false);
+          _ensureNextBackGuarded();
           return;
         }
 
@@ -3919,51 +3919,51 @@ Grouped item
             document.activeElement.blur();
           }
           closeModal(openModalId);
-          syncAppBackGuard(false);
+          _ensureNextBackGuarded();
           return;
         }
         if (isCalJumpPopoverOpen()) {
           closeCalJumpPopover();
-          syncAppBackGuard(false);
+          _ensureNextBackGuarded();
           return;
         }
         if (isChecklistMenuOpen()) {
           closeChecklistMenu();
-          syncAppBackGuard(false);
+          _ensureNextBackGuarded();
           return;
         }
         if (isNewStandaloneMenuOpen()) {
           closeNewStandaloneMenu();
-          syncAppBackGuard(false);
+          _ensureNextBackGuarded();
           return;
         }
         if (isColorPopoverOpen()) {
           document.getElementById('sa-color-filter-popover').classList.add('hidden');
           renderNav();
-          syncAppBackGuard(false);
+          _ensureNextBackGuarded();
           return;
         }
         if (typeof isNoteFindBarOpen === 'function' && isNoteFindBarOpen()) {
           closeNoteFindBar();
-          syncAppBackGuard(false);
+          _ensureNextBackGuarded();
           return;
         }
         if (state.activeView === 'notepads' && isStandaloneSelectMode) {
           exitStandaloneSelectMode();
-          syncAppBackGuard(false);
+          _ensureNextBackGuarded();
           return;
         }
         if (state.activeView === 'notepads' && standaloneColorFilter !== 'all') {
           standaloneColorFilter = 'all';
           renderStandaloneView();
-          syncAppBackGuard(false);
+          _ensureNextBackGuarded();
           return;
         }
         if (state.activeView === 'calendar' && calendarColorFilter !== 'all') {
           calendarColorFilter = 'all';
           renderCalendar();
           renderNav();
-          syncAppBackGuard(false);
+          _ensureNextBackGuarded();
           return;
         }
 
@@ -3982,7 +3982,7 @@ Grouped item
           if (curLine) window.__plannerLastEditLineEl = curLine;
           if (ae && typeof ae.blur === 'function') ae.blur();
           try { window.scrollTo({ left: window.scrollX, top: savedY, behavior: 'instant' }); } catch (err) { window.scrollTo(window.scrollX, savedY); }
-          syncAppBackGuard(false);
+          _ensureNextBackGuarded();
           return;
         }
 
@@ -4002,7 +4002,7 @@ Grouped item
           if (cursorLine && offCenter) {
             window.__plannerEditBackCursorPending = false;
             scheduleCenterCaret(cursorLine);
-            syncAppBackGuard(false);
+            _ensureNextBackGuarded();
             return;
           }
           window.__plannerEditBackCursorPending = false;
@@ -4026,7 +4026,7 @@ Grouped item
           requestAnimationFrame(() => {
             try { window.scrollTo({ left: window.scrollX, top: savedY, behavior: 'instant' }); } catch (err) { window.scrollTo(window.scrollX, savedY); }
           });
-          syncAppBackGuard(false);
+          _ensureNextBackGuarded();
           return;
         }
         if (state.activeView === 'calendar' && isEditingDailyNote) {
@@ -4042,7 +4042,7 @@ Grouped item
           requestAnimationFrame(() => {
             try { window.scrollTo({ left: window.scrollX, top: savedY, behavior: 'instant' }); } catch (err) { window.scrollTo(window.scrollX, savedY); }
           });
-          syncAppBackGuard(false);
+          _ensureNextBackGuarded();
           return;
         }
 
@@ -4061,7 +4061,7 @@ Grouped item
             appBackGuardDepth = 1;
             try { history.pushState({ plannerBackGuard: true, depth: appBackGuardDepth }, ''); } catch (e) {}
           }
-          syncAppBackGuard(false);
+          _ensureNextBackGuarded();
           return;
         }
 
@@ -4080,7 +4080,7 @@ Grouped item
           } else {
             try { window.scrollTo({ left: 0, top: targetCalY, behavior: 'instant' }); } catch (err) { window.scrollTo(0, targetCalY); }
           }
-          syncAppBackGuard(false);
+          _ensureNextBackGuarded();
           return;
         }
 
@@ -4096,7 +4096,7 @@ Grouped item
             document.documentElement.scrollTop = 0;
             document.body.scrollTop = 0;
           }, 260);
-          syncAppBackGuard(false);
+          _ensureNextBackGuarded();
           return;
         }
 
@@ -7098,7 +7098,7 @@ Grouped item
         }, { passive: true });
         cbEl.addEventListener('touchend', (e) => {
           const heldMs = startTs ? (Date.now() - startTs) : 0;
-          const validHold = startTs > 0 && !moved && heldMs >= 50;
+          const validHold = startTs > 0 && !moved && heldMs >= 25;
           startTs = 0;
           if (!validHold) {
             e.preventDefault();
@@ -7168,6 +7168,8 @@ Grouped item
       document.addEventListener('pointerdown', (e) => {
         const undoBar = document.getElementById('mobile-undo-bar');
         if (undoBar && undoBar.contains(e.target)) return;
+        const qUndoBar = document.getElementById('delete-undo-bar');
+        if (qUndoBar && qUndoBar.contains(e.target)) return;
         const floatSelBtn = document.getElementById('btn-floating-range-select');
         if (floatSelBtn && floatSelBtn.contains(e.target)) return;
         const rsBarEl = document.getElementById('range-select-bar');
@@ -8185,6 +8187,7 @@ Grouped item
 
       function applyWeeklyTemplateToDisplayedWeek() {
         saveActiveWeeklyTemplateFields();
+        recordUndoPoint();
         const active = getActiveWeeklyTemplate();
         if (!active || !active.days) return;
         const weekDates = getWeekDatesAroundSelected();
@@ -8708,6 +8711,7 @@ Grouped item
           _autoTitle: true,
           blocks: [{ id: uid(), type: isChecklist ? 'checkbox' : 'text', text: '', checked: false }]
         };
+        recordUndoPoint();
         const createdNoteId = note.id;
         const createdLabel = isChecklist ? 'Created new checklist' : 'Created new note';
         state.standaloneNotes.unshift(note);
@@ -8877,6 +8881,7 @@ Grouped item
       }
 
       function deleteStandaloneNoteById(noteId) {
+        recordUndoPoint();
         const deletedIndex = state.standaloneNotes.findIndex(item => item.id === noteId);
         if (deletedIndex === -1) return;
         const deletedCopy = JSON.parse(JSON.stringify(state.standaloneNotes[deletedIndex]));
@@ -13074,7 +13079,8 @@ Grouped item
           if (typeof positionDeleteUndoBar === 'function') positionDeleteUndoBar();
         }, 2500);
       }
-      document.getElementById('btn-delete-undo').addEventListener('click', () => {
+      document.getElementById('btn-delete-undo').addEventListener('click', (e) => {
+        e.preventDefault(); e.stopPropagation();
         const qa = window.__plannerQuickAction;
         if (qa && !qa.undone) {
           try {
@@ -13101,7 +13107,8 @@ Grouped item
       });
       const _delRedoBtn = document.getElementById('btn-delete-redo');
       if (_delRedoBtn) {
-        _delRedoBtn.addEventListener('click', () => {
+        _delRedoBtn.addEventListener('click', (e) => {
+          e.preventDefault(); e.stopPropagation();
           const qa = window.__plannerQuickAction;
           if (qa && qa.undone) {
             try {
