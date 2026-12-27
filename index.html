@@ -2294,9 +2294,17 @@ Grouped item
 
         <!-- Daily Backup History List -->
         <div class="space-y-1.5">
-          <div class="flex items-center justify-between">
-            <span class="text-xs font-bold text-main">Saved Daily Backups</span>
-            <button id="btn-save-snapshot-now" type="button" class="text-[11px] font-semibold hover:underline" style="color: var(--accent);">+ Save Snapshot Now</button>
+          <div class="flex items-center justify-between gap-2">
+            <div class="inline-flex items-center gap-1.5 min-w-0">
+              <span class="text-xs font-bold text-main truncate">Saved Daily Backups</span>
+              <button id="btn-search-daily-backups" type="button" class="btn-ghost p-1 rounded-lg text-mut hover:text-main" title="Search daily backups" aria-label="Search daily backups">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.3-4.3"></path></svg>
+              </button>
+            </div>
+            <button id="btn-save-snapshot-now" type="button" class="text-[11px] font-semibold hover:underline shrink-0" style="color: var(--accent);">+ Save Snapshot Now</button>
+          </div>
+          <div id="daily-backups-search-wrap" class="hidden">
+            <input id="daily-backups-search-input" type="search" placeholder="Search backups by date, time, or note..." class="w-full px-2.5 py-1.5 rounded-lg border border-theme subtle-bg text-main text-xs outline-none focus:ring-1" style="--tw-ring-color: var(--accent);">
           </div>
           <div id="daily-backups-list" class="space-y-1.5 max-h-44 overflow-y-auto pr-0.5"><div class="p-2.5 rounded-xl subtle-bg border border-theme flex items-center justify-between gap-2"><div class="min-w-0"><p class="text-xs font-semibold text-main truncate">Dec 24, 2026</p><p class="text-[10px] text-mut truncate">9:11 AM · 2d · 30e · 3n</p></div><div class="flex items-center gap-1 shrink-0"><button type="button" class="btn-soft px-2 py-1 rounded-lg text-[11px] font-semibold">View</button><button type="button" class="btn-soft px-2 py-1 rounded-lg text-[11px] font-semibold">Restore</button><button type="button" class="btn-ghost p-1.5 rounded-lg" title="Download .json"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg></button></div></div></div>
         </div>
@@ -2327,14 +2335,22 @@ Grouped item
         <!-- Recently Deleted Notes & Checklists (30-Day Trash, Collapsed by Default) -->
         <div class="space-y-1.5 pt-2 border-t border-theme">
           <div class="flex items-center justify-between gap-2">
-            <button id="btn-toggle-trash" type="button" class="inline-flex items-center gap-1.5 text-xs font-bold text-main hover:opacity-85">
-              <svg id="trash-chevron" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" class="w-3.5 h-3.5 text-mut"><path d="m9 18 6-6-6-6"></path></svg>
-              <span>Recently Deleted (30 Days)</span>
-              <span id="trash-count-badge" class="text-[10px] font-semibold px-1.5 py-0.5 rounded-full subtle-bg text-mut">0</span>
-            </button>
-            <button id="btn-empty-trash" type="button" class="hidden text-[11px] font-semibold text-red-400 hover:underline">Empty Trash</button>
+            <div class="inline-flex items-center gap-1 min-w-0">
+              <button id="btn-toggle-trash" type="button" class="inline-flex items-center gap-1.5 text-xs font-bold text-main hover:opacity-85 min-w-0">
+                <svg id="trash-chevron" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" class="w-3.5 h-3.5 text-mut shrink-0"><path d="m9 18 6-6-6-6"></path></svg>
+                <span class="truncate">Recently Deleted (30 Days)</span>
+                <span id="trash-count-badge" class="text-[10px] font-semibold px-1.5 py-0.5 rounded-full subtle-bg text-mut shrink-0">0</span>
+              </button>
+              <button id="btn-search-recently-deleted" type="button" class="btn-ghost p-1 rounded-lg text-mut hover:text-main shrink-0" title="Search recently deleted" aria-label="Search recently deleted">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.3-4.3"></path></svg>
+              </button>
+            </div>
+            <button id="btn-empty-trash" type="button" class="hidden text-[11px] font-semibold text-red-400 hover:underline shrink-0">Empty Trash</button>
           </div>
           <div id="recently-deleted-wrap" class="hidden">
+            <div id="recently-deleted-search-wrap" class="hidden pt-1 pb-1">
+              <input id="recently-deleted-search-input" type="search" placeholder="Search deleted notes..." class="w-full px-2.5 py-1.5 rounded-lg border border-theme subtle-bg text-main text-xs outline-none focus:ring-1" style="--tw-ring-color: var(--accent);">
+            </div>
             <div id="recently-deleted-list" class="space-y-1.5 max-h-40 overflow-y-auto pr-0.5 pt-1"><p class="text-[11px] text-mut text-center py-2.5">Trash is empty.</p></div>
           </div>
         </div>
@@ -2359,7 +2375,7 @@ Grouped item
       </div>
 
       <div class="flex items-center justify-between pt-3 border-t border-theme">
-        <span id="app-version-badge" class="text-xs font-semibold text-mut select-none">Version v2.78</span>
+        <span id="app-version-badge" class="text-xs font-semibold text-mut select-none">Version v2.79</span>
         <button data-close-modal="modal-settings" type="button" class="btn-accent px-4 py-2 rounded-xl text-xs font-semibold">Done</button>
       </div>
     </div>
@@ -5681,6 +5697,156 @@ Grouped item
         }
       }
 
+      async function copyNoteLinkTokenToClipboard(noteTitle) {
+        const token = `[[${noteTitle}]]`;
+        const html = noteTextWithLinksToHtml(token);
+        try {
+          if (navigator.clipboard && window.ClipboardItem) {
+            await navigator.clipboard.write([
+              new ClipboardItem({
+                'text/plain': new Blob([token], { type: 'text/plain' }),
+                'text/html': new Blob([html], { type: 'text/html' })
+              })
+            ]);
+            return true;
+          }
+        } catch (err) {}
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            await navigator.clipboard.writeText(token);
+            return true;
+          }
+        } catch (err) {}
+        try {
+          const ta = document.createElement('textarea');
+          ta.value = token;
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          ta.remove();
+          return true;
+        } catch (err) {
+          return false;
+        }
+      }
+
+      function hideNoteLinkChipMenu() {
+        const existing = document.getElementById('note-link-chip-menu');
+        if (existing) existing.remove();
+      }
+
+      function showNoteLinkChipMenu(chip, noteTitle, allowCut) {
+        hideNoteLinkChipMenu();
+        const menu = document.createElement('div');
+        menu.id = 'note-link-chip-menu';
+        menu.className = 'fixed z-[95] flex items-center gap-1 p-1 rounded-xl border border-theme shadow-xl';
+        menu.style.background = 'var(--surface-solid, #1e1c1a)';
+        const mkBtn = (label, onClick) => {
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'btn-soft px-2.5 py-1.5 rounded-lg text-[11px] font-semibold text-main';
+          b.textContent = label;
+          b.addEventListener('pointerdown', (ev) => ev.stopPropagation());
+          b.addEventListener('click', (ev) => {
+            ev.stopPropagation();
+            ev.preventDefault();
+            hideNoteLinkChipMenu();
+            onClick();
+          });
+          return b;
+        };
+        menu.appendChild(mkBtn('Open', () => openStandaloneNoteByTitle(noteTitle)));
+        menu.appendChild(mkBtn('Copy', () => {
+          copyNoteLinkTokenToClipboard(noteTitle).then(() => {
+            triggerHaptic(25);
+            window.__plannerLastCopied = { plain: `[[${noteTitle}]]`, blocks: [{ type: 'text', text: `[[${noteTitle}]]`, checked: false }], isPartialInline: true };
+            showToast(`Copied [[${noteTitle}]]`);
+          });
+        }));
+        if (allowCut) {
+          menu.appendChild(mkBtn('Cut', () => {
+            copyNoteLinkTokenToClipboard(noteTitle).then(() => {
+              triggerHaptic(25);
+              window.__plannerLastCopied = { plain: `[[${noteTitle}]]`, blocks: [{ type: 'text', text: `[[${noteTitle}]]`, checked: false }], isPartialInline: true };
+              const editorEl = chip.closest('.note-doc-editor');
+              if (chip.parentNode) chip.remove();
+              if (editorEl) {
+                editorEl.dispatchEvent(new Event('input', { bubbles: true }));
+              }
+              showToast(`Cut [[${noteTitle}]]`);
+            });
+          }));
+        }
+        document.body.appendChild(menu);
+        const cr = chip.getBoundingClientRect();
+        const mr = menu.getBoundingClientRect();
+        let left = Math.max(8, Math.min(window.innerWidth - mr.width - 8, cr.left));
+        let top = cr.top - mr.height - 8;
+        if (top < 8) top = Math.min(window.innerHeight - mr.height - 8, cr.bottom + 8);
+        menu.style.left = `${left}px`;
+        menu.style.top = `${top}px`;
+        setTimeout(() => {
+          const onOutside = (ev) => {
+            if (!menu.contains(ev.target)) {
+              hideNoteLinkChipMenu();
+              document.removeEventListener('pointerdown', onOutside, true);
+            }
+          };
+          document.addEventListener('pointerdown', onOutside, true);
+        }, 20);
+      }
+
+      function attachNoteLinkChipActions(chip, noteTitle, allowCut) {
+        let lpTimer = null;
+        let lpFired = false;
+        let sx = 0, sy = 0;
+        chip.addEventListener('touchstart', (e) => {
+          lpFired = false;
+          if (!e.touches || e.touches.length !== 1) return;
+          sx = e.touches[0].clientX;
+          sy = e.touches[0].clientY;
+          clearTimeout(lpTimer);
+          lpTimer = setTimeout(() => {
+            lpFired = true;
+            triggerHaptic(25);
+            showNoteLinkChipMenu(chip, noteTitle, allowCut);
+          }, 420);
+        }, { passive: true });
+        chip.addEventListener('touchmove', (e) => {
+          if (!lpTimer || !e.touches || e.touches.length !== 1) return;
+          if (Math.hypot(e.touches[0].clientX - sx, e.touches[0].clientY - sy) > 10) {
+            clearTimeout(lpTimer);
+            lpTimer = null;
+          }
+        }, { passive: true });
+        chip.addEventListener('touchend', () => {
+          clearTimeout(lpTimer);
+          lpTimer = null;
+        }, { passive: true });
+        chip.addEventListener('touchcancel', () => {
+          clearTimeout(lpTimer);
+          lpTimer = null;
+        }, { passive: true });
+        chip.addEventListener('contextmenu', (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          showNoteLinkChipMenu(chip, noteTitle, allowCut);
+        });
+        chip.addEventListener('click', (e) => {
+          if (lpFired) {
+            lpFired = false;
+            e.preventDefault();
+            e.stopPropagation();
+            return;
+          }
+          e.preventDefault();
+          e.stopPropagation();
+          openStandaloneNoteByTitle(noteTitle);
+        });
+      }
+
       function createEditableNoteLinkChip(noteTitle) {
         const chip = document.createElement('span');
         chip.className = 'note-link-chip';
@@ -5692,11 +5858,7 @@ Grouped item
           e.stopPropagation();
         });
         styleNoteLinkChip(chip, noteTitle);
-        chip.addEventListener('click', (e) => {
-          e.preventDefault();
-          e.stopPropagation();
-          openStandaloneNoteByTitle(noteTitle);
-        });
+        attachNoteLinkChipActions(chip, noteTitle, true);
         return chip;
       }
 
@@ -6423,6 +6585,8 @@ Grouped item
             }
           });
         }
+        // Always default arrow drop-down menus to closed when entering edit mode
+        applyToggleVisibilityInEditor(editorEl);
 
         const updateCurrentToolbarState = () => {
           const selLines = getSelectedDocLines(editorEl);
@@ -6492,7 +6656,7 @@ Grouped item
 
           // Single-line partial selection (mid-line substring): copy plain text only
           if (startLine && endLine && startLine === endLine) {
-            const fullText = (startLine.textContent || '').replace(/\u00a0/g, ' ');
+            const fullText = extractDocLineRawText(startLine);
             const sOff = getOffsetWithinLine(startLine, range.startContainer, range.startOffset);
             const eOff = getOffsetWithinLine(startLine, range.endContainer, range.endOffset);
             const selectedText = fullText.slice(sOff, eOff);
@@ -6512,7 +6676,7 @@ Grouped item
                 const ln = allLines[i];
                 const lt = ln.dataset.type || 'text';
                 if (i > sIdx && (lt === 'toggle' || lt === 'heading' || lt === 'divider')) break;
-                const txt = (lt === 'divider' || lt === 'toggle_end' || lt === 'group_end') ? '' : (ln.textContent || '').replace(/\u00a0/g, ' ');
+                const txt = (lt === 'divider' || lt === 'toggle_end' || lt === 'group_end') ? '' : extractDocLineRawText(ln);
                 const obj = { type: lt, text: txt, checked: ln.dataset.checked === 'true' };
                 if (lt === 'toggle') obj.collapsed = true;
                 tBlocks.push(obj);
@@ -6551,7 +6715,7 @@ Grouped item
             if (!range.intersectsNode(line)) return;
             const type = line.dataset.type || 'text';
             const checked = line.dataset.checked === 'true';
-            const fullText = (line.textContent || '').replace(/\u00a0/g, ' ');
+            const fullText = extractDocLineRawText(line);
             if (type === 'divider' || type === 'toggle_end' || type === 'group_end') {
               selectedBlocks.push({ type, text: '', checked: false });
               return;
@@ -6623,7 +6787,7 @@ Grouped item
             const anchorLine = sel && sel.anchorNode ? getLineElFromNode(editorEl, sel.anchorNode) : null;
             if (anchorLine) {
               const at = anchorLine.dataset.type || 'text';
-              const ax = (at === 'divider' || at === 'toggle_end' || at === 'group_end') ? '' : (anchorLine.textContent || '').replace(/\u00a0/g, ' ');
+              const ax = (at === 'divider' || at === 'toggle_end' || at === 'group_end') ? '' : extractDocLineRawText(anchorLine);
               if (at === 'divider') {
                 payload = { plain: '---', blocks: [{ type: 'divider', text: '', checked: false }], isPartialInline: false };
               } else if (at === 'toggle' || at === 'checkbox' || at === 'bullet' || at === 'heading' || /\[\[[^\]]+\]\]/.test(ax)) {
@@ -6988,17 +7152,96 @@ Grouped item
           }
         });
 
+        let cbEditStartTs = 0;
+        let cbEditStartX = 0;
+        let cbEditStartY = 0;
+        let cbEditMoved = false;
+        let cbEditTargetLine = null;
+        let cbEditLastFireTs = 0;
+        const toggleEditorCheckboxLine = (cbLine) => {
+          if (!cbLine) return;
+          const nextChecked = cbLine.dataset.checked !== 'true';
+          const gid = cbLine.dataset.groupId || '';
+          if (gid) {
+            editorEl.querySelectorAll('.doc-line').forEach(ln => {
+              if (ln.dataset.type !== 'divider' && ln.dataset.type !== 'group_end' && ln.dataset.groupId === gid) {
+                ln.dataset.checked = nextChecked ? 'true' : 'false';
+              }
+            });
+          } else {
+            cbLine.dataset.checked = nextChecked ? 'true' : 'false';
+          }
+          triggerHaptic(25);
+          serializeDocEditorIntoBlocks(editorEl, blocks, scope);
+          recordUndoPoint();
+          saveState();
+        };
+        editorEl.addEventListener('touchstart', (e) => {
+          cbEditTargetLine = null;
+          cbEditStartTs = 0;
+          cbEditMoved = false;
+          if (!e.touches || e.touches.length !== 1) return;
+          const cbLine = e.target && e.target.closest ? e.target.closest('.doc-line[data-type="checkbox"]') : null;
+          if (!cbLine) return;
+          const r = cbLine.getBoundingClientRect();
+          if (e.touches[0].clientX - r.left <= 30) {
+            cbEditTargetLine = cbLine;
+            cbEditStartX = e.touches[0].clientX;
+            cbEditStartY = e.touches[0].clientY;
+            cbEditStartTs = Date.now();
+          }
+        }, { passive: true });
+        editorEl.addEventListener('touchmove', (e) => {
+          if (!cbEditStartTs || !e.touches || e.touches.length !== 1) return;
+          if (Math.hypot(e.touches[0].clientX - cbEditStartX, e.touches[0].clientY - cbEditStartY) > 8) {
+            cbEditMoved = true;
+          }
+        }, { passive: true });
+        editorEl.addEventListener('touchend', (e) => {
+          if (!cbEditTargetLine || !cbEditStartTs) return;
+          const heldMs = Date.now() - cbEditStartTs;
+          const targetLine = cbEditTargetLine;
+          const validHold = !cbEditMoved && heldMs >= 25;
+          cbEditTargetLine = null;
+          cbEditStartTs = 0;
+          if (!validHold) return;
+          if (Date.now() - cbEditLastFireTs < 300) { e.preventDefault(); return; }
+          cbEditLastFireTs = Date.now();
+          e.preventDefault();
+          e.stopPropagation();
+          toggleEditorCheckboxLine(targetLine);
+        }, { passive: false });
+        editorEl.addEventListener('touchcancel', () => {
+          cbEditTargetLine = null;
+          cbEditStartTs = 0;
+          cbEditMoved = false;
+        }, { passive: true });
         editorEl.addEventListener('pointerdown', (e) => {
           const tLine = e.target && e.target.closest ? e.target.closest('.doc-line[data-type="toggle"]') : null;
-          if (!tLine) return;
-          const r = tLine.getBoundingClientRect();
-          if (e.clientX - r.left <= 28) {
-            e.preventDefault();
-            e.stopPropagation();
-            tLine.dataset.collapsed = tLine.dataset.collapsed === 'true' ? 'false' : 'true';
-            applyToggleVisibilityInEditor(editorEl);
-            serializeDocEditorIntoBlocks(editorEl, blocks, scope);
-            saveState();
+          if (tLine) {
+            const r = tLine.getBoundingClientRect();
+            if (e.clientX - r.left <= 28) {
+              e.preventDefault();
+              e.stopPropagation();
+              tLine.dataset.collapsed = tLine.dataset.collapsed === 'true' ? 'false' : 'true';
+              applyToggleVisibilityInEditor(editorEl);
+              serializeDocEditorIntoBlocks(editorEl, blocks, scope);
+              saveState();
+            }
+            return;
+          }
+          if (e.pointerType === 'mouse') {
+            const cbLine = e.target && e.target.closest ? e.target.closest('.doc-line[data-type="checkbox"]') : null;
+            if (cbLine) {
+              const r = cbLine.getBoundingClientRect();
+              if (e.clientX - r.left <= 30) {
+                e.preventDefault();
+                e.stopPropagation();
+                if (Date.now() - cbEditLastFireTs < 250) return;
+                cbEditLastFireTs = Date.now();
+                toggleEditorCheckboxLine(cbLine);
+              }
+            }
           }
         });
 
@@ -7357,11 +7600,11 @@ Grouped item
       }
 
       // Click outside note finishes & saves editing (ignoring clicks on the Undo/Redo bar!)
-      function triggerHaptic(ms = 45) {
+      function triggerHaptic(ms = 25) {
         try {
           if (state.settings && state.settings.hapticFeedback === false) return;
           if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
-            navigator.vibrate([Math.max(40, ms || 45)]);
+            navigator.vibrate([Math.max(10, ms || 25)]);
           }
         } catch (err) {}
       }
@@ -7397,7 +7640,7 @@ Grouped item
           }
           if (Date.now() - lastFireTs < 300) { e.preventDefault(); return; }
           lastFireTs = Date.now();
-          triggerHaptic(45);
+          triggerHaptic(25);
           e.preventDefault();
           e.stopPropagation();
           onToggle(e);
@@ -7407,7 +7650,7 @@ Grouped item
           e.stopPropagation();
           if (Date.now() - lastFireTs < 350) return;
           lastFireTs = Date.now();
-          triggerHaptic(45);
+          triggerHaptic(25);
           onToggle(e);
         });
       }
@@ -7743,10 +7986,7 @@ Grouped item
           chip.dataset.noteLink = noteTitle;
           chip.innerHTML = '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg><span>' + escapeHtml(noteTitle) + '</span>';
           styleNoteLinkChip(chip, noteTitle);
-          chip.addEventListener('click', (e) => {
-            e.stopPropagation();
-            openStandaloneNoteByTitle(noteTitle);
-          });
+          attachNoteLinkChipActions(chip, noteTitle, false);
           el.appendChild(chip);
           lastIdx = regex.lastIndex;
         }
@@ -9007,7 +9247,12 @@ Grouped item
 
       function syncAutoStandaloneTitle(note) {
         if (!note) return false;
+        // Never overwrite a manually typed note name (including legacy notes without _autoTitle)
         if (note._autoTitle === false) return false;
+        if (note._autoTitle !== true && (note.title || '').trim()) {
+          note._autoTitle = false;
+          return false;
+        }
         const nextAuto = getStandaloneFirstLineTitle(note);
         if ((note.title || '') !== nextAuto) {
           note.title = nextAuto;
@@ -11674,7 +11919,24 @@ Grouped item
           wrap.innerHTML = '<p class="text-[11px] text-mut text-center py-2.5">Trash is empty.</p>';
           return;
         }
-        items.forEach((entry, idx) => {
+        const trashSearchEl = document.getElementById('recently-deleted-search-input');
+        const trashQuery = (trashSearchEl ? trashSearchEl.value : '').trim().toLowerCase();
+        const filteredTrash = items
+          .map((entry, idx) => ({ entry, idx }))
+          .filter(({ entry }) => {
+            if (!trashQuery) return true;
+            const n = entry.note || {};
+            const titleStr = ((n.title || '').trim() || (typeof getStandaloneFirstLineTitle === 'function' ? getStandaloneFirstLineTitle(n) : '') || (n.kind === 'checklist' ? 'Untitled Checklist' : 'Untitled Note')).toLowerCase();
+            const groupStr = String(n.group || '').toLowerCase();
+            const kindStr = n.kind === 'checklist' ? 'checklist' : 'note';
+            const bodyStr = Array.isArray(n.blocks) ? n.blocks.map(b => (b && b.text) || '').join(' ').toLowerCase() : '';
+            return titleStr.includes(trashQuery) || groupStr.includes(trashQuery) || kindStr.includes(trashQuery) || bodyStr.includes(trashQuery);
+          });
+        if (filteredTrash.length === 0) {
+          wrap.innerHTML = '<p class="text-[11px] text-mut text-center py-2.5">No matching deleted notes.</p>';
+          return;
+        }
+        filteredTrash.forEach(({ entry, idx }) => {
           const n = entry.note;
           const delMs = entry.deletedAt ? new Date(entry.deletedAt).getTime() : Date.now();
           const daysLeft = Math.max(1, 30 - Math.floor((Date.now() - delMs) / (24 * 60 * 60 * 1000)));
@@ -11834,7 +12096,32 @@ Grouped item
           return;
         }
 
-        keys.forEach(k => {
+        const backupSearchEl = document.getElementById('daily-backups-search-input');
+        const backupQuery = (backupSearchEl ? backupSearchEl.value : '').trim().toLowerCase();
+        const filteredKeys = keys.filter(k => {
+          if (!backupQuery) return true;
+          const entry = vault[k] || {};
+          const d = fromDateKey(k);
+          const dateLabel = `${MONTH_SHORT[d.getMonth()]} ${d.getDate()}, ${d.getFullYear()}`.toLowerCase();
+          const savedTime = entry.savedAt ? new Date(entry.savedAt).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }).toLowerCase() : '';
+          const summaryStr = String(entry.summary || '').toLowerCase();
+          let titlesStr = '';
+          if (entry.data) {
+            if (Array.isArray(entry.data.standaloneNotes)) {
+              titlesStr += ' ' + entry.data.standaloneNotes.map(n => (n && n.title) || '').join(' ').toLowerCase();
+            }
+            if (Array.isArray(entry.data.eventItems)) {
+              titlesStr += ' ' + entry.data.eventItems.map(ev => (ev && ev.title) || '').join(' ').toLowerCase();
+            }
+          }
+          return k.toLowerCase().includes(backupQuery) || dateLabel.includes(backupQuery) || savedTime.includes(backupQuery) || summaryStr.includes(backupQuery) || titlesStr.includes(backupQuery);
+        });
+        if (filteredKeys.length === 0) {
+          listEl.innerHTML = '<p class="text-[11px] text-mut text-center py-3">No matching daily backups.</p>';
+          return;
+        }
+
+        filteredKeys.forEach(k => {
           const entry = vault[k];
           const d = fromDateKey(k);
           const row = document.createElement('div');
@@ -14379,6 +14666,47 @@ Grouped item
         if (chev) chev.innerHTML = opening ? '<path d="m6 9 6 6 6-6"></path>' : '<path d="m9 18 6-6-6-6"></path>';
         renderRecentlyDeletedList();
       });
+      const btnSearchDailyBackups = document.getElementById('btn-search-daily-backups');
+      const dailyBackupsSearchWrap = document.getElementById('daily-backups-search-wrap');
+      const dailyBackupsSearchInput = document.getElementById('daily-backups-search-input');
+      if (btnSearchDailyBackups && dailyBackupsSearchWrap && dailyBackupsSearchInput) {
+        btnSearchDailyBackups.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const willShow = dailyBackupsSearchWrap.classList.contains('hidden');
+          dailyBackupsSearchWrap.classList.toggle('hidden', !willShow);
+          if (willShow) {
+            setTimeout(() => dailyBackupsSearchInput.focus(), 40);
+          } else {
+            dailyBackupsSearchInput.value = '';
+            renderBackupModal();
+          }
+        });
+        dailyBackupsSearchInput.addEventListener('input', () => renderBackupModal());
+      }
+      const btnSearchTrash = document.getElementById('btn-search-recently-deleted');
+      const trashSearchWrap = document.getElementById('recently-deleted-search-wrap');
+      const trashSearchInput = document.getElementById('recently-deleted-search-input');
+      if (btnSearchTrash && trashSearchWrap && trashSearchInput) {
+        btnSearchTrash.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const trashOuter = document.getElementById('recently-deleted-wrap');
+          const chev = document.getElementById('trash-chevron');
+          if (trashOuter && trashOuter.classList.contains('hidden')) {
+            trashOuter.classList.remove('hidden');
+            if (chev) chev.innerHTML = '<path d="m6 9 6 6 6-6"></path>';
+          }
+          const willShow = trashSearchWrap.classList.contains('hidden');
+          trashSearchWrap.classList.toggle('hidden', !willShow);
+          if (willShow) {
+            renderRecentlyDeletedList();
+            setTimeout(() => trashSearchInput.focus(), 40);
+          } else {
+            trashSearchInput.value = '';
+            renderRecentlyDeletedList();
+          }
+        });
+        trashSearchInput.addEventListener('input', () => renderRecentlyDeletedList());
+      }
       const saTintBtns = document.getElementById('sa-note-tint-btns');
       if (saTintBtns) {
         saTintBtns.querySelectorAll('button[data-sa-tint]').forEach(btn => {
