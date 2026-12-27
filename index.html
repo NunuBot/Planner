@@ -2359,7 +2359,7 @@ Grouped item
       </div>
 
       <div class="flex items-center justify-between pt-3 border-t border-theme">
-        <span id="app-version-badge" class="text-xs font-semibold text-mut select-none">Version v2.75</span>
+        <span id="app-version-badge" class="text-xs font-semibold text-mut select-none">Version v2.76</span>
         <button data-close-modal="modal-settings" type="button" class="btn-accent px-4 py-2 rounded-xl text-xs font-semibold">Done</button>
       </div>
     </div>
@@ -16547,64 +16547,63 @@ Grouped item
         if (document.visibilityState === 'hidden') persistLastSessionNow();
       });
 
-      // v2.75: JS Scroll Velocity Governor — tames Chrome Android's runaway edge auto-scroll during text selection
-      // Normal finger scrolling/flinging is untouched; only active selection/drag auto-scroll is clamped to steady speed.
+      // v2.76: OS-Handle-Aware Scroll Velocity Governor for Chrome Android
+      // Native Android selection handles live in an OS overlay (touchstart never fires in JS),
+      // so we trigger directly on selectionchange + non-collapsed selection and disable scroll anchoring.
       (function initSelectionScrollDamper() {
-        const MAX_EDGE_STEP_PX = 10;
-        let isTouchActive = false;
+        const MAX_PX_PER_16MS = 4;
+        const SEL_ACTIVE_WINDOW_MS = 450;
         let lastSelectionChangeTs = 0;
         let lastGovernedY = window.scrollY || 0;
         let lastGovernTs = 0;
         let clamping = false;
-        let touchInNoteArea = false;
+        let anchorTimer = null;
 
-        document.addEventListener('touchstart', (e) => {
-          isTouchActive = true;
-          lastGovernedY = window.scrollY || 0;
-          lastGovernTs = Date.now();
-          const t = e.target;
-          touchInNoteArea = !!(t && t.closest && t.closest('#notepad-blocks, #standalone-blocks, #range-select-highlight-layer'));
-        }, { capture: true, passive: true });
-
-        ['touchend', 'touchcancel', 'pointerup', 'pointercancel'].forEach(ev => {
-          document.addEventListener(ev, () => {
-            isTouchActive = false;
-            touchInNoteArea = false;
-          }, { capture: true, passive: true });
-        });
+        function setOverflowAnchorDisabled(off) {
+          const val = off ? 'none' : '';
+          document.documentElement.style.overflowAnchor = val;
+          document.body.style.overflowAnchor = val;
+          ['notepad-blocks', 'standalone-blocks'].forEach(id => {
+            const el = document.getElementById(id);
+            if (el) el.style.overflowAnchor = val;
+          });
+        }
 
         document.addEventListener('selectionchange', () => {
-          lastSelectionChangeTs = Date.now();
+          const sel = window.getSelection ? window.getSelection() : null;
+          if (sel && !sel.isCollapsed && sel.rangeCount > 0) {
+            lastSelectionChangeTs = Date.now();
+            setOverflowAnchorDisabled(true);
+            clearTimeout(anchorTimer);
+            anchorTimer = setTimeout(() => setOverflowAnchorDisabled(false), 600);
+          }
         }, { passive: true });
 
         window.addEventListener('scroll', () => {
           if (clamping) return;
           const now = Date.now();
           const curY = window.scrollY || document.documentElement.scrollTop || 0;
-
           const sel = window.getSelection ? window.getSelection() : null;
           const hasNativeSelection = !!(sel && !sel.isCollapsed && sel.rangeCount > 0);
-          const recentSelChange = (now - lastSelectionChangeTs) < 280;
           const customSelecting = (typeof isRangeSelectActive === 'function' && isRangeSelectActive());
+          const activelySelecting =
+            (hasNativeSelection && (now - lastSelectionChangeTs) < SEL_ACTIVE_WINDOW_MS) ||
+            customSelecting;
 
-          // Only dampen when actively dragging a selection handle / native edge auto-scroll inside notes
-          const shouldClamp =
-            (isTouchActive && hasNativeSelection && (recentSelChange || touchInNoteArea)) ||
-            (isTouchActive && customSelecting && touchInNoteArea);
-
-          if (!shouldClamp) {
+          if (!activelySelecting) {
             lastGovernedY = curY;
             lastGovernTs = now;
             return;
           }
 
-          const dt = Math.max(8, Math.min(40, now - lastGovernTs));
-          const maxStep = Math.round(MAX_EDGE_STEP_PX * (dt / 16));
+          const dt = Math.max(8, Math.min(34, now - lastGovernTs));
+          const maxStep = Math.max(2, Math.round(MAX_PX_PER_16MS * (dt / 16)));
           const dy = curY - lastGovernedY;
 
           if (Math.abs(dy) > maxStep) {
             const targetY = Math.max(0, lastGovernedY + Math.sign(dy) * maxStep);
             clamping = true;
+            document.documentElement.style.scrollBehavior = 'auto';
             try {
               window.scrollTo({ left: window.scrollX, top: targetY, behavior: 'instant' });
             } catch (err) {
@@ -16612,7 +16611,10 @@ Grouped item
             }
             lastGovernedY = targetY;
             lastGovernTs = now;
-            requestAnimationFrame(() => { clamping = false; });
+            requestAnimationFrame(() => {
+              clamping = false;
+              document.documentElement.style.scrollBehavior = '';
+            });
           } else {
             lastGovernedY = curY;
             lastGovernTs = now;
