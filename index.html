@@ -1794,7 +1794,7 @@
         <div id="search-color-grid" class="flex items-center gap-1.5 flex-wrap"><button type="button" class="px-2 py-1 rounded-lg text-[11px] font-semibold transition btn-accent">All Colors</button><button type="button" title="Blush" aria-label="Blush" class="w-6 h-6 rounded-full flex items-center justify-center transition-transform active:scale-95" style="background: rgb(255, 136, 192); box-shadow: rgba(255, 255, 255, 0.22) 0px 0px 0px 1px inset;"></button><button type="button" title="Rose" aria-label="Rose" class="w-6 h-6 rounded-full flex items-center justify-center transition-transform active:scale-95" style="background: rgb(255, 56, 71); box-shadow: rgba(255, 255, 255, 0.22) 0px 0px 0px 1px inset;"></button><button type="button" title="Peach" aria-label="Peach" class="w-6 h-6 rounded-full flex items-center justify-center transition-transform active:scale-95" style="background: rgb(255, 122, 72); box-shadow: rgba(255, 255, 255, 0.22) 0px 0px 0px 1px inset;"></button><button type="button" title="Lemon" aria-label="Lemon" class="w-6 h-6 rounded-full flex items-center justify-center transition-transform active:scale-95" style="background: rgb(255, 214, 1); box-shadow: rgba(255, 255, 255, 0.22) 0px 0px 0px 1px inset;"></button><button type="button" title="Ocean" aria-label="Ocean" class="w-6 h-6 rounded-full flex items-center justify-center transition-transform active:scale-95" style="background: rgb(0, 116, 144); box-shadow: rgba(255, 255, 255, 0.22) 0px 0px 0px 1px inset;"></button><button type="button" title="Sky" aria-label="Sky" class="w-6 h-6 rounded-full flex items-center justify-center transition-transform active:scale-95" style="background: rgb(94, 171, 255); box-shadow: rgba(255, 255, 255, 0.22) 0px 0px 0px 1px inset;"></button><button type="button" title="Periwinkle" aria-label="Periwinkle" class="w-6 h-6 rounded-full flex items-center justify-center transition-transform active:scale-95" style="background: rgb(104, 97, 211); box-shadow: rgba(255, 255, 255, 0.22) 0px 0px 0px 1px inset;"></button><button type="button" title="Lavender" aria-label="Lavender" class="w-6 h-6 rounded-full flex items-center justify-center transition-transform active:scale-95" style="background: rgb(181, 108, 255); box-shadow: rgba(255, 255, 255, 0.22) 0px 0px 0px 1px inset;"></button><button type="button" title="Lilac" aria-label="Lilac" class="w-6 h-6 rounded-full flex items-center justify-center transition-transform active:scale-95" style="background: rgb(244, 128, 255); box-shadow: rgba(255, 255, 255, 0.22) 0px 0px 0px 1px inset;"></button><button type="button" title="Snow" aria-label="Snow" class="w-6 h-6 rounded-full flex items-center justify-center transition-transform active:scale-95" style="background: rgb(255, 255, 255); box-shadow: rgba(255, 255, 255, 0.22) 0px 0px 0px 1px inset;"></button><button type="button" title="Storm" aria-label="Storm" class="w-6 h-6 rounded-full flex items-center justify-center transition-transform active:scale-95" style="background: rgb(126, 126, 126); box-shadow: rgba(255, 255, 255, 0.22) 0px 0px 0px 1px inset;"></button><button type="button" title="Shadow" aria-label="Shadow" class="w-6 h-6 rounded-full flex items-center justify-center transition-transform active:scale-95" style="background: rgb(15, 15, 15); box-shadow: rgba(255, 255, 255, 0.22) 0px 0px 0px 1px inset;"></button></div>
       </div>
       <div class="tutorial-hint px-4 py-1.5 border-b border-theme subtle-bg text-[11px] text-mut leading-snug">
-        Search across daily notes, events, and notes · Tap any result to jump right to it and highlight the match
+        Search across planner, events, and notes · Tap any result to jump right to it and highlight the match
       </div>
       <div id="global-search-results" class="p-3 space-y-2 overflow-y-auto flex-1 min-h-0 max-h-[60vh]" style="min-height: 200px; max-height: 60vh; -webkit-overflow-scrolling: touch; overscroll-behavior: contain;"></div>
     </div>
@@ -2425,7 +2425,7 @@ Grouped item
       </div>
 
       <div class="flex items-center justify-between pt-3 border-t border-theme">
-        <span id="app-version-badge" class="text-xs font-semibold text-mut select-none">Version v2.91</span>
+        <span id="app-version-badge" class="text-xs font-semibold text-mut select-none">Version v2.92</span>
         <button data-close-modal="modal-settings" type="button" class="btn-accent px-4 py-2 rounded-xl text-xs font-semibold">Done</button>
       </div>
     </div>
@@ -11200,6 +11200,106 @@ Grouped item
         resultsEl.onscroll = null;
 
         if (!q && globalSearchColorFilter === 'all') {
+          if (globalSearchScope === 'daily') {
+            const todayKey = toDateKey(new Date());
+            const keys = Object.keys(state.notes || {}).filter(dk => {
+              const blks = state.notes[dk] || [];
+              return blks.some(b => b && (b.text || '').trim().length > 0);
+            });
+            keys.sort((a, b) => {
+              const ga = a >= todayKey ? 0 : 1;
+              const gb = b >= todayKey ? 0 : 1;
+              if (ga !== gb) return ga - gb;
+              return ga === 0 ? a.localeCompare(b) : b.localeCompare(a);
+            });
+            if (keys.length === 0) {
+              resultsEl.innerHTML = '<p class="text-xs text-mut text-center py-10">No planner entries yet.</p>';
+              return;
+            }
+            keys.forEach(dateKey => {
+              const d = fromDateKey(dateKey);
+              const firstTxt = ((state.notes[dateKey] || []).find(b => b && (b.text || '').trim()) || {}).text || '';
+              const btn = document.createElement('button');
+              btn.type = 'button';
+              btn.className = 'w-full text-left p-3 rounded-xl border border-theme subtle-bg hover:opacity-90 transition space-y-1';
+              const top = document.createElement('div');
+              top.className = 'flex items-center justify-between gap-2';
+              const tEl = document.createElement('span');
+              tEl.className = 'text-xs font-bold text-main truncate';
+              tEl.textContent = `${DAY_SHORT[d.getDay()]}, ${MONTH_SHORT[d.getMonth()]} ${d.getDate()}, ${d.getFullYear()}`;
+              const bEl = document.createElement('span');
+              bEl.className = 'text-[10px] font-semibold px-2 py-0.5 rounded-full shrink-0';
+              bEl.style.background = 'var(--bg-surface)';
+              bEl.style.color = 'var(--text-secondary)';
+              bEl.textContent = 'Planner';
+              top.appendChild(tEl);
+              top.appendChild(bEl);
+              btn.appendChild(top);
+              if (firstTxt) {
+                const sn = document.createElement('p');
+                sn.className = 'text-[11px] text-sec truncate';
+                sn.textContent = firstTxt;
+                btn.appendChild(sn);
+              }
+              btn.addEventListener('click', () => {
+                state.activeView = 'calendar';
+                state.selectedDate = dateKey;
+                state.viewYear = d.getFullYear();
+                state.viewMonth = d.getMonth();
+                isEditingDailyNote = false;
+                closeModal('modal-search');
+                saveState();
+                renderAll();
+              });
+              resultsEl.appendChild(btn);
+            });
+            return;
+          }
+          if (globalSearchScope === 'notepads') {
+            const notesSorted = (state.standaloneNotes || []).slice().sort((a, b) => {
+              const ma = Date.parse((a && (a.updatedAt || a.createdAt)) || '') || 0;
+              const mb = Date.parse((b && (b.updatedAt || b.createdAt)) || '') || 0;
+              return mb - ma;
+            });
+            if (notesSorted.length === 0) {
+              resultsEl.innerHTML = '<p class="text-xs text-mut text-center py-10">No notes yet.</p>';
+              return;
+            }
+            notesSorted.forEach(n => {
+              const btn = document.createElement('button');
+              btn.type = 'button';
+              btn.className = 'w-full text-left p-3 rounded-xl border border-theme subtle-bg hover:opacity-90 transition space-y-1';
+              const top = document.createElement('div');
+              top.className = 'flex items-center justify-between gap-2';
+              const tEl = document.createElement('span');
+              tEl.className = 'text-xs font-bold text-main truncate';
+              tEl.textContent = (n.title || '').trim() || (n.kind === 'checklist' ? 'Untitled Checklist' : 'Untitled Note');
+              const bEl = document.createElement('span');
+              const col = getColorHex(n.color);
+              bEl.className = 'text-[10px] font-semibold px-2 py-0.5 rounded-full shrink-0';
+              bEl.style.background = col ? col + '24' : 'var(--bg-surface)';
+              bEl.style.color = col || 'var(--text-secondary)';
+              bEl.textContent = `${n.kind === 'checklist' ? 'Checklist' : 'Note'} · ${(n.group || 'Ungrouped')}`;
+              top.appendChild(tEl);
+              top.appendChild(bEl);
+              btn.appendChild(top);
+              const sn = document.createElement('p');
+              sn.className = 'text-[11px] text-sec truncate';
+              sn.textContent = `${(n.blocks || []).length} items`;
+              btn.appendChild(sn);
+              btn.addEventListener('click', () => {
+                state.activeView = 'notepads';
+                state.selectedStandaloneId = n.id;
+                mobileNotepadsPane = 'editor';
+                isEditingStandalone = false;
+                closeModal('modal-search');
+                saveState();
+                renderAll();
+              });
+              resultsEl.appendChild(btn);
+            });
+            return;
+          }
           return;
         }
 
@@ -11215,7 +11315,7 @@ Grouped item
                 matches.push({
                   sortDate: dateKey,
                   sortGroup: dateKey >= todayKey ? 0 : 2,
-                  kind: 'Daily Note',
+                  kind: 'Planner',
                   title: `${DAY_SHORT[d.getDay()]}, ${MONTH_SHORT[d.getMonth()]} ${d.getDate()}, ${d.getFullYear()}`,
                   snippet: buildContextSnippet(b.text, q, 4),
                   color: null,
@@ -11281,7 +11381,8 @@ Grouped item
             const blockHits = q ? (n.blocks || []).filter(b => b.text && b.text.toLowerCase().includes(qLower)) : [];
             if (titleHit || blockHits.length > 0) {
               matches.push({
-                sortDate: (n.updatedAt || '').slice(0, 10) || '0000-00-00',
+                sortDate: n.updatedAt || n.createdAt || '',
+                sortMs: Date.parse(n.updatedAt || n.createdAt || '') || 0,
                 sortGroup: 1,
                 kind: `${n.kind === 'checklist' ? 'Checklist' : 'Note'} · ${(n.group || 'Ungrouped')}`,
                 title: (n.title || '').trim() || (n.kind === 'checklist' ? 'Untitled Checklist' : 'Untitled Note'),
@@ -11308,8 +11409,9 @@ Grouped item
 
         matches.sort((a, b) => {
           if (a.sortGroup !== b.sortGroup) return a.sortGroup - b.sortGroup;
-          if (a.sortGroup === 0) return a.sortDate.localeCompare(b.sortDate); // Soonest upcoming first!
-          return b.sortDate.localeCompare(a.sortDate); // Most recent past / notes
+          if (a.sortGroup === 0) return a.sortDate.localeCompare(b.sortDate); // Soonest upcoming first (Planner & Events)
+          if (a.sortGroup === 1) return (b.sortMs || 0) - (a.sortMs || 0); // Last edited first (Notes)
+          return b.sortDate.localeCompare(a.sortDate); // Most recent past first
         });
 
         if (matches.length === 0) {
