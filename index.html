@@ -2193,6 +2193,16 @@ Grouped item
         </div>
         <div class="flex items-center justify-between pt-2 border-t border-theme">
           <div>
+            <p class="text-xs font-semibold text-main">Selector Haptics</p>
+            <p class="text-[11px] text-mut">Vibrate on linger, double-tap &amp; selector actions</p>
+          </div>
+          <div class="flex items-center gap-1 subtle-bg p-1 rounded-xl border border-theme shrink-0">
+            <button id="btn-selector-haptics-off" type="button" class="px-2.5 py-1 rounded-lg text-xs font-semibold text-sec">Off</button>
+            <button id="btn-selector-haptics-on" type="button" class="px-2.5 py-1 rounded-lg text-xs font-semibold btn-accent">On</button>
+          </div>
+        </div>
+        <div class="flex items-center justify-between pt-2 border-t border-theme">
+          <div>
             <p class="text-xs font-semibold text-main">Native Text Menu</p>
             <p class="text-[11px] text-mut">Hide Chrome copy/paste popup &amp; native highlight in notes</p>
           </div>
@@ -2337,7 +2347,7 @@ Grouped item
       </div>
 
       <div class="flex items-center justify-between pt-3 border-t border-theme">
-        <span id="app-version-badge" class="text-xs font-semibold text-mut select-none">Version v2.64</span>
+        <span id="app-version-badge" class="text-xs font-semibold text-mut select-none">Version v2.66</span>
         <button data-close-modal="modal-settings" type="button" class="btn-accent px-4 py-2 rounded-xl text-xs font-semibold">Done</button>
       </div>
     </div>
@@ -2474,8 +2484,13 @@ Grouped item
 
   <!-- Character Range Selector Overlay & Floating Bar -->
   <div id="range-select-highlight-layer" class="fixed inset-0 pointer-events-none z-[45] hidden" aria-hidden="true"></div>
-  <div id="range-select-bar" class="fixed bottom-20 left-1/2 -translate-x-1/2 z-[76] surface rounded-full px-2.5 py-1.5 shadow-2xl border border-theme flex items-center gap-1.5 max-w-[95vw] hidden" style="bottom: 122px;">
-    <button id="btn-range-copy" type="button" class="btn-soft px-3 py-1 rounded-full text-xs font-semibold">Copy</button>
+  <div id="range-select-bar" class="fixed bottom-20 left-1/2 -translate-x-1/2 z-[76] surface rounded-full px-2 py-1.5 shadow-2xl border border-theme flex items-center gap-1 max-w-[96vw] overflow-x-auto hidden" style="bottom: 122px;">
+    <div class="flex items-center gap-0.5 pr-1.5 mr-0.5 border-r border-theme shrink-0" role="group" aria-label="Selection mode">
+      <button id="btn-range-mode-char" type="button" class="px-2 py-1 rounded-full text-[11px] font-bold btn-soft" title="Character mode" aria-label="Character mode">W</button>
+      <button id="btn-range-mode-word" type="button" class="px-2 py-1 rounded-full text-[11px] font-semibold btn-accent" title="Word mode" aria-label="Word mode">Word</button>
+      <button id="btn-range-mode-group" type="button" class="px-2 py-1 rounded-full text-[11px] font-semibold btn-soft" title="Group mode" aria-label="Group mode">Group</button>
+    </div>
+    <button id="btn-range-copy" type="button" class="btn-soft px-2.5 py-1 rounded-full text-xs font-semibold shrink-0">Copy</button>
     <button id="btn-range-cut" type="button" class="btn-accent px-3 py-1 rounded-full text-xs font-semibold">Cut</button>
     <button id="btn-range-paste" type="button" class="btn-soft px-3 py-1 rounded-full text-xs font-semibold">Paste</button>
     <button id="btn-range-delete" type="button" class="btn-ghost p-1.5 rounded-full text-red-400 inline-flex items-center justify-center" aria-label="Delete" title="Delete selection">
@@ -3803,24 +3818,46 @@ Grouped item
         return depth;
       }
 
+      function isAtAppExitState() {
+        if (!state || state.activeView !== 'calendar') return false;
+        if (getTopOpenModalId()) return false;
+        if (isCalJumpPopoverOpen() || isChecklistMenuOpen() || isNewStandaloneMenuOpen() || isColorPopoverOpen()) return false;
+        if (typeof isNoteFindBarOpen === 'function' && isNoteFindBarOpen()) return false;
+        if (typeof isRangeSelectActive === 'function' && isRangeSelectActive()) return false;
+        if (calendarColorFilter !== 'all') return false;
+        if (getKeyboardOverlayState().open && hasFocusedTextField()) return false;
+        if (isEditingDailyNote || isEditingStandalone || window.__plannerTitleEditActive) return false;
+        const curY = Math.max(window.scrollY || 0, document.documentElement.scrollTop || 0, document.body.scrollTop || 0);
+        if (curY > 8) return false;
+        return true;
+      }
+
+      // Chrome Android marks history entries pushed in loops or without a user gesture as skippable.
+      // Always keep a single real guard entry armed whenever we are NOT at the exit state.
+      let __plannerLastGestureTs = 0;
+      ['pointerdown', 'touchstart', 'keydown'].forEach(ev => {
+        document.addEventListener(ev, () => { __plannerLastGestureTs = Date.now(); }, { capture: true, passive: true });
+      });
+
       function syncAppBackGuard(allowPopToZero) {
-        const desired = getDesiredBackGuardDepth();
-        if (desired > appBackGuardDepth) {
-          const toPush = desired - appBackGuardDepth;
-          for (let i = 0; i < toPush; i++) {
-            appBackGuardDepth += 1;
+        const shouldGuard = !isAtAppExitState();
+        const curState = history.state || {};
+        if (shouldGuard) {
+          // Ensure the current history entry is a guard so Back fires popstate instead of closing the app.
+          // Only push one entry at a time (never a loop) so Chrome Android does not mark entries skippable.
+          if (!curState.plannerBackGuard) {
             try {
-              history.pushState({ plannerBackGuard: true, depth: appBackGuardDepth }, '');
+              history.pushState({ plannerBackGuard: true, ts: Date.now() }, '');
+              appBackGuardDepth = 1;
             } catch (e) {}
+          } else {
+            appBackGuardDepth = Math.max(1, appBackGuardDepth);
           }
-        } else if (desired === 0 && appBackGuardDepth > 0 && allowPopToZero) {
-          const steps = appBackGuardDepth;
+        } else if (allowPopToZero && curState.plannerBackGuard) {
           appBackGuardDepth = 0;
           try {
-            if (history.state && history.state.plannerBackGuard) {
-              suppressNextPopstate = true;
-              history.go(-steps);
-            }
+            suppressNextPopstate = true;
+            history.back();
           } catch (e) {
             suppressNextPopstate = false;
           }
@@ -3832,7 +3869,17 @@ Grouped item
           suppressNextPopstate = false;
           return;
         }
-        appBackGuardDepth = Math.max(0, appBackGuardDepth - 1);
+        appBackGuardDepth = 0;
+        const _ensureNextBackGuarded = () => {
+          if (!isAtAppExitState()) {
+            try {
+              if (!history.state || !history.state.plannerBackGuard) {
+                history.pushState({ plannerBackGuard: true, ts: Date.now() }, '');
+                appBackGuardDepth = 1;
+              }
+            } catch (e) {}
+          }
+        };
 
         // 1a. Always close the selector menu (#range-select-bar) first, even when a modal (e.g. Templates) is open
         if (typeof isRangeSelectActive === 'function' && isRangeSelectActive()) {
@@ -4052,6 +4099,9 @@ Grouped item
       } catch (e) {}
 
       document.addEventListener('pointerdown', () => syncAppBackGuard(false), { passive: true });
+      document.addEventListener('pointerup', () => syncAppBackGuard(false), { passive: true });
+      document.addEventListener('touchend', () => syncAppBackGuard(false), { passive: true });
+      document.addEventListener('click', () => syncAppBackGuard(false), { passive: true });
       document.addEventListener('touchstart', () => syncAppBackGuard(false), { passive: true });
       document.addEventListener('focusin', () => syncAppBackGuard(false));
 
@@ -11148,6 +11198,13 @@ Grouped item
         if (sdOn) sdOn.className = `px-2.5 py-1 rounded-lg text-xs font-semibold ${swipeDailyOn ? 'btn-accent' : 'text-sec'}`;
 
         const showSelOn = s.showSelectorButton !== false;
+        const selHapOn = s.selectorHaptics !== false;
+        const selHapOffBtn = document.getElementById('btn-selector-haptics-off');
+        const selHapOnBtn = document.getElementById('btn-selector-haptics-on');
+        if (selHapOffBtn && selHapOnBtn) {
+          selHapOffBtn.className = !selHapOn ? 'px-2.5 py-1 rounded-lg text-xs font-semibold btn-accent' : 'px-2.5 py-1 rounded-lg text-xs font-semibold text-sec';
+          selHapOnBtn.className = selHapOn ? 'px-2.5 py-1 rounded-lg text-xs font-semibold btn-accent' : 'px-2.5 py-1 rounded-lg text-xs font-semibold text-sec';
+        }
         const ssHide = document.getElementById('btn-show-selector-hide');
         const ssShow = document.getElementById('btn-show-selector-show');
         if (ssHide) ssHide.className = `px-2.5 py-1 rounded-lg text-xs font-semibold ${!showSelOn ? 'btn-accent' : 'text-sec'}`;
@@ -15317,7 +15374,30 @@ Grouped item
             e.stopPropagation();
           }
         }, { capture: true, passive: false });
-        function getWordSpanAtPoint(blocks, pt) {
+  
+      function triggerSelectorHaptic(ms) {
+        if (state && state.settings && state.settings.selectorHaptics === false) return;
+        if (typeof triggerHaptic === 'function') triggerHaptic(ms || 35);
+      }
+      const _selHapOffEl = document.getElementById('btn-selector-haptics-off');
+      const _selHapOnEl = document.getElementById('btn-selector-haptics-on');
+      if (_selHapOffEl) {
+        _selHapOffEl.addEventListener('click', () => {
+          state.settings.selectorHaptics = false;
+          saveState();
+          renderSettingsModal();
+        });
+      }
+      if (_selHapOnEl) {
+        _selHapOnEl.addEventListener('click', () => {
+          state.settings.selectorHaptics = true;
+          saveState();
+          renderSettingsModal();
+          triggerSelectorHaptic(35);
+        });
+      }
+
+      function getWordSpanAtPoint(blocks, pt) {
           const b = blocks && blocks[pt.blockIdx];
           if (!b) return { start: pt, end: pt };
           const raw = getRangeBlockRawText(b);
@@ -15501,10 +15581,11 @@ Grouped item
               rangeSelectState.start = span.start;
               rangeSelectState.end = span.end;
             }
+            triggerSelectorHaptic(35);
             syncRangeSelectUI();
             positionMobileUndoBar();
-            syncAppBackGuard();
-          }, 300);
+            syncAppBackGuard(false);
+          }, 350);
         }, { capture: true, passive: true });
         container.addEventListener('touchmove', (e) => {
           if (!rsHoldTimer || !e.touches || e.touches.length !== 1) return;
@@ -15517,7 +15598,7 @@ Grouped item
           if (rsHoldTriggered) {
             rsHoldTriggered = false;
             rsLastTouchTapTs = Date.now();
-            triggerHaptic(35);
+            // Haptic already fired synchronously on 350ms activation if enabled
             e.preventDefault();
             e.stopPropagation();
           }
@@ -15659,9 +15740,178 @@ Grouped item
         syncRangeStateFromNativeSelection();
       });
 
-      bindRangeBarButton(document.getElementById('btn-range-copy'), () => { syncRangeStateFromNativeSelection(); triggerHaptic(30); performRangeAction('copy'); });
-      bindRangeBarButton(document.getElementById('btn-range-cut'), () => { syncRangeStateFromNativeSelection(); triggerHaptic(30); performRangeAction('cut'); });
-      bindRangeBarButton(document.getElementById('btn-range-paste'), () => { syncRangeStateFromNativeSelection(); triggerHaptic(30); performRangeAction('paste'); });
+
+      // v2.65: Selector unit modes (W = Character, Word, Group), draggable handles & smooth steady edge auto-scroll
+      rangeSelectState.unitMode = rangeSelectState.unitMode || 'word';
+
+      function updateRangeUnitModeButtons() {
+        const m = rangeSelectState.unitMode || 'word';
+        const bc = document.getElementById('btn-range-mode-char');
+        const bw = document.getElementById('btn-range-mode-word');
+        const bg = document.getElementById('btn-range-mode-group');
+        if (bc) bc.className = m === 'char' ? 'px-2 py-1 rounded-full text-[11px] font-bold btn-accent' : 'px-2 py-1 rounded-full text-[11px] font-bold btn-soft';
+        if (bw) bw.className = m === 'word' ? 'px-2 py-1 rounded-full text-[11px] font-semibold btn-accent' : 'px-2 py-1 rounded-full text-[11px] font-semibold btn-soft';
+        if (bg) bg.className = m === 'group' ? 'px-2 py-1 rounded-full text-[11px] font-semibold btn-accent' : 'px-2 py-1 rounded-full text-[11px] font-semibold btn-soft';
+      }
+
+      [
+        ['btn-range-mode-char', 'char'],
+        ['btn-range-mode-word', 'word'],
+        ['btn-range-mode-group', 'group']
+      ].forEach(([id, mode]) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.addEventListener('click', (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          rangeSelectState.unitMode = mode;
+          triggerSelectorHaptic(25);
+          updateRangeUnitModeButtons();
+          if (rangeSelectState.active && rangeSelectState.start) {
+            const blocks = getRangeSelectBlocks(rangeSelectState.scope);
+            if (mode === 'group') {
+              const bIdx = rangeSelectState.start.blockIdx;
+              const b = blocks[bIdx];
+              if (b) {
+                rangeSelectState.start = { blockIdx: bIdx, offset: 0 };
+                rangeSelectState.end = { blockIdx: bIdx, offset: (b.text || '').length };
+              }
+            } else if (mode === 'word') {
+              const sp = getWordSpanAtPoint(blocks, rangeSelectState.start);
+              rangeSelectState.start = sp.start;
+              rangeSelectState.end = sp.end;
+            }
+            syncRangeSelectUI();
+          }
+        });
+      });
+
+      // Double-tap selects a word, emoji, or symbol with selector haptic
+      ['notepad-blocks', 'standalone-blocks'].forEach(cid => {
+        const c = document.getElementById(cid);
+        if (!c) return;
+        const scopeName = cid === 'standalone-blocks' ? 'standalone' : 'daily';
+        c.addEventListener('dblclick', (e) => {
+          if (state.settings && state.settings.showSelectorButton === false) return;
+          const pt = resolveRangePointFromEvent(c, scopeName, e);
+          if (!pt) return;
+          const blocks = getRangeSelectBlocks(scopeName);
+          const span = getWordSpanAtPoint(blocks, pt);
+          if (span && span.start && span.end) {
+            rangeSelectState.active = true;
+            rangeSelectState.scope = scopeName;
+            rangeSelectState.start = span.start;
+            rangeSelectState.end = span.end;
+            triggerSelectorHaptic(35);
+            updateRangeUnitModeButtons();
+            syncRangeSelectUI();
+            if (typeof positionMobileUndoBar === 'function') positionMobileUndoBar();
+            if (typeof syncAppBackGuard === 'function') syncAppBackGuard(false);
+          }
+        });
+      });
+
+      // Draggable teardrop handles + steady linear edge auto-scroll (capped at 7px/frame)
+      const _rsLayer = document.getElementById('range-select-highlight-layer');
+      let _rsStartHandle = null;
+      let _rsEndHandle = null;
+      if (_rsLayer) {
+        function makeHandle(isStart) {
+          const h = document.createElement('div');
+          h.id = isStart ? 'rs-handle-start' : 'rs-handle-end';
+          h.setAttribute('aria-label', isStart ? 'Selection start handle' : 'Selection end handle');
+          h.style.cssText = 'position:fixed;width:24px;height:24px;border-radius:' + (isStart ? '50% 50% 0 50%' : '50% 50% 50% 0') + ';transform:translate(-50%,-50%) rotate(' + (isStart ? '45deg' : '-45deg') + ');background:var(--highlight-color, #468A9B);box-shadow:0 2px 8px rgba(0,0,0,0.45);border:2px solid #fff;pointer-events:auto;touch-action:none;z-index:55;display:none;cursor:grab;';
+          _rsLayer.appendChild(h);
+          return h;
+        }
+        _rsStartHandle = makeHandle(true);
+        _rsEndHandle = makeHandle(false);
+
+        let _draggingHandle = null;
+        let _dragRaf = null;
+        let _dragClientY = 0;
+
+        function stopDragAutoScroll() {
+          if (_dragRaf) { cancelAnimationFrame(_dragRaf); _dragRaf = null; }
+        }
+        function tickDragAutoScroll() {
+          if (!_draggingHandle) { _dragRaf = null; return; }
+          const vvH = (window.visualViewport && window.visualViewport.height) || window.innerHeight || 800;
+          const edgeZone = 76;
+          let delta = 0;
+          if (_dragClientY < edgeZone) {
+            delta = -Math.min(7, Math.max(2, Math.round((edgeZone - _dragClientY) / 11)));
+          } else if (_dragClientY > vvH - edgeZone) {
+            delta = Math.min(7, Math.max(2, Math.round((_dragClientY - (vvH - edgeZone)) / 11)));
+          }
+          if (delta !== 0) window.scrollBy(0, delta);
+          _dragRaf = requestAnimationFrame(tickDragAutoScroll);
+        }
+
+        function bindHandleDrag(handleEl, which) {
+          handleEl.addEventListener('pointerdown', (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            _draggingHandle = which;
+            _dragClientY = e.clientY;
+            try { handleEl.setPointerCapture(e.pointerId); } catch (err) {}
+            triggerSelectorHaptic(20);
+            if (!_dragRaf) _dragRaf = requestAnimationFrame(tickDragAutoScroll);
+          });
+          handleEl.addEventListener('pointermove', (e) => {
+            if (_draggingHandle !== which || !rangeSelectState.active) return;
+            _dragClientY = e.clientY;
+            const c = document.getElementById(rangeSelectState.scope === 'standalone' ? 'standalone-blocks' : 'notepad-blocks');
+            if (!c) return;
+            const pt = resolveRangePointFromEvent(c, rangeSelectState.scope, e);
+            if (!pt) return;
+            const blocks = getRangeSelectBlocks(rangeSelectState.scope);
+            let nextPt = pt;
+            if (rangeSelectState.unitMode === 'word') {
+              const sp = getWordSpanAtPoint(blocks, pt);
+              nextPt = which === 'start' ? sp.start : sp.end;
+            } else if (rangeSelectState.unitMode === 'group') {
+              const b = blocks[pt.blockIdx];
+              if (b) nextPt = { blockIdx: pt.blockIdx, offset: which === 'start' ? 0 : (b.text || '').length };
+            }
+            if (which === 'start') rangeSelectState.start = nextPt;
+            else rangeSelectState.end = nextPt;
+            syncRangeSelectUI();
+          });
+          ['pointerup', 'pointercancel'].forEach(ev => {
+            handleEl.addEventListener(ev, () => {
+              _draggingHandle = null;
+              stopDragAutoScroll();
+            });
+          });
+        }
+        bindHandleDrag(_rsStartHandle, 'start');
+        bindHandleDrag(_rsEndHandle, 'end');
+      }
+
+      const _origRenderRsOverlay = renderRangeSelectOverlay;
+      renderRangeSelectOverlay = function() {
+        _origRenderRsOverlay();
+        if (!_rsStartHandle || !_rsEndHandle) return;
+        const boxes = _rsLayer ? Array.from(_rsLayer.querySelectorAll('div:not(#rs-handle-start):not(#rs-handle-end)')) : [];
+        if (!rangeSelectState.active || !boxes.length) {
+          _rsStartHandle.style.display = 'none';
+          _rsEndHandle.style.display = 'none';
+          return;
+        }
+        const firstR = boxes[0].getBoundingClientRect();
+        const lastR = boxes[boxes.length - 1].getBoundingClientRect();
+        _rsStartHandle.style.display = 'block';
+        _rsStartHandle.style.left = `${Math.max(12, firstR.left - 8)}px`;
+        _rsStartHandle.style.top = `${Math.max(16, firstR.top - 6)}px`;
+        _rsEndHandle.style.display = 'block';
+        _rsEndHandle.style.left = `${Math.min(window.innerWidth - 12, lastR.right + 8)}px`;
+        _rsEndHandle.style.top = `${Math.min(window.innerHeight - 16, lastR.bottom + 8)}px`;
+      };
+
+      bindRangeBarButton(document.getElementById('btn-range-copy'), () => { syncRangeStateFromNativeSelection(); triggerSelectorHaptic(30); performRangeAction('copy'); });
+      bindRangeBarButton(document.getElementById('btn-range-cut'), () => { syncRangeStateFromNativeSelection(); triggerSelectorHaptic(30); performRangeAction('cut'); });
+      bindRangeBarButton(document.getElementById('btn-range-paste'), () => { syncRangeStateFromNativeSelection(); triggerSelectorHaptic(30); performRangeAction('paste'); });
       bindRangeBarButton(document.getElementById('btn-range-delete'), () => { syncRangeStateFromNativeSelection(); triggerHaptic(35); performRangeAction('delete'); });
 
       // Long-press selection helper for emojis, bullets, and dividers in both edit & view modes
