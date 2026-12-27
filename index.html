@@ -2347,7 +2347,7 @@ Grouped item
       </div>
 
       <div class="flex items-center justify-between pt-3 border-t border-theme">
-        <span id="app-version-badge" class="text-xs font-semibold text-mut select-none">Version v2.66</span>
+        <span id="app-version-badge" class="text-xs font-semibold text-mut select-none">Version v2.67</span>
         <button data-close-modal="modal-settings" type="button" class="btn-accent px-4 py-2 rounded-xl text-xs font-semibold">Done</button>
       </div>
     </div>
@@ -2956,11 +2956,16 @@ Grouped item
               entry.undone = false;
               applyUndoOrRedoTransition(fromObj, toObj, toObj.meta || fromObj.meta, true);
               renderActionHistoryModal();
-            } else if (!entry.undone && entry.beforeSnap) {
-              const fromObj = JSON.parse(getNotesSnapshot());
-              const toObj = JSON.parse(entry.beforeSnap);
-              entry.undone = true;
-              applyUndoOrRedoTransition(fromObj, toObj, fromObj.meta || toObj.meta, false);
+            } else if (!entry.undone) {
+              if (entry.beforeSnap && entry.beforeSnap !== entry.afterSnap) {
+                const fromObj = JSON.parse(getNotesSnapshot());
+                const toObj = JSON.parse(entry.beforeSnap);
+                entry.undone = true;
+                applyUndoOrRedoTransition(fromObj, toObj, fromObj.meta || toObj.meta, false);
+              } else if (typeof entry.undoFn === 'function') {
+                entry.undone = true;
+                entry.undoFn();
+              }
               renderActionHistoryModal();
             }
           });
@@ -2971,14 +2976,22 @@ Grouped item
       }
 
       function showDeleteUndoBar(message, undoFn, durationMs = 2500, isRedo = false) {
-        const beforeSnap = undoStack.length ? undoStack[undoStack.length - 1] : getNotesSnapshot();
+        const afterSnap = getNotesSnapshot();
+        let beforeSnap = '';
+        for (let i = undoStack.length - 1; i >= 0; i--) {
+          if (undoStack[i] && undoStack[i] !== afterSnap) {
+            beforeSnap = undoStack[i];
+            break;
+          }
+        }
+        if (!beforeSnap) beforeSnap = undoStack.length ? undoStack[undoStack.length - 1] : afterSnap;
         recordUndoPoint();
-        const afterSnap = undoStack.length ? undoStack[undoStack.length - 1] : getNotesSnapshot();
         updateUndoRedoBar();
         const entry = {
           message: String(message || 'Action saved'),
           beforeSnap,
           afterSnap,
+          undoFn: typeof undoFn === 'function' ? undoFn : null,
           undone: false
         };
         if (message) {
@@ -2986,7 +2999,14 @@ Grouped item
           const hh = now.getHours() % 12 || 12;
           const mm = String(now.getMinutes()).padStart(2, '0');
           const ap = now.getHours() >= 12 ? 'PM' : 'AM';
-          window.__plannerActionHistory.push({ message: entry.message, time: `${hh}:${mm} ${ap}`, beforeSnap, afterSnap, undone: false });
+          window.__plannerActionHistory.push({
+            message: entry.message,
+            time: `${hh}:${mm} ${ap}`,
+            beforeSnap,
+            afterSnap,
+            undoFn: entry.undoFn,
+            undone: false
+          });
           if (window.__plannerActionHistory.length > 15) window.__plannerActionHistory.shift();
         }
         window.__plannerQuickAction = entry;
@@ -3459,6 +3479,10 @@ Grouped item
       }
 
       function performUndo() {
+        if (window.__plannerTitleDirty) {
+          window.__plannerTitleDirty = false;
+          recordUndoPoint();
+        }
         if (undoStack.length <= 1) return;
         const currentStr = undoStack.pop();
         redoStack.push(currentStr);
@@ -7074,7 +7098,7 @@ Grouped item
         }, { passive: true });
         cbEl.addEventListener('touchend', (e) => {
           const heldMs = startTs ? (Date.now() - startTs) : 0;
-          const validHold = startTs > 0 && !moved && heldMs >= 100;
+          const validHold = startTs > 0 && !moved && heldMs >= 50;
           startTs = 0;
           if (!validHold) {
             e.preventDefault();
@@ -12911,12 +12935,9 @@ Grouped item
         // Manual typing locks custom title; clearing it reverts to auto first-line title
         n._autoTitle = !val.trim();
         n.updatedAt = new Date().toISOString();
+        window.__plannerTitleDirty = true;
         saveState();
         clearTimeout(typingDebounceTimer);
-        typingDebounceTimer = setTimeout(() => {
-          recordUndoPoint();
-          updateUndoRedoBar();
-        }, 650);
       });
       saTitleInputEl.addEventListener('keydown', (e) => {
         if (e.key === 'Enter') {
@@ -12929,6 +12950,10 @@ Grouped item
         if (n && !(n.title || '').trim()) {
           n._autoTitle = true;
           if (syncAutoStandaloneTitle(n)) saveState();
+        }
+        if (window.__plannerTitleDirty) {
+          window.__plannerTitleDirty = false;
+          recordUndoPoint();
         }
         renderStandaloneView();
       });
@@ -13053,15 +13078,22 @@ Grouped item
         const qa = window.__plannerQuickAction;
         if (qa && !qa.undone) {
           try {
-            const fromObj = JSON.parse(qa.afterSnap);
-            const toObj = JSON.parse(qa.beforeSnap);
-            applyUndoOrRedoTransition(fromObj, toObj, null, false);
+            if (qa.beforeSnap && qa.beforeSnap !== qa.afterSnap) {
+              const fromObj = JSON.parse(qa.afterSnap);
+              const toObj = JSON.parse(qa.beforeSnap);
+              applyUndoOrRedoTransition(fromObj, toObj, null, false);
+            } else if (typeof qa.undoFn === 'function') {
+              qa.undoFn();
+            } else if (typeof pendingDeleteUndoFn === 'function') {
+              pendingDeleteUndoFn();
+            }
             qa.undone = true;
             if (window.__plannerActionHistory && window.__plannerActionHistory.length) {
               window.__plannerActionHistory[window.__plannerActionHistory.length - 1].undone = true;
             }
           } catch (e) {
-            if (typeof pendingDeleteUndoFn === 'function') pendingDeleteUndoFn();
+            if (typeof qa.undoFn === 'function') qa.undoFn();
+            else if (typeof pendingDeleteUndoFn === 'function') pendingDeleteUndoFn();
             qa.undone = true;
           }
         }
