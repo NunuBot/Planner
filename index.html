@@ -440,6 +440,7 @@
       background: transparent;
       box-sizing: border-box;
       cursor: pointer;
+      transition: background-color 0.16s ease, border-color 0.16s ease;
     }
     .doc-line[data-type="checkbox"][data-checked="true"]::before {
       background-color: var(--accent);
@@ -2069,11 +2070,11 @@ Grouped item
         <div class="flex items-center gap-1.5">
           <select id="profile-switcher-select" aria-label="Switch planner profile" class="flex-1 min-w-0 px-3 py-2 rounded-xl border border-theme subtle-bg text-main text-xs font-semibold outline-none focus:ring-1" style="--tw-ring-color: var(--accent);"></select>
           <button id="btn-profile-rename" type="button" class="btn-soft px-2.5 py-2 rounded-xl text-xs font-semibold shrink-0">Rename</button>
+          <button id="btn-profile-duplicate" type="button" class="btn-soft px-2.5 py-2 rounded-xl text-xs font-semibold shrink-0">Duplicate</button>
         </div>
-        <div class="flex items-center gap-1.5">
-          <button id="btn-profile-new" type="button" class="btn-accent px-2.5 py-1.5 rounded-lg text-[11px] font-semibold">+ New</button>
-          <button id="btn-profile-duplicate" type="button" class="btn-soft px-2.5 py-1.5 rounded-lg text-[11px] font-semibold">Duplicate</button>
-          <button id="btn-profile-delete" type="button" class="btn-ghost px-2.5 py-1.5 rounded-lg text-[11px] font-semibold text-red-400 hover:bg-red-500/10">Delete</button>
+        <div class="relative flex items-center justify-center min-h-[30px]">
+          <button id="btn-profile-new" type="button" class="btn-accent px-3.5 py-1.5 rounded-lg text-[11px] font-semibold">+ New Profile</button>
+          <button id="btn-profile-delete" type="button" class="btn-ghost px-2.5 py-1.5 rounded-lg text-[11px] font-semibold text-red-400 hover:bg-red-500/10 absolute right-0">Delete</button>
         </div>
         <div id="profile-editor-row" class="flex items-center gap-1.5 pt-1 hidden">
           <input id="profile-name-input" type="text" maxlength="32" placeholder="New planner nickname (e.g. Work, Fitness)..." class="flex-1 min-w-0 px-2.5 py-1.5 rounded-lg border border-theme subtle-bg text-main text-xs outline-none focus:ring-1" style="--tw-ring-color: var(--accent);">
@@ -2210,24 +2211,50 @@ Grouped item
             <button id="btn-preview-tint-all" type="button" class="px-2 py-1.5 rounded-lg text-[11px] font-semibold text-sec">All Notes</button>
           </div>
         </div>
-        <div class="flex items-center justify-between pt-2 border-t border-theme">
-          <div>
-            <p class="text-xs font-semibold text-main">Swipe Between Notes</p>
-            <p class="text-[11px] text-mut">Swipe left or right to switch saved notes</p>
+        <div class="space-y-2 pt-2 border-t border-theme">
+          <div class="flex items-center justify-between">
+            <div>
+              <p class="text-xs font-semibold text-main">Swipe Between Notes</p>
+              <p class="text-[11px] text-mut">Swipe left or right to switch saved notes</p>
+            </div>
+            <div class="flex items-center gap-1 subtle-bg p-1 rounded-xl border border-theme shrink-0">
+              <button id="btn-swipe-notes-off" type="button" class="px-2.5 py-1 rounded-lg text-xs font-semibold text-sec">Off</button>
+              <button id="btn-swipe-notes-on" type="button" class="px-2.5 py-1 rounded-lg text-xs font-semibold btn-accent">On</button>
+            </div>
           </div>
-          <div class="flex items-center gap-1 subtle-bg p-1 rounded-xl border border-theme shrink-0">
-            <button id="btn-swipe-notes-off" type="button" class="px-2.5 py-1 rounded-lg text-xs font-semibold text-sec">Off</button>
-            <button id="btn-swipe-notes-on" type="button" class="px-2.5 py-1 rounded-lg text-xs font-semibold btn-accent">On</button>
+          <div id="wrap-swipe-notes-sensitivity" class="space-y-1 pl-0.5">
+            <div class="flex items-center justify-between text-[11px]">
+              <span class="text-sec">Notes Swipe Sensitivity</span>
+              <span id="label-swipe-notes-sensitivity" class="font-semibold text-main">6/10 · 55 px</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="text-[10px] text-mut shrink-0">Low</span>
+              <input id="slider-swipe-notes-sensitivity" type="range" min="1" max="10" step="1" value="6" aria-label="Notes swipe sensitivity" class="flex-1 h-1.5 accent-current cursor-pointer">
+              <span class="text-[10px] text-mut shrink-0">High</span>
+            </div>
           </div>
         </div>
-        <div class="flex items-center justify-between pt-2 border-t border-theme">
-          <div>
-            <p class="text-xs font-semibold text-main">Swipe Between Daily Notes</p>
-            <p class="text-[11px] text-mut">Swipe left or right to switch days</p>
+        <div class="space-y-2 pt-2 border-t border-theme">
+          <div class="flex items-center justify-between">
+            <div>
+              <p class="text-xs font-semibold text-main">Swipe Between Daily Notes</p>
+              <p class="text-[11px] text-mut">Swipe left or right to switch days</p>
+            </div>
+            <div class="flex items-center gap-1 subtle-bg p-1 rounded-xl border border-theme shrink-0">
+              <button id="btn-swipe-daily-off" type="button" class="px-2.5 py-1 rounded-lg text-xs font-semibold text-sec">Off</button>
+              <button id="btn-swipe-daily-on" type="button" class="px-2.5 py-1 rounded-lg text-xs font-semibold btn-accent">On</button>
+            </div>
           </div>
-          <div class="flex items-center gap-1 subtle-bg p-1 rounded-xl border border-theme shrink-0">
-            <button id="btn-swipe-daily-off" type="button" class="px-2.5 py-1 rounded-lg text-xs font-semibold text-sec">Off</button>
-            <button id="btn-swipe-daily-on" type="button" class="px-2.5 py-1 rounded-lg text-xs font-semibold btn-accent">On</button>
+          <div id="wrap-swipe-daily-sensitivity" class="space-y-1 pl-0.5">
+            <div class="flex items-center justify-between text-[11px]">
+              <span class="text-sec">Daily Notes Swipe Sensitivity</span>
+              <span id="label-swipe-daily-sensitivity" class="font-semibold text-main">6/10 · 55 px</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="text-[10px] text-mut shrink-0">Low</span>
+              <input id="slider-swipe-daily-sensitivity" type="range" min="1" max="10" step="1" value="6" aria-label="Daily notes swipe sensitivity" class="flex-1 h-1.5 accent-current cursor-pointer">
+              <span class="text-[10px] text-mut shrink-0">High</span>
+            </div>
           </div>
         </div>
         <div class="flex items-center justify-between pt-2 border-t border-theme">
@@ -2276,12 +2303,40 @@ Grouped item
         </div>
       </section>
 
+      <!-- Section 3.5: Recently Deleted (Collapsed by Default, Above Backups) -->
+      <section class="space-y-2.5 pt-4 border-t border-theme">
+        <div class="flex items-center justify-between gap-2">
+          <button id="btn-toggle-trash" type="button" class="flex-1 flex items-center justify-between gap-2 text-left group min-w-0">
+            <div class="min-w-0">
+              <div class="flex items-center gap-1.5">
+                <h4 class="text-xs font-bold uppercase tracking-wider text-mut group-hover:text-main transition">Recently Deleted</h4>
+                <span id="trash-count-badge" class="text-[10px] font-semibold px-1.5 py-0.5 rounded-full subtle-bg text-mut shrink-0">0</span>
+              </div>
+              <p class="text-[11px] text-sec mt-0.5">Preview, restore, or remove deleted notes (30 days)</p>
+            </div>
+            <svg id="trash-chevron" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" class="text-mut shrink-0 transition-transform"><path d="m9 18 6-6-6-6"></path></svg>
+          </button>
+          <button id="btn-search-recently-deleted" type="button" class="btn-ghost p-1.5 rounded-lg text-mut hover:text-main shrink-0" title="Search recently deleted" aria-label="Search recently deleted">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.3-4.3"></path></svg>
+          </button>
+        </div>
+        <div id="recently-deleted-wrap" class="hidden space-y-1.5 pt-1">
+          <div class="flex items-center justify-end">
+            <button id="btn-empty-trash" type="button" class="hidden text-[11px] font-semibold text-red-400 hover:underline shrink-0">Empty Trash</button>
+          </div>
+          <div id="recently-deleted-search-wrap" class="hidden pb-1">
+            <input id="recently-deleted-search-input" type="search" placeholder="Search deleted notes..." class="w-full px-2.5 py-1.5 rounded-lg border border-theme subtle-bg text-main text-xs outline-none focus:ring-1" style="--tw-ring-color: var(--accent);">
+          </div>
+          <div id="recently-deleted-list" class="space-y-1.5 max-h-44 overflow-y-auto pr-0.5"><p class="text-[11px] text-mut text-center py-2.5">Trash is empty.</p></div>
+        </div>
+      </section>
+
       <!-- Section 4: Backup (Collapsed by Default) -->
       <section class="space-y-3 pt-4 border-t border-theme">
         <button id="btn-toggle-backup-section" type="button" class="w-full flex items-center justify-between gap-2 text-left group">
           <div>
             <h4 class="text-xs font-bold uppercase tracking-wider text-mut group-hover:text-main transition">Backup</h4>
-            <p class="text-[11px] text-sec mt-0.5">Auto-backups, export, restore &amp; trash</p>
+            <p class="text-[11px] text-sec mt-0.5">Auto-backups, export &amp; restore</p>
           </div>
           <svg id="backup-section-chevron" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" class="text-mut shrink-0 transition-transform"><path d="m6 9 6 6 6-6"></path></svg>
         </button>
@@ -2350,29 +2405,6 @@ Grouped item
           </button>
         </div>
 
-        <!-- Recently Deleted Notes & Checklists (30-Day Trash, Collapsed by Default) -->
-        <div class="space-y-1.5 pt-2 border-t border-theme">
-          <div class="flex items-center justify-between gap-2">
-            <div class="inline-flex items-center gap-1 min-w-0">
-              <button id="btn-toggle-trash" type="button" class="inline-flex items-center gap-1.5 text-xs font-bold text-main hover:opacity-85 min-w-0">
-                <svg id="trash-chevron" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" class="w-3.5 h-3.5 text-mut shrink-0"><path d="m9 18 6-6-6-6"></path></svg>
-                <span class="truncate">Recently Deleted (30 Days)</span>
-                <span id="trash-count-badge" class="text-[10px] font-semibold px-1.5 py-0.5 rounded-full subtle-bg text-mut shrink-0">0</span>
-              </button>
-              <button id="btn-search-recently-deleted" type="button" class="btn-ghost p-1 rounded-lg text-mut hover:text-main shrink-0" title="Search recently deleted" aria-label="Search recently deleted">
-                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.3-4.3"></path></svg>
-              </button>
-            </div>
-            <button id="btn-empty-trash" type="button" class="hidden text-[11px] font-semibold text-red-400 hover:underline shrink-0">Empty Trash</button>
-          </div>
-          <div id="recently-deleted-wrap" class="hidden">
-            <div id="recently-deleted-search-wrap" class="hidden pt-1 pb-1">
-              <input id="recently-deleted-search-input" type="search" placeholder="Search deleted notes..." class="w-full px-2.5 py-1.5 rounded-lg border border-theme subtle-bg text-main text-xs outline-none focus:ring-1" style="--tw-ring-color: var(--accent);">
-            </div>
-            <div id="recently-deleted-list" class="space-y-1.5 max-h-40 overflow-y-auto pr-0.5 pt-1"><p class="text-[11px] text-mut text-center py-2.5">Trash is empty.</p></div>
-          </div>
-        </div>
-
         <div class="pt-3 border-t border-theme flex items-center justify-between">
           <span class="text-xs text-mut">Start fresh without sample items?</span>
           <button id="btn-clear-all-data" type="button" class="text-xs font-semibold text-red-400 hover:underline">Clear All Data</button>
@@ -2393,7 +2425,7 @@ Grouped item
       </div>
 
       <div class="flex items-center justify-between pt-3 border-t border-theme">
-        <span id="app-version-badge" class="text-xs font-semibold text-mut select-none">Version v2.84</span>
+        <span id="app-version-badge" class="text-xs font-semibold text-mut select-none">Version v2.91</span>
         <button data-close-modal="modal-settings" type="button" class="btn-accent px-4 py-2 rounded-xl text-xs font-semibold">Done</button>
       </div>
     </div>
@@ -2435,6 +2467,46 @@ Grouped item
   </div>
 
   <!-- READ-ONLY BACKUP PREVIEW MODAL -->
+  <!-- DELETED NOTE PREVIEW MODAL -->
+  <div id="modal-trash-preview" class="hidden fixed inset-0 z-[75] modal-backdrop flex items-center justify-center p-4">
+    <div class="surface rounded-2xl w-full max-w-md max-h-[82vh] flex flex-col p-4 space-y-3 shadow-2xl border border-theme">
+      <div class="flex items-start justify-between gap-2 shrink-0">
+        <div class="min-w-0">
+          <h3 id="trash-preview-title" class="text-sm font-bold text-main truncate">Deleted Note</h3>
+          <p id="trash-preview-meta" class="text-[11px] text-mut mt-0.5"></p>
+        </div>
+        <button data-close-modal="modal-trash-preview" type="button" class="btn-ghost p-1.5 rounded-lg shrink-0" aria-label="Close deleted note preview">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg>
+        </button>
+      </div>
+      <div id="trash-preview-body" class="flex-1 min-h-0 overflow-y-auto rounded-xl subtle-bg border border-theme p-3 space-y-1.5 text-xs text-main"></div>
+      <div class="flex items-center justify-between gap-2 shrink-0 pt-1">
+        <button id="btn-trash-preview-delete" type="button" class="btn-ghost px-3 py-1.5 rounded-xl text-xs font-semibold text-red-400 hover:bg-red-500/10">Delete Forever</button>
+        <div class="flex items-center gap-1.5">
+          <button data-close-modal="modal-trash-preview" type="button" class="btn-ghost px-3 py-1.5 rounded-xl text-xs font-semibold text-sec">Close</button>
+          <button id="btn-trash-preview-restore" type="button" class="btn-accent px-3.5 py-1.5 rounded-xl text-xs font-semibold">Restore</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CONFIRM CLEAR ALL DATA MODAL -->
+  <div id="modal-confirm-clear-all" class="hidden fixed inset-0 z-[75] modal-backdrop flex items-center justify-center p-4">
+    <div class="surface rounded-2xl w-full max-w-xs p-4 space-y-3 shadow-2xl border border-theme">
+      <div class="flex items-start justify-between gap-2">
+        <h3 class="text-sm font-bold text-main">Clear All Data?</h3>
+        <button data-close-modal="modal-confirm-clear-all" type="button" class="btn-ghost p-1 rounded-lg" aria-label="Close confirmation dialog">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg>
+        </button>
+      </div>
+      <p class="text-xs text-sec leading-relaxed">Are you sure you want to clear all daily notes, events, routines, and notes from this planner? You can still undo immediately afterward.</p>
+      <div class="flex items-center justify-end gap-2 pt-1">
+        <button data-close-modal="modal-confirm-clear-all" type="button" class="btn-ghost px-3 py-1.5 rounded-xl text-xs font-semibold text-sec">Cancel</button>
+        <button id="btn-confirm-clear-all-yes" type="button" class="px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-red-500 text-white hover:bg-red-600 transition">Clear All Data</button>
+      </div>
+    </div>
+  </div>
+
   <div id="modal-backup-preview" class="hidden fixed inset-0 z-[75] modal-backdrop flex items-center justify-center p-4">
     <div class="surface rounded-2xl w-full max-w-md max-h-[82vh] flex flex-col shadow-2xl border border-theme overflow-hidden">
       <div class="px-4 py-3 border-b border-theme flex items-center justify-between gap-2 shrink-0">
@@ -3554,7 +3626,7 @@ Grouped item
 
       function applyUndoOrRedoTransition(fromObj, toObj, targetMeta, isRedo) {
         const _aeUndo = document.activeElement;
-        const _activeSaId = (targetMeta && targetMeta.noteId) || (state && state.activeStandaloneId);
+        const _activeSaId = (targetMeta && (targetMeta.selectedStandaloneId || targetMeta.noteId)) || (state && (state.selectedStandaloneId || state.activeStandaloneId));
         const _fromSa = (fromObj && Array.isArray(fromObj.standaloneNotes)) ? fromObj.standaloneNotes.find(n => n.id === _activeSaId) : null;
         const _toSa = (toObj && Array.isArray(toObj.standaloneNotes)) ? toObj.standaloneNotes.find(n => n.id === _activeSaId) : null;
         const _titleChanged = !!(_fromSa && _toSa && (_fromSa.title || '') !== (_toSa.title || ''));
@@ -3619,8 +3691,11 @@ Grouped item
           if (_wasOnTitle) {
             const titleEl = document.getElementById('standalone-title-input');
             if (titleEl) {
+              if (_toSa && typeof _toSa.title === 'string' && titleEl.value !== _toSa.title) {
+                titleEl.value = _toSa.title;
+              }
               window.__plannerTitleEditActive = true;
-              if (wasFocused) {
+              if (wasFocused || _titleChanged) {
                 window.__plannerRestoringUndo = true;
                 try { titleEl.focus({ preventScroll: true }); } catch (e) { titleEl.focus(); }
                 setTimeout(() => { window.__plannerRestoringUndo = false; }, 0);
@@ -3640,6 +3715,7 @@ Grouped item
       }
 
       function performUndo() {
+        clearTimeout(typingDebounceTimer);
         if (window.__plannerTitleDirty) {
           window.__plannerTitleDirty = false;
           recordUndoPoint();
@@ -5505,6 +5581,17 @@ Grouped item
         });
       }
 
+      // Map swipe sensitivity (1 = lowest / longest drag, 10 = highest / shortest drag) to pixel threshold
+      const SWIPE_SENSITIVITY_PX = [130, 115, 100, 85, 70, 55, 45, 38, 30, 24];
+      function getSwipeSensitivityLevel(raw) {
+        const n = parseInt(raw, 10);
+        if (isNaN(n)) return 6;
+        return Math.min(10, Math.max(1, n));
+      }
+      function getSwipeThresholdPx(raw) {
+        return SWIPE_SENSITIVITY_PX[getSwipeSensitivityLevel(raw) - 1] || 55;
+      }
+
       // Swipe Left/Right on Daily Note (works in both view and edit modes) to switch days
       function attachDailyNoteSwipeGestures() {
         const el = document.getElementById('notepad-blocks');
@@ -5528,7 +5615,8 @@ Grouped item
           const absX = Math.abs(dx);
           const absY = Math.abs(dy);
           if (state.settings.swipeBetweenDailyNotes === false) return;
-          if (absX > 55 && absX > absY * 1.4) {
+          const dailyMinPx = getSwipeThresholdPx(state.settings.swipeDailySensitivity);
+          if (absX > dailyMinPx && absX > absY * 1.4) {
             if (isEditingDailyNote) {
               const dailyEd = el.querySelector('.note-doc-editor');
               if (dailyEd) {
@@ -5571,7 +5659,8 @@ Grouped item
           const absX = Math.abs(dx);
           const absY = Math.abs(dy);
           if (state.settings.swipeBetweenNotes === false) return;
-          if (absX > 55 && absX > absY * 1.4) {
+          const notesMinPx = getSwipeThresholdPx(state.settings.swipeNotesSensitivity);
+          if (absX > notesMinPx && absX > absY * 1.4) {
             const rawSort = state.settings.standaloneSortBy;
             const sortBy = (rawSort === 'created' || rawSort === 'title' || rawSort === 'recent') ? rawSort : 'recent';
             const getMs = (n, key) => {
@@ -5713,7 +5802,8 @@ Grouped item
           if (blocks[i].type === 'text' && blocks[i - 1].type === 'text') {
             const a = blocks[i - 1].text || '';
             const b = blocks[i].text || '';
-            blocks[i - 1].text = a && b ? (a + '\n' + b) : (a || b);
+            // Preserve blank lines / enter spacing verbatim
+            blocks[i - 1].text = a + '\n' + b;
             blocks.splice(i, 1);
           }
         }
@@ -6036,11 +6126,11 @@ Grouped item
         return CHECK_GROUP_PALETTE[Math.abs(h) % CHECK_GROUP_PALETTE.length];
       }
 
-      function createDocLineEl(type, text, checked, id, groupId) {
+      function createDocLineEl(type, text, checked, id, groupId, collapsed) {
         const div = document.createElement('div');
         div.className = 'doc-line';
         div.dataset.type = type || 'text';
-        if (type === 'toggle') div.dataset.collapsed = 'true';
+        if (type === 'toggle') div.dataset.collapsed = (collapsed === false) ? 'false' : 'true';
         div.dataset.checked = checked ? 'true' : 'false';
         div.dataset.blockId = id || uid();
         if (type !== 'divider' && groupId) {
@@ -6527,17 +6617,18 @@ Grouped item
               dot.textContent = '•';
               row.appendChild(dot);
             } else if (block.type === 'toggle') {
+              const isToggleCollapsed = block.collapsed !== false;
               const tBtn = document.createElement('button');
               tBtn.type = 'button';
               tBtn.className = 'w-4 text-center font-bold shrink-0 mt-0.5 select-none transition-transform';
               tBtn.style.color = 'var(--accent)';
-              tBtn.textContent = block.collapsed ? '▸' : '▾';
-              tBtn.setAttribute('aria-label', block.collapsed ? 'Expand section' : 'Collapse section');
+              tBtn.textContent = isToggleCollapsed ? '▸' : '▾';
+              tBtn.setAttribute('aria-label', isToggleCollapsed ? 'Expand section' : 'Collapse section');
               tBtn.addEventListener('click', (ev) => {
                 ev.stopPropagation();
                 const savedScrollY = window.scrollY || 0;
                 const savedScrollX = window.scrollX || 0;
-                block.collapsed = !block.collapsed;
+                block.collapsed = !isToggleCollapsed;
                 recordUndoPoint();
                 onChange();
                 preserveScrollAfterRender(savedScrollY, savedScrollX);
@@ -6591,7 +6682,7 @@ Grouped item
             row.appendChild(viewEl);
             container.appendChild(row);
             if (typeof window.__toggleViewHide !== 'undefined') {
-              if (block.type === 'toggle') window.__toggleViewHide = !!block.collapsed;
+              if (block.type === 'toggle') window.__toggleViewHide = (block.collapsed !== false);
               else if (block.type === 'heading' || block.type === 'divider' || block.type === 'toggle_end') window.__toggleViewHide = false;
               else if (window.__toggleViewHide) row.classList.add('hidden');
             }
@@ -6680,6 +6771,7 @@ Grouped item
               return { plain, blocks: cleanBlocks, isPartialInline: isPartial, hitRowIndices };
             };
             container.addEventListener('copy', (e) => {
+              if (container.querySelector('.note-doc-editor')) return;
               if (!e.clipboardData) return;
               const sel = window.getSelection();
               if (!sel || sel.rangeCount === 0 || sel.isCollapsed) return;
@@ -6694,6 +6786,7 @@ Grouped item
               window.__plannerLastCopied = { plain: payload.plain, blocks: payload.blocks, isPartialInline: payload.isPartialInline };
             });
             container.addEventListener('cut', (e) => {
+              if (container.querySelector('.note-doc-editor')) return;
               if (!e.clipboardData) return;
               const sel = window.getSelection();
               if (!sel || sel.rangeCount === 0 || sel.isCollapsed) return;
@@ -6735,6 +6828,7 @@ Grouped item
               showToast('Cut selection');
             });
             container.addEventListener('paste', (e) => {
+              if (container.querySelector('.note-doc-editor')) return;
               if (!e.clipboardData) return;
               const htmlData = e.clipboardData.getData('text/html') || '';
               const customData = e.clipboardData.getData('application/x-planner-blocks') || '';
@@ -6813,13 +6907,13 @@ Grouped item
                 }
               });
             } else {
-              const line = createDocLineEl(block.type, block.text || '', !!block.checked, block.id, block.groupId || '');
+              const line = createDocLineEl(block.type, block.text || '', !!block.checked, block.id, block.groupId || '', block.collapsed !== false);
               editorEl.appendChild(line);
               if (matchesTap && !targetLineEl) targetLineEl = line;
             }
           });
         }
-        // Always default arrow drop-down menus to closed when entering edit mode
+        // Preserve each arrow drop-down menu's open/closed state from view mode
         applyToggleVisibilityInEditor(editorEl);
 
         const updateCurrentToolbarState = () => {
@@ -6844,35 +6938,36 @@ Grouped item
         editorEl.addEventListener('mouseup', updateCurrentToolbarState);
         editorEl.addEventListener('keyup', updateCurrentToolbarState);
 
-        // Toggle checkbox directly when tapping the left checkbox gutter inside edit mode (syncs group!)
-        editorEl.addEventListener('pointerdown', (e) => {
-          const line = getLineElFromNode(editorEl, e.target);
-          if (line && line.dataset.type === 'checkbox') {
-            const rect = line.getBoundingClientRect();
-            if (e.clientX - rect.left <= 32) {
-              e.preventDefault();
-              const nextVal = line.dataset.checked === 'true' ? 'false' : 'true';
-              const grpId = line.dataset.groupId || '';
-              if (grpId) {
-                editorEl.querySelectorAll('.doc-line[data-group-id]').forEach(l => {
-                  if (l.dataset.groupId === grpId) l.dataset.checked = nextVal;
-                });
-              } else {
-                line.dataset.checked = nextVal;
-              }
-              serializeDocEditorIntoBlocks(editorEl, blocks, scope);
-              recordUndoPoint();
-              saveState();
+        function extractRawRangeTextFromLine(lineEl, range) {
+          if (!lineEl || !range) return '';
+          const walk = (node) => {
+            if (node.nodeType === 3) {
+              try { if (!range.intersectsNode(node)) return ''; } catch (err) { return ''; }
+              const txt = node.textContent || '';
+              const start = (node === range.startContainer) ? range.startOffset : 0;
+              const end = (node === range.endContainer) ? range.endOffset : txt.length;
+              return txt.slice(start, end);
             }
-          }
-        });
+            if (node.nodeType === 1) {
+              if (node.classList && node.classList.contains('note-link-chip') && node.dataset.noteLink) {
+                try { return range.intersectsNode(node) ? `[[${node.dataset.noteLink}]]` : ''; } catch (err) { return ''; }
+              }
+              if (node.tagName === 'BR') return '';
+              let out = '';
+              node.childNodes.forEach(ch => { out += walk(ch); });
+              return out;
+            }
+            return '';
+          };
+          return walk(lineEl).replace(/\u00a0/g, ' ');
+        }
 
         function getOffsetWithinLine(lineEl, node, offset) {
           try {
             const r = document.createRange();
             r.selectNodeContents(lineEl);
             r.setEnd(node, offset);
-            return r.toString().length;
+            return extractRawRangeTextFromLine(lineEl, r).length;
           } catch (e) {
             return 0;
           }
@@ -6888,12 +6983,12 @@ Grouped item
           const startLine = getLineElFromNode(editorEl, range.startContainer);
           const endLine = getLineElFromNode(editorEl, range.endContainer);
 
-          // Single-line partial selection (mid-line substring): copy plain text only
+          // Single-line partial selection (mid-line substring): preserve [[Note Title]] links
           if (startLine && endLine && startLine === endLine) {
             const fullText = extractDocLineRawText(startLine);
+            const selectedText = extractRawRangeTextFromLine(startLine, range);
             const sOff = getOffsetWithinLine(startLine, range.startContainer, range.startOffset);
-            const eOff = getOffsetWithinLine(startLine, range.endContainer, range.endOffset);
-            const selectedText = fullText.slice(sOff, eOff);
+            const eOff = Math.max(sOff + selectedText.length, getOffsetWithinLine(startLine, range.endContainer, range.endOffset));
             const normFull = fullText.replace(/\u200B/g, '');
             const trimmedStartLen = normFull.length - normFull.trimStart().length;
             const trimmedEndIdx = normFull.trimEnd().length;
@@ -6954,11 +7049,12 @@ Grouped item
               selectedBlocks.push({ type, text: '', checked: false });
               return;
             }
-            let sOff = 0;
+            let slice = fullText;
             let eOff = fullText.length;
-            if (line === startLine) sOff = getOffsetWithinLine(line, range.startContainer, range.startOffset);
-            if (line === endLine) eOff = getOffsetWithinLine(line, range.endContainer, range.endOffset);
-            const slice = fullText.slice(sOff, eOff);
+            if (line === startLine || line === endLine) {
+              slice = extractRawRangeTextFromLine(line, range);
+              if (line === endLine) eOff = getOffsetWithinLine(line, range.endContainer, range.endOffset);
+            }
             if (line === endLine && eOff === 0 && selectedBlocks.length > 0) return;
             const obj = { type, text: slice, checked };
             if (type === 'toggle') obj.collapsed = true;
@@ -7160,7 +7256,7 @@ Grouped item
             curLine = editorEl.lastElementChild;
           }
           const curOffset = getCaretOffsetInLine(curLine);
-          const curFull = (curLine.textContent || '').replace(/\u00a0/g, ' ');
+          const curFull = extractDocLineRawText(curLine);
           const beforeText = curFull.slice(0, curOffset);
           const afterText = curFull.slice(curOffset);
 
@@ -7237,6 +7333,7 @@ Grouped item
               if (first.type === 'divider') curLine.textContent = '---';
               else if (first.type === 'toggle_end' || first.type === 'group_end') curLine.textContent = '';
               else if (!first.text) curLine.innerHTML = '<br>';
+              else if (/\[\[[^\[\]]+\]\]/.test(first.text)) populateDocLineContent(curLine, first.text);
               else curLine.textContent = first.text;
               startIdx = 1;
             } else if (first.type === 'text') {
@@ -7291,7 +7388,8 @@ Grouped item
         // Format-preserving Paste (restores checkboxes, headings, bullets, dividers & links from Planner or Markdown)
         editorEl.addEventListener('paste', (e) => {
           e.preventDefault();
-          if (Date.now() - lastHandledPasteTs < 250) return;
+          e.stopPropagation();
+          if (Date.now() - lastHandledPasteTs < 350) return;
           lastHandledPasteTs = Date.now();
           pendingPasteCheck = false;
           const cd = e.clipboardData || window.clipboardData;
@@ -7400,6 +7498,13 @@ Grouped item
         let cbEditMoved = false;
         let cbEditTargetLine = null;
         let cbEditLastFireTs = 0;
+        const isEditorCheckboxHit = (cbLine, clientX, clientY) => {
+          if (!cbLine) return false;
+          const r = cbLine.getBoundingClientRect();
+          const dx = clientX - r.left;
+          const dy = clientY - r.top;
+          return dx >= 2 && dx <= 25 && dy >= 2 && dy <= 25;
+        };
         const toggleEditorCheckboxLine = (cbLine) => {
           if (!cbLine) return;
           const nextChecked = cbLine.dataset.checked !== 'true';
@@ -7419,7 +7524,6 @@ Grouped item
             targetId: targetId,
             blockId: cbLine.dataset.blockId || ''
           };
-          triggerHaptic(25);
           serializeDocEditorIntoBlocks(editorEl, blocks, scope);
           recordUndoPoint();
           saveState();
@@ -7431,8 +7535,7 @@ Grouped item
           if (!e.touches || e.touches.length !== 1) return;
           const cbLine = e.target && e.target.closest ? e.target.closest('.doc-line[data-type="checkbox"]') : null;
           if (!cbLine) return;
-          const r = cbLine.getBoundingClientRect();
-          if (e.touches[0].clientX - r.left <= 30) {
+          if (isEditorCheckboxHit(cbLine, e.touches[0].clientX, e.touches[0].clientY)) {
             cbEditTargetLine = cbLine;
             cbEditStartX = e.touches[0].clientX;
             cbEditStartY = e.touches[0].clientY;
@@ -7452,9 +7555,14 @@ Grouped item
           const validHold = !cbEditMoved && heldMs >= 25;
           cbEditTargetLine = null;
           cbEditStartTs = 0;
-          if (!validHold) return;
+          if (!validHold) {
+            e.preventDefault();
+            e.stopPropagation();
+            return;
+          }
           if (Date.now() - cbEditLastFireTs < 300) { e.preventDefault(); return; }
           cbEditLastFireTs = Date.now();
+          triggerHaptic(25);
           e.preventDefault();
           e.stopPropagation();
           toggleEditorCheckboxLine(targetLine);
@@ -7480,15 +7588,13 @@ Grouped item
           }
           if (e.pointerType === 'mouse') {
             const cbLine = e.target && e.target.closest ? e.target.closest('.doc-line[data-type="checkbox"]') : null;
-            if (cbLine) {
-              const r = cbLine.getBoundingClientRect();
-              if (e.clientX - r.left <= 30) {
-                e.preventDefault();
-                e.stopPropagation();
-                if (Date.now() - cbEditLastFireTs < 250) return;
-                cbEditLastFireTs = Date.now();
-                toggleEditorCheckboxLine(cbLine);
-              }
+            if (cbLine && isEditorCheckboxHit(cbLine, e.clientX, e.clientY)) {
+              e.preventDefault();
+              e.stopPropagation();
+              if (Date.now() - cbEditLastFireTs < 350) return;
+              cbEditLastFireTs = Date.now();
+              triggerHaptic(25);
+              toggleEditorCheckboxLine(cbLine);
             }
           }
         });
@@ -12054,12 +12160,26 @@ Grouped item
         const snOn = document.getElementById('btn-swipe-notes-on');
         if (snOff) snOff.className = `px-2.5 py-1 rounded-lg text-xs font-semibold ${!swipeNotesOn ? 'btn-accent' : 'text-sec'}`;
         if (snOn) snOn.className = `px-2.5 py-1 rounded-lg text-xs font-semibold ${swipeNotesOn ? 'btn-accent' : 'text-sec'}`;
+        const snLvl = getSwipeSensitivityLevel(s.swipeNotesSensitivity);
+        const snSlider = document.getElementById('slider-swipe-notes-sensitivity');
+        const snLabel = document.getElementById('label-swipe-notes-sensitivity');
+        const snWrap = document.getElementById('wrap-swipe-notes-sensitivity');
+        if (snSlider) { snSlider.value = String(snLvl); snSlider.disabled = !swipeNotesOn; }
+        if (snLabel) snLabel.textContent = `${snLvl}/10 · ${getSwipeThresholdPx(snLvl)} px`;
+        if (snWrap) snWrap.classList.toggle('opacity-45', !swipeNotesOn);
 
         const swipeDailyOn = s.swipeBetweenDailyNotes !== false;
         const sdOff = document.getElementById('btn-swipe-daily-off');
         const sdOn = document.getElementById('btn-swipe-daily-on');
         if (sdOff) sdOff.className = `px-2.5 py-1 rounded-lg text-xs font-semibold ${!swipeDailyOn ? 'btn-accent' : 'text-sec'}`;
         if (sdOn) sdOn.className = `px-2.5 py-1 rounded-lg text-xs font-semibold ${swipeDailyOn ? 'btn-accent' : 'text-sec'}`;
+        const sdLvl = getSwipeSensitivityLevel(s.swipeDailySensitivity);
+        const sdSlider = document.getElementById('slider-swipe-daily-sensitivity');
+        const sdLabel = document.getElementById('label-swipe-daily-sensitivity');
+        const sdWrap = document.getElementById('wrap-swipe-daily-sensitivity');
+        if (sdSlider) { sdSlider.value = String(sdLvl); sdSlider.disabled = !swipeDailyOn; }
+        if (sdLabel) sdLabel.textContent = `${sdLvl}/10 · ${getSwipeThresholdPx(sdLvl)} px`;
+        if (sdWrap) sdWrap.classList.toggle('opacity-45', !swipeDailyOn);
 
         const showSelOn = s.showSelectorButton !== false;
         const selHapOn = s.selectorHaptics !== false;
@@ -12163,6 +12283,107 @@ Grouped item
         if (!silent) showToast('Backup file downloaded');
       }
 
+      let activeTrashPreviewIdx = -1;
+      function openTrashPreviewModal(idx) {
+        const list = state.deletedNotes || [];
+        if (idx < 0 || idx >= list.length) return;
+        activeTrashPreviewIdx = idx;
+        const entry = list[idx];
+        const n = entry.note || {};
+        const delMs = entry.deletedAt ? new Date(entry.deletedAt).getTime() : Date.now();
+        const daysLeft = Math.max(1, 30 - Math.floor((Date.now() - delMs) / (24 * 60 * 60 * 1000)));
+        const titleEl = document.getElementById('trash-preview-title');
+        const metaEl = document.getElementById('trash-preview-meta');
+        const bodyEl = document.getElementById('trash-preview-body');
+        if (titleEl) titleEl.textContent = (n.title || '').trim() || (n.kind === 'checklist' ? 'Untitled Checklist' : 'Untitled Note');
+        if (metaEl) metaEl.textContent = `${n.kind === 'checklist' ? 'Checklist' : 'Note'}${n.group ? ' · ' + n.group : ''} · ${daysLeft}d left in Trash`;
+        if (bodyEl) {
+          bodyEl.innerHTML = '';
+          const blocks = Array.isArray(n.blocks) ? n.blocks : [];
+          if (blocks.length === 0) {
+            const empty = document.createElement('p');
+            empty.className = 'text-[11px] text-mut text-center py-4';
+            empty.textContent = 'This deleted note is empty.';
+            bodyEl.appendChild(empty);
+          } else {
+            blocks.forEach((b) => {
+              if (!b) return;
+              if (b.type === 'divider') {
+                const hr = document.createElement('hr');
+                hr.className = 'border-theme my-1.5';
+                bodyEl.appendChild(hr);
+                return;
+              }
+              const row = document.createElement('div');
+              if (b.type === 'heading') {
+                row.className = 'text-xs font-bold text-main pt-1';
+                row.textContent = b.text || '';
+              } else if (b.type === 'checkbox') {
+                row.className = 'flex items-start gap-2 ' + (b.checked ? 'line-through text-mut' : 'text-main');
+                const box = document.createElement('span');
+                box.className = 'inline-block w-3.5 h-3.5 mt-0.5 rounded border shrink-0 text-center leading-3 text-[10px] ' + (b.checked ? 'border-transparent text-white' : 'border-theme');
+                if (b.checked) {
+                  box.style.background = 'var(--accent)';
+                  box.textContent = '✓';
+                }
+                const txt = document.createElement('span');
+                txt.className = 'whitespace-pre-wrap break-words min-w-0';
+                txt.textContent = b.text || '';
+                row.appendChild(box);
+                row.appendChild(txt);
+              } else if (b.type === 'bullet') {
+                row.className = 'flex items-start gap-1.5 pl-1 text-main';
+                const dot = document.createElement('span');
+                dot.className = 'text-mut shrink-0';
+                dot.textContent = '•';
+                const txt = document.createElement('span');
+                txt.className = 'whitespace-pre-wrap break-words min-w-0';
+                txt.textContent = b.text || '';
+                row.appendChild(dot);
+                row.appendChild(txt);
+              } else {
+                const txtStr = String(b.text || '');
+                row.className = txtStr === '' ? 'h-2.5' : 'whitespace-pre-wrap break-words text-main';
+                row.textContent = txtStr;
+              }
+              bodyEl.appendChild(row);
+            });
+          }
+        }
+        openModal('modal-trash-preview');
+      }
+
+      const btnTrashPrevRestore = document.getElementById('btn-trash-preview-restore');
+      if (btnTrashPrevRestore) {
+        btnTrashPrevRestore.addEventListener('click', () => {
+          if (activeTrashPreviewIdx < 0 || !state.deletedNotes || activeTrashPreviewIdx >= state.deletedNotes.length) return;
+          const [removed] = state.deletedNotes.splice(activeTrashPreviewIdx, 1);
+          activeTrashPreviewIdx = -1;
+          if (removed && removed.note) {
+            state.standaloneNotes.unshift(removed.note);
+            state.selectedStandaloneId = removed.note.id;
+          }
+          recordUndoPoint();
+          saveState();
+          closeModal('modal-trash-preview');
+          renderBackupModal();
+          renderStandaloneView();
+          showToast('Restored from Trash');
+        });
+      }
+      const btnTrashPrevDelete = document.getElementById('btn-trash-preview-delete');
+      if (btnTrashPrevDelete) {
+        btnTrashPrevDelete.addEventListener('click', () => {
+          if (activeTrashPreviewIdx < 0 || !state.deletedNotes || activeTrashPreviewIdx >= state.deletedNotes.length) return;
+          state.deletedNotes.splice(activeTrashPreviewIdx, 1);
+          activeTrashPreviewIdx = -1;
+          saveState();
+          closeModal('modal-trash-preview');
+          renderBackupModal();
+          showToast('Deleted permanently');
+        });
+      }
+
       function renderRecentlyDeletedList() {
         pruneDeletedNotesTrash();
         const wrap = document.getElementById('recently-deleted-list');
@@ -12202,19 +12423,30 @@ Grouped item
           const daysLeft = Math.max(1, 30 - Math.floor((Date.now() - delMs) / (24 * 60 * 60 * 1000)));
           const row = document.createElement('div');
           row.className = 'p-2.5 rounded-xl subtle-bg border border-theme flex items-center justify-between gap-2';
-          const info = document.createElement('div');
-          info.className = 'min-w-0';
+          const info = document.createElement('button');
+          info.type = 'button';
+          info.className = 'min-w-0 flex-1 text-left hover:opacity-85 transition';
+          info.title = 'Tap to preview deleted note';
           const title = document.createElement('p');
           title.className = 'text-xs font-semibold text-main truncate';
           title.textContent = (n.title || '').trim() || (n.kind === 'checklist' ? 'Untitled Checklist' : 'Untitled Note');
           const sub = document.createElement('p');
           sub.className = 'text-[10px] text-mut truncate';
-          sub.textContent = `${n.kind === 'checklist' ? 'Checklist' : 'Note'} · ${daysLeft}d left`;
+          sub.textContent = `${n.kind === 'checklist' ? 'Checklist' : 'Note'} · ${daysLeft}d left · Tap to preview`;
           info.appendChild(title);
           info.appendChild(sub);
+          info.addEventListener('click', () => openTrashPreviewModal(idx));
 
           const actions = document.createElement('div');
           actions.className = 'flex items-center gap-1 shrink-0';
+          const previewBtn = document.createElement('button');
+          previewBtn.type = 'button';
+          previewBtn.className = 'btn-ghost p-1 rounded-lg text-sec hover:text-main';
+          previewBtn.title = 'Preview deleted note';
+          previewBtn.setAttribute('aria-label', 'Preview deleted note');
+          previewBtn.innerHTML = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"></path><circle cx="12" cy="12" r="3"></circle></svg>';
+          previewBtn.addEventListener('click', () => openTrashPreviewModal(idx));
+          actions.appendChild(previewBtn);
           const restoreBtn = document.createElement('button');
           restoreBtn.type = 'button';
           restoreBtn.className = 'btn-soft px-2 py-1 rounded-lg text-[11px] font-semibold';
@@ -14195,6 +14427,11 @@ Grouped item
       saTitleInputEl.addEventListener('input', (e) => {
         const n = getActiveStandaloneNote();
         if (!n) return;
+        if (!window.__plannerTitleDirty && !window.__plannerRestoringUndo) {
+          // Commit any pending body edit cleanly BEFORE mutating the note title
+          clearTimeout(typingDebounceTimer);
+          recordUndoPoint();
+        }
         const val = e.target.value;
         n.title = val;
         // Manual typing locks custom title; clearing it reverts to auto first-line title
@@ -14680,6 +14917,10 @@ Grouped item
       });
       document.getElementById('btn-export-md').addEventListener('click', copyWeekMarkdown);
       document.getElementById('btn-clear-all-data').addEventListener('click', () => {
+        openModal('modal-confirm-clear-all');
+      });
+      document.getElementById('btn-confirm-clear-all-yes').addEventListener('click', () => {
+        closeModal('modal-confirm-clear-all');
         const prevStateBackup = JSON.parse(JSON.stringify(state));
         const today = new Date();
         state.notes = {};
@@ -15420,6 +15661,26 @@ Grouped item
           state.settings.swipeBetweenDailyNotes = true;
           saveState();
           renderAppearanceModal();
+        });
+      }
+      const sliderSwipeNotes = document.getElementById('slider-swipe-notes-sensitivity');
+      if (sliderSwipeNotes) {
+        sliderSwipeNotes.addEventListener('input', () => {
+          const lvl = getSwipeSensitivityLevel(sliderSwipeNotes.value);
+          state.settings.swipeNotesSensitivity = lvl;
+          const lbl = document.getElementById('label-swipe-notes-sensitivity');
+          if (lbl) lbl.textContent = `${lvl}/10 · ${getSwipeThresholdPx(lvl)} px`;
+          saveState();
+        });
+      }
+      const sliderSwipeDaily = document.getElementById('slider-swipe-daily-sensitivity');
+      if (sliderSwipeDaily) {
+        sliderSwipeDaily.addEventListener('input', () => {
+          const lvl = getSwipeSensitivityLevel(sliderSwipeDaily.value);
+          state.settings.swipeDailySensitivity = lvl;
+          const lbl = document.getElementById('label-swipe-daily-sensitivity');
+          if (lbl) lbl.textContent = `${lvl}/10 · ${getSwipeThresholdPx(lvl)} px`;
+          saveState();
         });
       }
       const btnShowSelHide = document.getElementById('btn-show-selector-hide');
