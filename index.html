@@ -2434,7 +2434,7 @@ Grouped item
       </div>
 
       <div class="flex items-center justify-between pt-3 border-t border-theme">
-        <span id="app-version-badge" class="text-xs font-semibold text-mut select-none">Version v2.95</span>
+        <span id="app-version-badge" class="text-xs font-semibold text-mut select-none">Version v2.96</span>
         <button data-close-modal="modal-settings" type="button" class="btn-accent px-4 py-2 rounded-xl text-xs font-semibold">Done</button>
       </div>
     </div>
@@ -2476,6 +2476,23 @@ Grouped item
   </div>
 
   <!-- READ-ONLY BACKUP PREVIEW MODAL -->
+  <!-- CONFIRM EMPTY TRASH MODAL -->
+  <div id="modal-confirm-empty-trash" class="hidden fixed inset-0 z-[78] modal-backdrop flex items-center justify-center p-4">
+    <div class="surface rounded-2xl w-full max-w-xs p-4 space-y-3 shadow-2xl border border-theme">
+      <div class="flex items-start justify-between gap-2">
+        <h3 class="text-sm font-bold text-main">Empty Trash?</h3>
+        <button data-close-modal="modal-confirm-empty-trash" type="button" class="btn-ghost p-1 rounded-lg" aria-label="Close confirmation dialog">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg>
+        </button>
+      </div>
+      <p class="text-xs text-sec leading-relaxed">Are you sure you want to permanently delete all notes in Recently Deleted? This cannot be undone.</p>
+      <div class="flex items-center justify-end gap-2 pt-1">
+        <button data-close-modal="modal-confirm-empty-trash" type="button" class="btn-ghost px-3 py-1.5 rounded-xl text-xs font-semibold text-sec">Cancel</button>
+        <button id="btn-confirm-empty-trash-yes" type="button" class="px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-red-500 text-white hover:bg-red-600 transition">Empty Trash</button>
+      </div>
+    </div>
+  </div>
+
   <!-- DELETED NOTE PREVIEW MODAL -->
   <div id="modal-trash-preview" class="hidden fixed inset-0 z-[75] modal-backdrop flex items-center justify-center p-4">
     <div class="surface rounded-2xl w-full max-w-md max-h-[82vh] flex flex-col p-4 space-y-3 shadow-2xl border border-theme">
@@ -4012,6 +4029,7 @@ Grouped item
       const BACK_MODAL_PRIORITY = [
         'modal-action-history',
         'modal-trash-preview',
+        'modal-confirm-empty-trash',
         'modal-confirm-clear-all',
         'modal-delete-folder',
         'modal-backup-preview',
@@ -6639,6 +6657,7 @@ Grouped item
                 captureViewTapCaret(ev, null, block);
                 onUnlockEdit(block.id);
               });
+              if (window.__toggleViewHide) row.classList.add('hidden');
               container.appendChild(row);
               return;
             }
@@ -8881,9 +8900,9 @@ Grouped item
           && lastDailyCaretBlockIndex >= 0
           && lastDailyCaretBlockIndex < visualLines.length;
         sel.innerHTML = `
-          <option value="cursor" selected>At cursor</option>
+          <option value="cursor">At cursor</option>
           <option value="top">Top of Note</option>
-          <option value="bottom">Bottom of Note</option>
+          <option value="bottom" selected>Bottom of Note</option>
         `;
       }
 
@@ -11711,6 +11730,9 @@ Grouped item
         if (typeof syncRangeSelectUI === 'function') syncRangeSelectUI();
         renderNav();
         syncAppBackGuard();
+        if (id === 'modal-action-history' && typeof _ensureNextBackGuarded === 'function') {
+          _ensureNextBackGuarded();
+        }
       }
       function closeModal(id) {
         document.getElementById(id).classList.add('hidden');
@@ -15110,6 +15132,11 @@ Grouped item
       });
       document.getElementById('btn-export-ics').addEventListener('click', exportCalendarIcs);
       document.getElementById('btn-empty-trash').addEventListener('click', () => {
+        if (!state.deletedNotes || state.deletedNotes.length === 0) return;
+        openModal('modal-confirm-empty-trash');
+      });
+      document.getElementById('btn-confirm-empty-trash-yes').addEventListener('click', () => {
+        closeModal('modal-confirm-empty-trash');
         state.deletedNotes = [];
         saveState();
         renderBackupModal();
