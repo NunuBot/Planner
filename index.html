@@ -2434,7 +2434,7 @@ Grouped item
       </div>
 
       <div class="flex items-center justify-between pt-3 border-t border-theme">
-        <span id="app-version-badge" class="text-xs font-semibold text-mut select-none">Version v2.94</span>
+        <span id="app-version-badge" class="text-xs font-semibold text-mut select-none">Version v2.95</span>
         <button data-close-modal="modal-settings" type="button" class="btn-accent px-4 py-2 rounded-xl text-xs font-semibold">Done</button>
       </div>
     </div>
@@ -2660,9 +2660,6 @@ Grouped item
         </button>
       </div>
       <div id="action-history-list" class="space-y-1.5 overflow-y-auto max-h-[215px] pr-0.5"></div>
-      <div class="flex items-center justify-end gap-2 pt-2 border-t border-theme shrink-0">
-        <button id="btn-history-redo" type="button" class="btn-soft px-3 py-1.5 rounded-xl text-xs font-semibold">Redo</button>
-      </div>
     </div>
   </div>
 
@@ -4013,6 +4010,9 @@ Grouped item
       let appBackGuardDepth = 0;
       let suppressNextPopstate = false;
       const BACK_MODAL_PRIORITY = [
+        'modal-action-history',
+        'modal-trash-preview',
+        'modal-confirm-clear-all',
         'modal-delete-folder',
         'modal-backup-preview',
         'modal-folder-name',
@@ -7070,7 +7070,7 @@ Grouped item
               for (let i = sIdx; i < allLines.length; i++) {
                 const ln = allLines[i];
                 const lt = ln.dataset.type || 'text';
-                if (i > sIdx && (lt === 'toggle' || lt === 'heading' || lt === 'divider')) break;
+                if (i > sIdx && (lt === 'toggle' || lt === 'heading')) break;
                 const txt = (lt === 'divider' || lt === 'toggle_end' || lt === 'group_end') ? '' : extractDocLineRawText(ln);
                 const obj = { type: lt, text: txt, checked: ln.dataset.checked === 'true' };
                 if (lt === 'toggle') obj.collapsed = true;
@@ -7242,7 +7242,7 @@ Grouped item
                 for (let j = idx + 1; j < allLinesNow.length; j++) {
                   const nl = allLinesNow[j];
                   const nt = nl.dataset.type || 'text';
-                  if (nt === 'toggle' || nt === 'heading' || nt === 'divider') break;
+                  if (nt === 'toggle' || nt === 'heading') break;
                   toggleTreeToRemove.add(nl);
                   if (nt === 'toggle_end') break;
                 }
@@ -8830,7 +8830,17 @@ Grouped item
             out.push({ id: uid(), type: 'bullet', text: trimmed.replace(/^[*•]\s/, '') });
           } else if (/^(?:>|▸|▾)\s+/.test(trimmed)) {
             out.push({ id: uid(), type: 'toggle', text: trimmed.replace(/^(?:>|▸|▾)\s+/, ''), checked: false, collapsed: true });
-          } else if (/^<$/.test(trimmed)) {
+          } else if (/^<(?:\s+(.*))?$/.test(trimmed)) {
+            const tm = trimmed.match(/^<(?:\s+(.*))?$/);
+            out.push({ id: uid(), type: 'toggle_end', text: '', checked: false });
+            if (tm && tm[1]) {
+              out.push({ id: uid(), type: 'text', text: tm[1], checked: false });
+            }
+          } else if (trimmed.length > 2 && /\s?<$/.test(trimmed)) {
+            const cleanBefore = trimmed.replace(/\s?<$/, '');
+            if (cleanBefore) {
+              out.push({ id: uid(), type: 'text', text: cleanBefore, checked: false });
+            }
             out.push({ id: uid(), type: 'toggle_end', text: '', checked: false });
           } else {
             out.push({ id: uid(), type: 'text', text: trimmed, checked: false });
@@ -14842,13 +14852,6 @@ Grouped item
           performUndo();
         });
       }
-      const _histRedoBtn = document.getElementById('btn-history-redo');
-      if (_histRedoBtn) {
-        _histRedoBtn.addEventListener('click', () => {
-          closeModal('modal-action-history');
-          performRedo();
-        });
-      }
       [
         ['btn-sa-add-checkbox', 'checkbox', true],
         ['btn-sa-add-bullet', 'bullet', true],
@@ -16903,7 +16906,7 @@ Grouped item
             for (let i = lo.blockIdx + 1; i < blocks.length; i++) {
               const nb = blocks[i];
               if (!nb) continue;
-              if (nb.type === 'toggle' || nb.type === 'heading' || nb.type === 'divider') break;
+              if (nb.type === 'toggle' || nb.type === 'heading') break;
               parts.push(formatBlockForClipboard(nb));
               if (nb.type === 'toggle_end') break;
             }
@@ -17076,7 +17079,7 @@ Grouped item
           for (let i = lo.blockIdx + 1; i < blocks.length; i++) {
             const nb = blocks[i];
             if (!nb) continue;
-            if (nb.type === 'toggle' || nb.type === 'heading' || nb.type === 'divider') break;
+            if (nb.type === 'toggle' || nb.type === 'heading') break;
             endIdx = i;
             endOff = getRangeBlockRawText(nb).length;
             if (nb.type === 'toggle_end') break;
@@ -17212,7 +17215,7 @@ Grouped item
               if (b.type === 'toggle') {
                 for (let j = pt.blockIdx + 1; j < blocks.length; j++) {
                   const nb = blocks[j];
-                  if (!nb || nb.type === 'toggle' || nb.type === 'heading' || nb.type === 'divider') break;
+                  if (!nb || nb.type === 'toggle' || nb.type === 'heading') break;
                   endIdx = j;
                   if (nb.type === 'toggle_end') break;
                 }
