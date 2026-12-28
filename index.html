@@ -574,6 +574,11 @@
     html[data-tips="off"] .doc-line[data-type="group_end"] {
       gap: 0;
     }
+    .doc-line.hidden,
+    .doc-line[data-type="group_end"].hidden,
+    .doc-line[data-type="toggle_end"].hidden {
+      display: none !important;
+    }
     .doc-line:not([data-type="divider"]):not([data-type="toggle_end"]):not([data-type="group_end"]) {
       letter-spacing: normal;
     }
@@ -2429,7 +2434,7 @@ Grouped item
       </div>
 
       <div class="flex items-center justify-between pt-3 border-t border-theme">
-        <span id="app-version-badge" class="text-xs font-semibold text-mut select-none">Version v2.93</span>
+        <span id="app-version-badge" class="text-xs font-semibold text-mut select-none">Version v2.94</span>
         <button data-close-modal="modal-settings" type="button" class="btn-accent px-4 py-2 rounded-xl text-xs font-semibold">Done</button>
       </div>
     </div>
@@ -3185,23 +3190,45 @@ Grouped item
           actBtn.className = entry.undone ? 'btn-soft px-2 py-1 rounded-lg text-[10px] font-semibold shrink-0' : 'btn-accent px-2 py-1 rounded-lg text-[10px] font-semibold shrink-0';
           actBtn.textContent = entry.undone ? 'Redo' : 'Undo';
           actBtn.addEventListener('click', () => {
+            const showHistoryPopup = (labelText) => {
+              window.__plannerQuickAction = entry;
+              const bar = document.getElementById('delete-undo-bar');
+              const msgEl = document.getElementById('delete-undo-msg');
+              const undoBtn = document.getElementById('btn-delete-undo');
+              const redoBtn = document.getElementById('btn-delete-redo');
+              if (msgEl) msgEl.textContent = labelText;
+              if (undoBtn) undoBtn.disabled = !!entry.undone;
+              if (redoBtn) redoBtn.disabled = !entry.undone;
+              pendingDeleteUndoFn = entry.undoFn || null;
+              if (bar) {
+                bar.classList.remove('hidden');
+                if (typeof positionDeleteUndoBar === 'function') positionDeleteUndoBar();
+              }
+              clearTimeout(deleteUndoTimer);
+              deleteUndoTimer = setTimeout(() => {
+                hideDeleteUndoBar();
+                if (typeof positionDeleteUndoBar === 'function') positionDeleteUndoBar();
+              }, 4000);
+            };
             if (entry.undone && entry.afterSnap) {
+              closeModal('modal-action-history');
               const fromObj = JSON.parse(getNotesSnapshot());
               const toObj = JSON.parse(entry.afterSnap);
               entry.undone = false;
               applyUndoOrRedoTransition(fromObj, toObj, toObj.meta || fromObj.meta, true);
-              renderActionHistoryModal();
+              showHistoryPopup(`Redid: ${entry.message}`);
             } else if (!entry.undone) {
+              closeModal('modal-action-history');
               if (entry.beforeSnap && entry.beforeSnap !== entry.afterSnap) {
                 const fromObj = JSON.parse(getNotesSnapshot());
                 const toObj = JSON.parse(entry.beforeSnap);
                 entry.undone = true;
-                applyUndoOrRedoTransition(fromObj, toObj, fromObj.meta || toObj.meta, false);
+                applyUndoOrRedoTransition(fromObj, toObj, toObj.meta || fromObj.meta, false);
               } else if (typeof entry.undoFn === 'function') {
                 entry.undone = true;
                 entry.undoFn();
               }
-              renderActionHistoryModal();
+              showHistoryPopup(`Undid: ${entry.message}`);
             }
           });
           row.appendChild(info);
@@ -12586,7 +12613,7 @@ Grouped item
           title.textContent = (n.title || '').trim() || (n.kind === 'checklist' ? 'Untitled Checklist' : 'Untitled Note');
           const sub = document.createElement('p');
           sub.className = 'text-[10px] text-mut truncate';
-          sub.textContent = `${n.kind === 'checklist' ? 'Checklist' : 'Note'} · ${daysLeft}d left · Tap to preview`;
+          sub.innerHTML = `${n.kind === 'checklist' ? 'Checklist' : 'Note'} · ${daysLeft}d left<span class="tutorial-hint"> · Tap to preview</span>`;
           info.appendChild(title);
           info.appendChild(sub);
           info.addEventListener('click', () => openTrashPreviewModal(idx));
